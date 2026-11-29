@@ -41,6 +41,8 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
   });
 
   // 1. Resolve start and merge vertices for each finished branch
+  // midSplitsBySegId: segId -> Map(splitSlot -> [brId, ...])
+  const midSplitsBySegId = new Map();
   // midMergesBySegId: segId -> Map(stopIdx -> [brId, ...])
   const midMergesBySegId = new Map();
   // endMergesBySegId: segId -> [brId, ...]
@@ -49,9 +51,25 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
 
   finishedBranches.forEach(br => {
     const parentSeg = br.segIdx !== undefined ? segments[br.segIdx] : null;
-    const startVertex = br.parentBranchId
+    const parentStops = parentSeg?.stops || [];
+    const splitStopIdx = (!br.parentBranchId && br.startAfterStopId && parentStops.length > 0)
+      ? parentStops.findIndex(st => String(st.id) === String(br.startAfterStopId))
+      : -1;
+
+    let startVertex = br.parentBranchId
       ? String(br.parentNodeId || br.startNodeId || String(br.id).replace('br_', ''))
       : String(br.startNodeId || parentSeg?.fromNodeId || String(br.id).replace('br_', ''));
+    let splitSlot = null;
+
+    if (splitStopIdx !== -1 && parentSeg) {
+      splitSlot = splitStopIdx + 1;
+      startVertex = `J_seg_${parentSeg.id}_split_${splitSlot}`;
+      const pKey = String(parentSeg.id);
+      if (!midSplitsBySegId.has(pKey)) midSplitsBySegId.set(pKey, new Map());
+      const sMap = midSplitsBySegId.get(pKey);
+      if (!sMap.has(splitSlot)) sMap.set(splitSlot, []);
+      sMap.get(splitSlot).push(br.id);
+    }
 
     let endVertex = null;
     let targetSegId = null;
@@ -102,7 +120,8 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
         startVertex,
         endVertex,
         targetSegId,
-        mergeSlot
+        mergeSlot,
+        splitSlot
       });
     }
   });
@@ -114,10 +133,23 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
     sideSegsInTravelOrder.forEach(seg => {
       const segKey = String(seg.id);
       const stops = seg.stops || [];
+      const splitMap = midSplitsBySegId.get(segKey);
       const slotMap = midMergesBySegId.get(segKey);
-      const midSlots = slotMap ? [...slotMap.keys()].sort((a, b) => a - b) : [];
 
-      if (midSlots.length === 0) {
+      const cuts = [];
+      if (splitMap) {
+        [...splitMap.entries()].forEach(([slot, brIds]) => {
+          cuts.push({ slot, kind: 'split', vertex: `J_seg_${seg.id}_split_${slot}`, brIds });
+        });
+      }
+      if (slotMap) {
+        [...slotMap.entries()].forEach(([slot, brIds]) => {
+          cuts.push({ slot, kind: 'merge', vertex: `J_seg_${seg.id}_slot_${slot}`, brIds });
+        });
+      }
+      cuts.sort((a, b) => (a.slot !== b.slot ? a.slot - b.slot : (a.kind === 'split' ? -1 : 1)));
+
+      if (cuts.length === 0) {
         subSegs.push({
           id: segKey,
           parentSegId: seg.id,
@@ -134,6 +166,7 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
           side: sideName,
           isBranch: false,
           isBypassedMain: false,
+          isPreSplitPart: false,
           isPreMergePart: false,
           isPostMergePart: false,
           bypassedByBranchIds: [],
@@ -141,23 +174,36 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
           endMergeBranchIds: endMergesBySegId.get(segKey) || []
         });
       } else {
-        const partCount = midSlots.length + 1;
+        const partCount = cuts.length + 1;
+        const firstSplitIdx = cuts.findIndex(c => c.kind === 'split');
+        const primaryPartIdx = firstSplitIdx !== -1 ? (firstSplitIdx + 1) : 0;
         const totalSegTime = Number(seg.travelTime || 0);
         const weights = [];
         for (let r = 0; r < partCount; r++) {
-          const sSlot = r === 0 ? 0 : midSlots[r - 1];
-          const eSlot = r === partCount - 1 ? stops.length : midSlots[r];
+          const sSlot = r === 0 ? 0 : cuts[r - 1].slot;
+          const eSlot = r === partCount - 1 ? stops.length : cuts[r].slot;
           weights.push((eSlot - sSlot) + 1);
         }
         const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
         let allocatedTime = 0;
 
         for (let r = 0; r < partCount; r++) {
-          const sSlot = r === 0 ? 0 : midSlots[r - 1];
-          const eSlot = r === partCount - 1 ? stops.length : midSlots[r];
-          const fromV = r === 0 ? String(seg.fromNodeId) : `J_seg_${seg.id}_slot_${sSlot}`;
-          const toV = r === partCount - 1 ? String(seg.nextNodeId) : `J_seg_${seg.id}_slot_${eSlot}`;
-          const subId = r === 0 ? segKey : `${segKey}_post_${sSlot}`;
+          const prevCut = r > 0 ? cuts[r - 1] : null;
+          const nextCut = r < cuts.length ? cuts[r] : null;
+          const sSlot = prevCut ? prevCut.slot : 0;
+          const eSlot = nextCut ? nextCut.slot : stops.length;
+          const fromV = prevCut ? prevCut.vertex : String(seg.fromNodeId);
+          const toV = nextCut ? nextCut.vertex : String(seg.nextNodeId);
+          const isPreSplitPart = Boolean(firstSplitIdx !== -1 && r <= firstSplitIdx);
+          const isPreMergePart = Boolean(nextCut && nextCut.kind === 'merge');
+          const isPostMergePart = Boolean(prevCut && prevCut.kind === 'merge');
+
+          let subId = segKey;
+          if (r !== primaryPartIdx) {
+            if (isPreSplitPart) subId = `${segKey}_pre_${eSlot}`;
+            else if (isPostMergePart) subId = `${segKey}_post_${sSlot}`;
+            else subId = `${segKey}_part_${r}`;
+          }
           const subStops = stops.slice(sSlot, eSlot);
 
           let partTime = 0;
@@ -187,11 +233,14 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
             side: sideName,
             isBranch: false,
             isBypassedMain: false,
-            isPreMergePart: r < partCount - 1,
-            isPostMergePart: r > 0,
+            isPreSplitPart,
+            isPreMergePart,
+            isPostMergePart,
             bypassedByBranchIds: [],
-            startMergeBranchIds: r === 0 ? [] : (slotMap.get(sSlot) || []),
-            endMergeBranchIds: r === partCount - 1 ? (endMergesBySegId.get(segKey) || []) : (slotMap.get(eSlot) || [])
+            startMergeBranchIds: prevCut?.kind === 'merge' ? prevCut.brIds : [],
+            endMergeBranchIds: nextCut?.kind === 'merge'
+              ? nextCut.brIds
+              : (r === partCount - 1 ? (endMergesBySegId.get(segKey) || []) : [])
           });
         }
       }
@@ -583,6 +632,7 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
   // Compute cumulative travel times along activeLoopEdges starting from startTerminus
   const nodeTravelTimes = {};
   const rawTimes = {};
+  const junctionTimes = {};
   if (startTerminus && activeLoopEdges.length > 0) {
     const startId = String(startTerminus.id);
     const startEdgeIdx = activeLoopEdges.findIndex(e => String(e.fromVertex) === startId);
@@ -601,7 +651,9 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
       }
       cumTime += Number(edge.travelTime || 0);
       const toId = String(edge.toVertex);
-      if (!toId.startsWith('J_seg_') && toId !== startId) {
+      if (toId.startsWith('J_seg_')) {
+        junctionTimes[toId] = cumTime;
+      } else if (toId !== startId) {
         rawTimes[toId] = cumTime;
       }
     });
@@ -621,12 +673,15 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
     const validBrNodes = (br.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
     if (validBrNodes.length === 0) return;
     const parentSeg = br.segIdx !== undefined ? segments[br.segIdx] : null;
+    const ep = branchEndpoints.get(br.id);
     const startNodeId = String(
       br.parentBranchId
         ? (br.parentNodeId || br.startNodeId || String(br.id).replace('br_', ''))
         : (br.startNodeId || parentSeg?.fromNodeId || String(br.id).replace('br_', ''))
     );
-    let brTime = rawTimes[startNodeId] !== undefined ? Number(rawTimes[startNodeId]) : 0;
+    let brTime = (ep && junctionTimes[ep.startVertex] !== undefined)
+      ? Number(junctionTimes[ep.startVertex])
+      : (rawTimes[startNodeId] !== undefined ? Number(rawTimes[startNodeId]) : 0);
     const sections = br.sections || [];
     validBrNodes.forEach((bn, bIdx) => {
       const secTime = Number(sections[bIdx]?.travelTime ?? 5);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { motion, AnimatePresence } from 'motion-v'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
@@ -11,7 +11,46 @@ import { useAuthStore } from '@/stores/auth'
 const router = useRouter()
 const authStore = useAuthStore()
 
+const isUserTubeOpen = ref(false)
+let userTubeCloseTimer: ReturnType<typeof setTimeout> | null = null
+
+const openUserTube = () => {
+  if (userTubeCloseTimer) {
+    clearTimeout(userTubeCloseTimer)
+    userTubeCloseTimer = null
+  }
+  isUserTubeOpen.value = true
+}
+
+const scheduleCloseUserTube = () => {
+  if (userTubeCloseTimer) clearTimeout(userTubeCloseTimer)
+  userTubeCloseTimer = setTimeout(() => {
+    isUserTubeOpen.value = false
+    userTubeCloseTimer = null
+  }, 120)
+}
+
+onBeforeUnmount(() => {
+  if (userTubeCloseTimer) clearTimeout(userTubeCloseTimer)
+})
+
+const roleLabels: Record<string, string> = {
+  admin: 'Адміністратор',
+  dispatcher: 'Диспетчер',
+  driver: 'Водій'
+}
+
+const userInitial = computed(() =>
+  (authStore.currentUser?.name || authStore.currentUser?.login || 'U').trim().charAt(0).toUpperCase()
+)
+
+const userRoleLabel = computed(() => {
+  const role = authStore.currentUser?.role
+  return role ? (roleLabels[role] || role) : 'Користувач'
+})
+
 const handleLogout = async () => {
+  isUserTubeOpen.value = false
   await authStore.logout()
   router.push('/login')
 }
@@ -157,22 +196,60 @@ const textSpring = {
 <template>
   <div class="page-container min-h-screen flex flex-col bg-gray-50/50">
 
-    <!-- Панель користувача / кнопка виходу -->
-    <div v-if="!isConstructorRoute" class="fixed top-4 right-4 z-110 flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/55 backdrop-blur-xl border border-[rgb(222,222,227)] shadow-[0_8px_8px_rgba(31,38,135,0.04),_inset_0_1px_1px_rgba(255,255,255,0.6)]">
-      <div class="w-6 h-6 rounded-full bg-teal-500/15 text-teal-700 font-semibold flex items-center justify-center text-[10px]">
-        {{ authStore.currentUser?.name?.charAt(0) || 'U' }}
-      </div>
-      <span class="hidden md:inline text-xs font-medium text-gray-700">
-        {{ authStore.currentUser?.name || authStore.currentUser?.login }}
-      </span>
+    <!-- Панель користувача: кружечок із літерою, що розширюється вліво (закріплений справа) -->
+    <div
+      v-if="!isConstructorRoute"
+      @mouseenter="openUserTube"
+      @mouseleave="scheduleCloseUserTube"
+      @focusin="openUserTube"
+      @focusout="scheduleCloseUserTube"
+      class="fixed top-4 right-4 z-110 flex items-center justify-end h-11 p-[5px] rounded-full bg-white/55 hover:bg-white/75 backdrop-blur-xl border border-[rgb(222,222,227)] shadow-[0_8px_8px_rgba(31,38,135,0.04),_inset_0_1px_1px_rgba(255,255,255,0.6)] transition-colors duration-300 select-none"
+    >
+      <AnimatePresence>
+        <motion.div
+          v-if="isUserTubeOpen"
+          key="user-tube-content"
+          class="overflow-hidden flex items-center"
+          :initial="{ width: 0, opacity: 0, filter: 'blur(4px)' }"
+          :animate="{ width: 'auto', opacity: 1, filter: 'blur(0px)' }"
+          :exit="{ width: 0, opacity: 0, filter: 'blur(4px)' }"
+          :transition="textSpring"
+        >
+          <div class="flex items-center gap-2.5 pl-1 pr-2.5 whitespace-nowrap">
+            <button
+              type="button"
+              @click="handleLogout"
+              title="Вийти з системи"
+              class="h-8 px-2.5 rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50/90 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-1.5 text-xs font-medium"
+            >
+              <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+              <span>Вийти</span>
+            </button>
+
+            <div class="w-px h-5 bg-gray-200/90 flex-shrink-0"></div>
+
+            <div class="text-right leading-tight">
+              <div class="text-xs font-semibold text-gray-800">
+                {{ authStore.currentUser?.name || authStore.currentUser?.login || 'Користувач' }}
+              </div>
+              <div class="text-[10px] text-gray-500">
+                {{ userRoleLabel }}
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </AnimatePresence>
+
+      <!-- Закріплений справа кружечок із буковкою -->
       <button
-        @click="handleLogout"
-        title="Вийти з системи"
-        class="text-gray-400 hover:text-red-600 transition p-1 hover:bg-red-50/80 rounded-full cursor-pointer flex items-center"
+        type="button"
+        @click="isUserTubeOpen = !isUserTubeOpen"
+        :title="authStore.currentUser?.name || authStore.currentUser?.login || 'Профіль'"
+        class="w-8 h-8 rounded-full flex-shrink-0 bg-teal-500/15 text-teal-700 font-semibold flex items-center justify-center text-xs transition-transform duration-200 hover:scale-105 cursor-pointer outline-none"
       >
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-        </svg>
+        {{ userInitial }}
       </button>
     </div>
 

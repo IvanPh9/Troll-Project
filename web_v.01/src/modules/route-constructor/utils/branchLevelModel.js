@@ -46,10 +46,40 @@ export function getBranchTargetSegIdx(b, allSegments) {
 }
 
 export function getBranchSpan(b, allSegments) {
-  if (!b) return [0, 0];
+  if (!b || !allSegments || allSegments.length === 0) return [0, 0];
   const sIdx = b.segIdx ?? 0;
+  const startSeg = allSegments[sIdx];
+  const startStops = startSeg?.stops || [];
+  let splitSlot = 0;
+  if (b.startAfterStopId && startStops.length > 0) {
+    const spIdx = startStops.findIndex(st => String(st.id) === String(b.startAfterStopId));
+    if (spIdx !== -1) splitSlot = spIdx + 1;
+  }
+
   const targetIdx = b.finished ? getBranchTargetSegIdx(b, allSegments) : sIdx;
-  return [Math.min(sIdx, targetIdx), Math.max(sIdx, targetIdx)];
+  const targetSeg = allSegments[targetIdx];
+  const targetStops = targetSeg?.stops || [];
+  let mergeSlot = targetStops.length + 1;
+  if (b.finished && b.targetStopId && targetStops.length > 0) {
+    const mIdx = targetStops.findIndex(st => String(st.id) === String(b.targetStopId));
+    if (mIdx !== -1) mergeSlot = mIdx;
+  } else if (b.finished && b.targetType === 'bottom_arc') {
+    mergeSlot = targetStops.length + 2;
+  }
+
+  if (b.side === 'left') {
+    const startPos = sIdx + 1 - (splitSlot / 1000);
+    const endPos = (b.finished && b.targetType === 'bottom_arc')
+      ? targetIdx
+      : (targetIdx + 1 - Math.min(0.998, mergeSlot / 1000));
+    return [Math.min(startPos, endPos), Math.max(startPos, endPos)];
+  } else {
+    const startPos = sIdx + (splitSlot / 1000);
+    const endPos = (b.finished && b.targetType === 'bottom_arc')
+      ? (targetIdx + 0.999)
+      : (targetIdx + Math.min(0.998, mergeSlot / 1000));
+    return [Math.min(startPos, endPos), Math.max(startPos, endPos)];
+  }
 }
 
 export function doSpansOverlap(spanA, spanB) {
@@ -152,23 +182,109 @@ export function doesBranchBypassMainContent(br, allSegments = []) {
     return true;
   }
 
-  // Same segment: check if there are any stops on the main rail inside the loop (before the merge point).
+  // Same segment: check if there are any stops on the main rail inside the loop (between split and merge).
   const seg = allSegments[startSegIdx];
   const stops = seg?.stops || [];
   if (stops.length === 0) {
     return false;
   }
 
+  let splitSlot = 0;
+  if (br.startAfterStopId) {
+    const spIdx = stops.findIndex(st => String(st.id) === String(br.startAfterStopId));
+    if (spIdx !== -1) splitSlot = spIdx + 1;
+  }
+
   if (br.targetStopId) {
     const mergeStopIdx = stops.findIndex(st => String(st.id) === String(br.targetStopId));
     if (mergeStopIdx !== -1) {
-      return mergeStopIdx > 0;
+      return (mergeStopIdx - splitSlot) > 0;
     }
   }
 
   // If merging into the segment's end control node (or no targetStopId while stops exist on the segment),
-  // all stops on this segment are inside the loop.
-  return stops.length > 0;
+  // all stops after splitSlot are inside the loop.
+  return (stops.length - splitSlot) > 0;
+}
+
+export function branchHasOwnContent(br) {
+  if (!br) return false;
+  const hasNodes = (br.nodes || []).some(n => n && n.name !== 'Контрольна (альтернатива)');
+  if (hasNodes) return true;
+  const hasStops = (br.sections || []).some(sec => sec?.stops && sec.stops.length > 0);
+  if (hasStops) return true;
+  return (br.stops || []).length > 0;
+}
+
+/**
+ * Computes compact, content-aware lateral DX offsets for all branches.
+ * Empty inner branches (no stops/nodes) only require 144px clearance instead of 224px,
+ * eliminating huge empty horizontal gaps while preventing label collisions when content exists.
+ */
+export function calculateBranchDxMap(branches = [], segments = [], nodes = [], levels = null) {
+  const dxMap = {};
+  if (!branches || branches.length === 0) return dxMap;
+
+  const resolvedLevels = levels || calculateBranchLevels(branches, segments, nodes);
+  const rightBranches = branches.filter(b => b.side !== 'left' && !b.parentBranchId);
+  const leftBranches = branches.filter(b => b.side === 'left' && !b.parentBranchId);
+  const subBranches = branches.filter(b => !!b.parentBranchId);
+
+  function computeSideDx(sideBranches) {
+    if (sideBranches.length === 0) return;
+
+    const items = sideBranches.map(b => ({
+      branch: b,
+      span: getBranchSpan(b, segments),
+      level: resolvedLevels[b.id] || 1,
+      isBottomArc: b.targetType === 'bottom_arc'
+    }));
+
+    // Process inner levels first so outer branches base their offset on actual inner dx
+    items.sort((a, b) => {
+      if (a.level !== b.level) return a.level - b.level;
+      if (a.isBottomArc && !b.isBottomArc) return 1;
+      if (!a.isBottomArc && b.isBottomArc) return -1;
+      return (a.span[1] - a.span[0]) - (b.span[1] - b.span[0]);
+    });
+
+    const placed = [];
+
+    for (const item of items) {
+      const b = item.branch;
+      const hasMainContentInside = doesBranchBypassMainContent(b, segments);
+      let dx = hasMainContentInside ? 224 : 112;
+
+      const overlapping = placed.filter(prev => doSpansOverlap(item.span, prev.span));
+      for (const prev of overlapping) {
+        const prevDx = dxMap[prev.branch.id] ?? 112;
+        const step = branchHasOwnContent(prev.branch) ? 224 : 144;
+        if (item.level > prev.level || (item.isBottomArc && !prev.isBottomArc)) {
+          dx = Math.max(dx, prevDx + step);
+        }
+      }
+
+      // Guard against two overlapping branches landing on the exact same dx
+      while (overlapping.some(prev => Math.abs((dxMap[prev.branch.id] ?? 0) - dx) < 96)) {
+        dx += 112;
+      }
+
+      dxMap[b.id] = dx;
+      placed.push(item);
+    }
+  }
+
+  computeSideDx(rightBranches);
+  computeSideDx(leftBranches);
+
+  for (const sb of subBranches) {
+    const parentDx = dxMap[sb.parentBranchId] ?? 224;
+    const parentBr = branches.find(b => b.id === sb.parentBranchId);
+    const step = branchHasOwnContent(parentBr) ? 224 : 144;
+    dxMap[sb.id] = parentDx + step;
+  }
+
+  return dxMap;
 }
 
 /**
@@ -188,8 +304,7 @@ export function getBranchDxForLevel(br, levelsOrLevel = 1, allSegments = []) {
   const numericLevel = Number(level) || 1;
   const hasMainContentInside = doesBranchBypassMainContent(br, allSegments);
   const baseDx = hasMainContentInside ? 224 : 112;
-  // Half offset (112px) when no stops/control nodes inside on main rail; Full offset (224px) when main rail has stops/nodes inside (+ 224px per outer level)
-  return baseDx + Math.round((numericLevel - 1) * 224);
+  return baseDx + Math.round((numericLevel - 1) * 160);
 }
 
 export function getMaxBranchLevel(branches = [], levels = {}) {

@@ -17,13 +17,20 @@ import {
   addStopGraph,
   removeStopGraph,
   removeNodeGraph,
+  removeMainSegmentGraph,
+  removeBranchGraph,
+  reattachBranchGraph,
   addBranchGraph,
   addBranchNodeGraph,
   removeBranchNodeGraph,
+  removeBranchSectionGraph,
+  clearSegmentStopsGraph,
   setBranchConfigGraph,
   renameStopIdGraph,
   renameNodeIdGraph,
-  rotateGraph180
+  rotateGraph180,
+  getNodeBranchEntries,
+  findBranchEntry
 } from './utils/graphModel.js';
 import { useGraphHistory } from './utils/graphHistory.js';
 import { calculateBranchLevels } from './utils/branchLevelModel.js';
@@ -1195,11 +1202,36 @@ function getBranchTargetSegIdx(b) {
   return b.segIdx ?? 0;
 }
 
-function addStop(sIdx, side, insertIdx = -1, isAfterMerge = false) {
+function addStop(sIdx, side, insertIdx = -1, isAfterMerge = false, pill = null) {
   const seg = segments.value[sIdx];
   if (!seg) return;
-  takeSnapshot('Додавання зупинки', { sIdx, side, insertIdx, isAfterMerge });
+  takeSnapshot('Додавання зупинки', { sIdx, side, insertIdx, isAfterMerge, pillId: pill?.id });
   const newStopId = addStopGraph(routeGraph.value, seg.id, side, insertIdx);
+
+  if (pill?.isBeforeSplit && newStopId) {
+    const branchKey = pill.splitBranchId || String(seg.fromNodeId);
+    if (findBranchEntry(routeGraph.value, branchKey)) {
+      setBranchConfigGraph(routeGraph.value, branchKey, {
+        startAfterStopId: newStopId
+      });
+    }
+    return;
+  }
+
+  if (pill?.isAfterBottomArc && newStopId) {
+    const sideBottomBranches = (branches.value || []).filter(b => {
+      if (!b || !b.finished || b.targetType !== 'bottom_arc') return false;
+      return side === 'left' ? b.side === 'left' : b.side !== 'left';
+    });
+    for (const br of sideBottomBranches) {
+      setBranchConfigGraph(routeGraph.value, br.id, {
+        targetType: 'stop',
+        targetStopId: newStopId,
+        targetNodeId: seg.nextNodeId
+      });
+    }
+    return;
+  }
 
   if ((isAfterMerge || insertIdx === -1) && newStopId) {
     const mergingBranches = (branches.value || []).filter(b => {
@@ -1211,8 +1243,7 @@ function addStop(sIdx, side, insertIdx = -1, isAfterMerge = false) {
     });
 
     for (const mergingBranch of mergingBranches) {
-      const startNodeId = mergingBranch.id.replace('br_', '');
-      setBranchConfigGraph(routeGraph.value, startNodeId, {
+      setBranchConfigGraph(routeGraph.value, mergingBranch.id, {
         targetStopId: newStopId,
         targetType: 'stop'
       });
@@ -1279,8 +1310,7 @@ function configBranch(br) {
 function configNormalMerge() {
   if (activeBranchToConfig.value) {
     takeSnapshot('Завершення розгалуження (порожнє)', { brId: activeBranchToConfig.value.id });
-    const startNodeId = activeBranchToConfig.value.id.replace('br_', '');
-    setBranchConfigGraph(routeGraph.value, startNodeId, {
+    setBranchConfigGraph(routeGraph.value, activeBranchToConfig.value.id, {
       targetType: 'current',
       targetNodeId: null,
       mergeConfigured: 'solid',
@@ -1295,14 +1325,19 @@ function configAddMainLoopSegment() {
   if (activeBranchToConfig.value) {
     takeSnapshot('Завершення розгалуження (з пілами)', { brId: activeBranchToConfig.value.id });
     const br = activeBranchToConfig.value;
-    const startNodeId = br.id.replace('br_', '');
-    const parentSegId = routeGraph.value.nodes[startNodeId]?.nextSegId;
+    const found = findBranchEntry(routeGraph.value, br.id);
+    const parentSegId = found?.node?.nextSegId;
     const parentSeg = parentSegId ? routeGraph.value.segments[parentSegId] : null;
 
-    setBranchConfigGraph(routeGraph.value, startNodeId, {
+    const startAfterId = found?.entry?.branchConfig?.startAfterStopId;
+    const firstPostSplitStopId = (startAfterId && routeGraph.value.stops[startAfterId])
+      ? (routeGraph.value.stops[startAfterId].nextStopId || null)
+      : (parentSeg ? parentSeg.firstStopId : null);
+
+    setBranchConfigGraph(routeGraph.value, br.id, {
       targetType: 'current',
       targetNodeId: null,
-      targetStopId: parentSeg ? parentSeg.firstStopId : null,
+      targetStopId: firstPostSplitStopId,
       mergeConfigured: 'add_inside',
       bypassedMainState: 'add_pills',
       finished: true
@@ -1315,12 +1350,11 @@ function configMakeControlNode() {
   if (activeBranchToConfig.value) {
     takeSnapshot('Завершення розгалуження (у контрольну точку)', { brId: activeBranchToConfig.value.id });
     const br = activeBranchToConfig.value;
-    const startNodeId = br.id.replace('br_', '');
     const seg = segments.value[br.segIdx];
     const side = seg ? (seg.side || 'right') : 'right';
     const newControlNodeId = addControlNode(side, br.segIdx, 'after');
     
-    setBranchConfigGraph(routeGraph.value, startNodeId, {
+    setBranchConfigGraph(routeGraph.value, br.id, {
       targetType: 'node',
       targetNodeId: newControlNodeId,
       finished: true
@@ -1368,7 +1402,8 @@ function finishBranch(brId) {
 function confirmFinishBranch() {
   if (!finishBranchTarget.value) return;
   takeSnapshot('Завершення розгалуження', { targetType: selectedFinishType.value });
-  const startNodeId = finishBranchTarget.value.replace('br_', '');
+  const brId = finishBranchTarget.value;
+  const found = findBranchEntry(routeGraph.value, brId);
   const config = {
     targetType: selectedFinishType.value,
     targetNodeId: selectedFinishNodeId.value,
@@ -1376,9 +1411,12 @@ function confirmFinishBranch() {
   };
   if (config.targetType === 'current') {
     config.bypassedMainState = 'add_pills';
-    const parentSegId = routeGraph.value.nodes[startNodeId]?.nextSegId;
+    const parentSegId = found?.node?.nextSegId;
     const parentSeg = parentSegId ? routeGraph.value.segments[parentSegId] : null;
-    config.targetStopId = parentSeg ? parentSeg.firstStopId : null;
+    const startAfterId = found?.entry?.branchConfig?.startAfterStopId;
+    config.targetStopId = (startAfterId && routeGraph.value.stops[startAfterId])
+      ? (routeGraph.value.stops[startAfterId].nextStopId || null)
+      : (parentSeg ? parentSeg.firstStopId : null);
     config.targetNodeId = parentSeg ? parentSeg.nextNodeId : null;
   } else if (config.targetType === 'node') {
     config.bypassedMainState = 'add_pills';
@@ -1391,20 +1429,18 @@ function confirmFinishBranch() {
     config.targetStopId = null;
     config.targetNodeId = null;
   }
-  setBranchConfigGraph(routeGraph.value, startNodeId, config);
+  setBranchConfigGraph(routeGraph.value, brId, config);
   finishBranchTarget.value = null;
 }
 
 function addBranchNode(brId, sectionIdx = 0, posMode = 'after') {
   takeSnapshot('Додавання точки на розгалуженні', { brId, sectionIdx, posMode });
-  const startNodeId = brId.replace('br_', '');
-  addBranchNodeGraph(routeGraph.value, startNodeId, sectionIdx, posMode);
+  addBranchNodeGraph(routeGraph.value, brId, sectionIdx, posMode);
 }
 
 function extendBranchWithStop(brId) {
   takeSnapshot('Продовження розгалуження з зупинкою', { brId });
-  const startNodeId = brId.replace('br_', '');
-  const newBrNodeId = addBranchNodeGraph(routeGraph.value, startNodeId);
+  const newBrNodeId = addBranchNodeGraph(routeGraph.value, brId);
   if (newBrNodeId) {
     const newSeg = Object.values(routeGraph.value.segments).find(s => s.nextNodeId === newBrNodeId);
     if (newSeg) {
@@ -1440,19 +1476,333 @@ function editBranchNode(brId, bNIdx) {
   }
 }
 
+function isStructuralTurnaroundNode(node) {
+  if (!node) return false;
+  const gNode = routeGraph.value?.nodes?.[node.id] || node;
+  if (gNode.side === 'top' || gNode.side === 'bottom') return true;
+  if (!gNode.side && (String(gNode.id) === String(routeGraph.value?.startNodeId) || gNode.isTerminus)) return true;
+  if (topNode.value && String(gNode.id) === String(topNode.value.id)) return true;
+  if (bottomNode.value && String(gNode.id) === String(bottomNode.value.id)) return true;
+  return false;
+}
+
+function pruneStaleDisabledIds() {
+  const existingSegIds = new Set(Object.keys(routeGraph.value?.segments || {}).map(String));
+  routePeriods.value.forEach(pt => {
+    if (!Array.isArray(pt.disabledIds) || pt.disabledIds.length === 0) return;
+    pt.disabledIds = pt.disabledIds.filter(id => {
+      const baseId = String(id).split('_post_')[0];
+      return existingSegIds.has(String(id)) || existingSegIds.has(baseId);
+    });
+  });
+}
+
+function deleteBranchDirect(br) {
+  if (!br) return;
+  const brKey = br.id ?? br.startNodeId;
+  if (!findBranchEntry(routeGraph.value, brKey)) return;
+  takeSnapshot('Видалення альтернативи', { brId: br.id, startNodeId: br.startNodeId });
+  removeBranchGraph(routeGraph.value, brKey);
+  pruneStaleDisabledIds();
+  if (activeSegmentId.value && !routeGraph.value?.segments?.[activeSegmentId.value]) {
+    closeSegmentEditor();
+  }
+}
+
+/* ─────────── Segment & Control Node Deletion Dialog ─────────── */
+const deleteSegmentDialog = ref(null);
+
+function isNodeDeletableInSegment(node) {
+  if (!node) return false;
+  const gNode = routeGraph.value?.nodes?.[node.id];
+  if (!gNode) return false;
+  if (gNode.isBranchNode) return true;
+  return !isStructuralTurnaroundNode(gNode);
+}
+
+function openDeleteSegmentModal(segId, preselectNodeId = null) {
+  if (!segId || isViewMode.value) return;
+  const rawSeg = routeGraph.value?.segments?.[segId];
+  if (!rawSeg) return;
+
+  if (rawSeg.isBranch) {
+    // Locate owning branch and section index
+    let ownerBr = null;
+    let secIdx = -1;
+    for (const br of branches.value) {
+      const idx = (br.sections || []).findIndex(s => String(s.id) === String(segId));
+      if (idx !== -1) {
+        ownerBr = br;
+        secIdx = idx;
+        break;
+      }
+    }
+    if (!ownerBr) return;
+    const sec = ownerBr.sections[secIdx];
+    const validBrNodes = (ownerBr.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
+    const fromNode = secIdx > 0 ? validBrNodes[secIdx - 1] : (routeGraph.value.nodes[ownerBr.startNodeId] || null);
+    const toNode = secIdx < validBrNodes.length ? validBrNodes[secIdx] : (routeGraph.value.nodes[rawSeg.nextNodeId] || null);
+    const canDeleteFromNode = secIdx > 0 && Boolean(fromNode);
+    const canDeleteToNode = secIdx < validBrNodes.length && Boolean(toNode);
+    const stopsCount = sec?.stops?.length || 0;
+
+    let initialMode = ownerBr.sections.length <= 1 ? 'whole_branch' : 'whole_segment';
+    if (preselectNodeId && canDeleteFromNode && String(fromNode.id) === String(preselectNodeId)) {
+      initialMode = 'node_from';
+    } else if (preselectNodeId && canDeleteToNode && String(toNode.id) === String(preselectNodeId)) {
+      initialMode = 'node_to';
+    }
+
+    deleteSegmentDialog.value = {
+      segId: rawSeg.id,
+      isBranch: true,
+      branchId: ownerBr.id,
+      branchStartNodeId: ownerBr.startNodeId ?? String(ownerBr.id).replace('br_', ''),
+      branchSectionIdx: secIdx,
+      branchSectionsCount: ownerBr.sections.length,
+      branchName: ownerBr.name || 'Альтернатива',
+      segName: `${fromNode?.name || 'Початок'} → ${toNode?.name || 'Кінець'}`,
+      stopsCount,
+      fromNode,
+      toNode,
+      canDeleteFromNode,
+      canDeleteToNode,
+      mode: initialMode,
+      wholeKeepEndpoint: canDeleteToNode ? 'from' : 'to',
+      branchAction: 'delete',
+      reattachNodeId: null
+    };
+    return;
+  }
+
+  // Main rail segment
+  const segObj = segments.value.find(s => String(s.id) === String(segId));
+  const { fromNode, toNode } = segObj ? getSegmentEndpoints(segObj) : {
+    fromNode: Object.values(routeGraph.value.nodes).find(n => !n.isBranchNode && String(n.nextSegId) === String(segId)) || null,
+    toNode: routeGraph.value.nodes[rawSeg.nextNodeId] || null
+  };
+  const canDeleteFromNode = Boolean(fromNode && !isStructuralTurnaroundNode(fromNode));
+  const canDeleteToNode = Boolean(toNode && !isStructuralTurnaroundNode(toNode));
+  const stopsCount = segObj?.stops?.length || 0;
+
+  let initialMode = 'whole_segment';
+  if (preselectNodeId && canDeleteFromNode && String(fromNode.id) === String(preselectNodeId)) {
+    initialMode = 'node_from';
+  } else if (preselectNodeId && canDeleteToNode && String(toNode.id) === String(preselectNodeId)) {
+    initialMode = 'node_to';
+  } else if (!canDeleteFromNode && !canDeleteToNode) {
+    initialMode = 'clear_stops';
+  }
+
+  deleteSegmentDialog.value = {
+    segId: rawSeg.id,
+    isBranch: false,
+    branchId: null,
+    branchStartNodeId: null,
+    branchSectionIdx: -1,
+    branchSectionsCount: 0,
+    branchName: '',
+    segName: `${fromNode?.name || 'Початок'} → ${toNode?.name || 'Кінець'}`,
+    stopsCount,
+    fromNode,
+    toNode,
+    canDeleteFromNode,
+    canDeleteToNode,
+    mode: initialMode,
+    wholeKeepEndpoint: canDeleteToNode ? 'from' : 'to',
+    branchAction: 'reattach',
+    reattachNodeId: null
+  };
+}
+
+const deleteDialogRemovedNode = computed(() => {
+  const dlg = deleteSegmentDialog.value;
+  if (!dlg || dlg.isBranch) return null;
+  if (dlg.mode === 'node_from' && dlg.canDeleteFromNode) return dlg.fromNode;
+  if (dlg.mode === 'node_to' && dlg.canDeleteToNode) return dlg.toNode;
+  if (dlg.mode === 'whole_segment') {
+    if (dlg.canDeleteFromNode && dlg.canDeleteToNode) {
+      return dlg.wholeKeepEndpoint === 'to' ? dlg.fromNode : dlg.toNode;
+    }
+    if (dlg.canDeleteToNode) return dlg.toNode;
+    if (dlg.canDeleteFromNode) return dlg.fromNode;
+  }
+  return null;
+});
+
+const deleteDialogAttachedBranch = computed(() => {
+  const rmNode = deleteDialogRemovedNode.value;
+  if (!rmNode) return null;
+  const gNode = routeGraph.value?.nodes?.[rmNode.id];
+  const entries = getNodeBranchEntries(gNode);
+  if (!gNode || entries.length === 0) return null;
+  const outSeg = gNode.nextSegId ? routeGraph.value.segments[gNode.nextSegId] : null;
+  const side = outSeg?.side || (gNode.side === 'left' ? 'left' : 'right');
+  const branchNames = entries.map(e => e.branchConfig?.name || 'Альтернатива').join(', ');
+  return {
+    nodeId: gNode.id,
+    nodeName: gNode.name,
+    branchName: branchNames,
+    side
+  };
+});
+
+const deleteDialogReattachCandidates = computed(() => {
+  const attached = deleteDialogAttachedBranch.value;
+  const rmNode = deleteDialogRemovedNode.value;
+  if (!attached || !rmNode) return [];
+
+  const targetSide = attached.side;
+  const sideSegsInTravelOrder = targetSide === 'left'
+    ? [...segments.value.filter(s => s.side === 'left')].reverse()
+    : segments.value.filter(s => !s.side || s.side === 'right');
+
+  const orderedNodeIds = [];
+  sideSegsInTravelOrder.forEach(s => {
+    const fId = s.fromNodeId ?? Object.keys(routeGraph.value.nodes).find(nId => String(routeGraph.value.nodes[nId]?.nextSegId) === String(s.id));
+    if (fId !== undefined && fId !== null && !orderedNodeIds.some(id => String(id) === String(fId))) {
+      orderedNodeIds.push(fId);
+    }
+  });
+
+  const rmPos = orderedNodeIds.findIndex(id => String(id) === String(rmNode.id));
+  const candidates = [];
+
+  orderedNodeIds.forEach((nId, idx) => {
+    if (String(nId) === String(rmNode.id)) return;
+    const gNode = routeGraph.value.nodes[nId];
+    if (!gNode) return;
+    // Allow nodes without a direct slot-0 branch
+    const hasDirectSlot0 = getNodeBranchEntries(gNode).some(e => !e.branchConfig?.startAfterStopId);
+    if (hasDirectSlot0) return;
+
+    let hint = '';
+    if (rmPos !== -1 && idx === rmPos - 1) hint = 'попередня';
+    else if (rmPos !== -1 && idx === rmPos + 1) hint = 'наступна';
+    else if (isStructuralTurnaroundNode(gNode)) hint = 'кінцева';
+
+    candidates.push({
+      id: gNode.id,
+      name: gNode.name,
+      hint,
+      distance: rmPos !== -1 ? Math.abs(idx - rmPos) : idx + 10
+    });
+  });
+
+  return candidates;
+});
+
+const deleteDialogIncomingBranches = computed(() => {
+  const dlg = deleteSegmentDialog.value;
+  if (!dlg || dlg.isBranch) return [];
+  const rmNode = deleteDialogRemovedNode.value;
+  const segObj = segments.value.find(s => String(s.id) === String(dlg.segId));
+  const segStopIds = new Set((segObj?.stops || []).map(st => String(st.id)));
+  const willDeleteStops = dlg.mode === 'whole_segment' || dlg.mode === 'clear_stops';
+
+  return branches.value.filter(br => {
+    if (rmNode && String(br.startNodeId) === String(rmNode.id)) return false;
+    const targetsRemovedNode = rmNode && String(br.targetNodeId) === String(rmNode.id);
+    const targetsDeletedStop = willDeleteStops && br.targetStopId && segStopIds.has(String(br.targetStopId));
+    return targetsRemovedNode || targetsDeletedStop;
+  });
+});
+
+watch([deleteDialogAttachedBranch, deleteDialogReattachCandidates], ([attached, candidates]) => {
+  const dlg = deleteSegmentDialog.value;
+  if (!dlg || !attached) return;
+  if (candidates.length === 0) {
+    dlg.branchAction = 'delete';
+    dlg.reattachNodeId = null;
+  } else {
+    const stillValid = candidates.some(c => String(c.id) === String(dlg.reattachNodeId));
+    if (!stillValid) {
+      const sorted = [...candidates].sort((a, b) => a.distance - b.distance);
+      dlg.reattachNodeId = sorted[0].id;
+    }
+    if (!dlg.branchAction) {
+      dlg.branchAction = 'reattach';
+    }
+  }
+});
+
+function confirmDeleteSegmentModal() {
+  const dlg = deleteSegmentDialog.value;
+  if (!dlg) return;
+
+  const opts = {
+    branchAction: deleteDialogAttachedBranch.value ? dlg.branchAction : 'delete',
+    reattachNodeId: (deleteDialogAttachedBranch.value && dlg.branchAction === 'reattach') ? dlg.reattachNodeId : null
+  };
+
+  if (dlg.isBranch) {
+    const brKey = dlg.branchId || dlg.branchStartNodeId;
+    if (dlg.mode === 'whole_branch') {
+      takeSnapshot('Видалення альтернативи', { brId: dlg.branchId });
+      removeBranchGraph(routeGraph.value, brKey);
+    } else if (dlg.mode === 'clear_stops') {
+      takeSnapshot('Очищення зупинок ділянки гілки', { segId: dlg.segId });
+      clearSegmentStopsGraph(routeGraph.value, dlg.segId);
+    } else if (dlg.mode === 'node_from' && dlg.canDeleteFromNode) {
+      takeSnapshot('Видалення контрольної точки на альтернативі', { brId: dlg.branchId, nodeId: dlg.fromNode?.id });
+      removeBranchNodeGraph(routeGraph.value, brKey, dlg.branchSectionIdx - 1);
+    } else if (dlg.mode === 'node_to' && dlg.canDeleteToNode) {
+      takeSnapshot('Видалення контрольної точки на альтернативі', { brId: dlg.branchId, nodeId: dlg.toNode?.id });
+      removeBranchNodeGraph(routeGraph.value, brKey, dlg.branchSectionIdx);
+    } else if (dlg.mode === 'whole_segment') {
+      const removeEndpoint = (dlg.canDeleteFromNode && dlg.canDeleteToNode)
+        ? (dlg.wholeKeepEndpoint === 'to' ? 'from' : 'to')
+        : (dlg.canDeleteToNode ? 'to' : 'from');
+      takeSnapshot('Видалення ділянки альтернативи', { brId: dlg.branchId, segId: dlg.segId, removeEndpoint });
+      removeBranchSectionGraph(routeGraph.value, brKey, dlg.branchSectionIdx, { removeEndpoint });
+    }
+  } else {
+    if (dlg.mode === 'clear_stops') {
+      takeSnapshot('Очищення зупинок ділянки', { segId: dlg.segId });
+      clearSegmentStopsGraph(routeGraph.value, dlg.segId);
+    } else if (dlg.mode === 'node_from' && dlg.canDeleteFromNode) {
+      takeSnapshot('Видалення контрольної точки', { nodeId: dlg.fromNode.id, ...opts });
+      removeNodeGraph(routeGraph.value, dlg.fromNode.id, opts);
+    } else if (dlg.mode === 'node_to' && dlg.canDeleteToNode) {
+      takeSnapshot('Видалення контрольної точки', { nodeId: dlg.toNode.id, ...opts });
+      removeNodeGraph(routeGraph.value, dlg.toNode.id, opts);
+    } else if (dlg.mode === 'whole_segment') {
+      const removeEndpoint = (dlg.canDeleteFromNode && dlg.canDeleteToNode)
+        ? (dlg.wholeKeepEndpoint === 'to' ? 'from' : 'to')
+        : (dlg.canDeleteToNode ? 'to' : 'from');
+      takeSnapshot('Видалення ділянки маршруту', { segId: dlg.segId, removeEndpoint, ...opts });
+      removeMainSegmentGraph(routeGraph.value, dlg.segId, { removeEndpoint, ...opts });
+    }
+  }
+
+  pruneStaleDisabledIds();
+  deleteSegmentDialog.value = null;
+
+  if (activeSegmentId.value && !routeGraph.value?.segments?.[activeSegmentId.value]) {
+    closeSegmentEditor();
+  }
+}
+
 function deleteEditedControlNode() {
   if (!editNode.value) return;
   const target = editNode.value;
   if (target._branchId !== undefined && target._branchNodeIdx !== undefined) {
     takeSnapshot('Видалення контрольної точки на розгалуженні', { brId: target._branchId, bNIdx: target._branchNodeIdx });
-    removeBranchNodeGraph(routeGraph.value, String(target._branchId).replace('br_', ''), target._branchNodeIdx);
+    removeBranchNodeGraph(routeGraph.value, target._branchId, target._branchNodeIdx);
+    pruneStaleDisabledIds();
     editNode.value = null;
+    if (activeSegmentId.value && !routeGraph.value?.segments?.[activeSegmentId.value]) {
+      closeSegmentEditor();
+    }
     return;
   }
-  const idx = nodes.value.findIndex(n => String(n.id) === String(target.id));
-  if (idx !== -1 && !nodes.value[idx]?.isTerminus) {
-    removeNode(idx);
+  const gNode = routeGraph.value?.nodes?.[target.id];
+  if (gNode && !isStructuralTurnaroundNode(gNode)) {
+    const segId = gNode.nextSegId || Object.values(routeGraph.value.segments).find(s => !s.isBranch && String(s.nextNodeId) === String(gNode.id))?.id;
     editNode.value = null;
+    if (segId) {
+      openDeleteSegmentModal(segId, gNode.id);
+    }
   }
 }
 
@@ -2137,7 +2487,9 @@ const allSegmentsList = computed(() => {
     const baseName = getSegmentName(seg);
     if (subParts.length > 1) {
       subParts.forEach((sub, pIdx) => {
-        const subBadge = pIdx === 0 ? 'В середині гілки' : "Після з'єднання";
+        const subBadge = sub.isBypassedMain
+          ? 'В середині гілки'
+          : (sub.isPreSplitPart ? 'До розгалуження' : (sub.isPostMergePart ? "Після з'єднання" : 'В середині гілки'));
         const hasAlt = isTargetSwitchable(sub.id);
         list.push({
           id: seg.id,
@@ -2272,7 +2624,7 @@ const allSegmentsList = computed(() => {
         :editable="isViewMode ? false : isEditable"
         @edit-segment="seg  => { if (!isViewMode) editSeg = seg }"
         @edit-node="   node => { if (!isViewMode) editNode = node }"
-        @add-stop="    (sIdx, side, insertIdx, isAfterMerge) => addStop(sIdx, side, insertIdx, isAfterMerge)"
+        @add-stop="    (sIdx, side, insertIdx, isAfterMerge, pill) => addStop(sIdx, side, insertIdx, isAfterMerge, pill)"
         @remove-stop=" (sIdx, stIdx) => removeStop(sIdx, stIdx)"
         @remove-node=" idx => removeNode(idx)"
         @add-branch="(sIdx) => addBranch(sIdx)"
@@ -3120,6 +3472,209 @@ const allSegmentsList = computed(() => {
         </div>
       </Teleport>
 
+      <!-- ── Delete Segment / Control Node Modal ── -->
+      <Teleport to="body">
+        <div v-if="deleteSegmentDialog"
+             class="fixed inset-0 z-[220] flex items-center justify-center bg-black/35 backdrop-blur-[2px] p-4"
+             @click.self="deleteSegmentDialog = null">
+          <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md border border-gray-100 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+            <!-- Header -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <h3 class="text-base font-bold text-gray-900">
+                    {{ deleteSegmentDialog.isBranch ? 'Видалення ділянки альтернативи' : 'Видалення ділянки маршруту' }}
+                  </h3>
+                  <p class="text-xs text-gray-500 mt-0.5 truncate" :title="deleteSegmentDialog.segName">
+                    {{ deleteSegmentDialog.segName }}
+                    <span v-if="deleteSegmentDialog.stopsCount > 0" class="text-gray-400"> · зупинок: {{ deleteSegmentDialog.stopsCount }}</span>
+                  </p>
+                </div>
+              </div>
+              <button @click="deleteSegmentDialog = null"
+                      class="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition cursor-pointer shrink-0">✕</button>
+            </div>
+
+            <!-- Action Mode Choices -->
+            <div class="flex flex-col gap-2">
+              <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Що саме видалити?</p>
+
+              <!-- Option: Delete start control point only -->
+              <label v-if="deleteSegmentDialog.canDeleteFromNode"
+                     @click="deleteSegmentDialog.mode = 'node_from'"
+                     class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                     :class="deleteSegmentDialog.mode === 'node_from' ? 'border-red-400 bg-red-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="node_from" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-gray-800">
+                    Лише контрольну «{{ deleteSegmentDialog.fromNode?.name }}»
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">
+                    Об'єднає дві сусідні ділянки в одну — усі зупинки збережуться
+                  </div>
+                </div>
+              </label>
+
+              <!-- Option: Delete end control point only -->
+              <label v-if="deleteSegmentDialog.canDeleteToNode"
+                     @click="deleteSegmentDialog.mode = 'node_to'"
+                     class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                     :class="deleteSegmentDialog.mode === 'node_to' ? 'border-red-400 bg-red-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="node_to" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-gray-800">
+                    Лише контрольну «{{ deleteSegmentDialog.toNode?.name }}»
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">
+                    Об'єднає дві сусідні ділянки в одну — усі зупинки збережуться
+                  </div>
+                </div>
+              </label>
+
+              <!-- Option: Delete whole segment (with stops) -->
+              <label v-if="deleteSegmentDialog.canDeleteFromNode || deleteSegmentDialog.canDeleteToNode"
+                     @click="deleteSegmentDialog.mode = 'whole_segment'"
+                     class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                     :class="deleteSegmentDialog.mode === 'whole_segment' ? 'border-red-500 bg-red-50/50' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="whole_segment" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-bold text-gray-800">
+                    Весь сегмент (разом із зупинками)
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">
+                    Видалить ділянку, {{ deleteSegmentDialog.stopsCount > 0 ? `усі ${deleteSegmentDialog.stopsCount} зуп.` : 'її дані' }} та згорне межову контрольну точку
+                  </div>
+
+                  <!-- When both endpoints are deletable, allow choosing which one to keep -->
+                  <div v-if="deleteSegmentDialog.mode === 'whole_segment' && deleteSegmentDialog.canDeleteFromNode && deleteSegmentDialog.canDeleteToNode"
+                       class="mt-2.5 pt-2 border-t border-red-200/60" @click.stop>
+                    <span class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Яку контрольну залишити?</span>
+                    <div class="grid grid-cols-2 gap-1.5">
+                      <button type="button"
+                              @click="deleteSegmentDialog.wholeKeepEndpoint = 'from'"
+                              class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition truncate cursor-pointer"
+                              :class="deleteSegmentDialog.wholeKeepEndpoint === 'from' ? 'bg-white border-red-400 text-red-700 shadow-xs' : 'bg-white/60 border-gray-200 text-gray-600 hover:bg-white'">
+                        {{ deleteSegmentDialog.fromNode?.name }}
+                      </button>
+                      <button type="button"
+                              @click="deleteSegmentDialog.wholeKeepEndpoint = 'to'"
+                              class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition truncate cursor-pointer"
+                              :class="deleteSegmentDialog.wholeKeepEndpoint === 'to' ? 'bg-white border-red-400 text-red-700 shadow-xs' : 'bg-white/60 border-gray-200 text-gray-600 hover:bg-white'">
+                        {{ deleteSegmentDialog.toNode?.name }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </label>
+
+              <!-- Option: Delete whole alternative branch (for branch segments) -->
+              <label v-if="deleteSegmentDialog.isBranch"
+                     @click="deleteSegmentDialog.mode = 'whole_branch'"
+                     class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                     :class="deleteSegmentDialog.mode === 'whole_branch' ? 'border-red-500 bg-red-50/50' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="whole_branch" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-red-700">
+                    Видалити всю альтернативу «{{ deleteSegmentDialog.branchName }}»
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">
+                    Повністю прибере гілку, усі її секції, контрольні точки та зупинки
+                  </div>
+                </div>
+              </label>
+
+              <!-- Fallback for sole main segment on a side (between Kinceva 1 & Kinceva 2) OR optional clear stops -->
+              <label v-if="(!deleteSegmentDialog.canDeleteFromNode && !deleteSegmentDialog.canDeleteToNode) || (deleteSegmentDialog.isBranch && deleteSegmentDialog.branchSectionsCount <= 1 && deleteSegmentDialog.stopsCount > 0)"
+                     @click="deleteSegmentDialog.mode = 'clear_stops'"
+                     class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                     :class="deleteSegmentDialog.mode === 'clear_stops' ? 'border-amber-400 bg-amber-50/50' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="clear_stops" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-amber-600" />
+                <div class="min-w-0">
+                  <div class="text-xs font-bold text-gray-800">
+                    Очистити лише зупинки ділянки
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">
+                    {{ (!deleteSegmentDialog.isBranch && !deleteSegmentDialog.canDeleteFromNode && !deleteSegmentDialog.canDeleteToNode)
+                      ? 'Це єдина ділянка між кінцевими — її не можна видалити, але можна прибрати всі зупинки'
+                      : 'Видалить усі зупинки цієї ділянки, залишивши саму лінію' }}
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Branch Attachment Resolution (when the node being removed owns an alternative!) -->
+            <div v-if="deleteDialogAttachedBranch"
+                 class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 flex flex-col gap-2.5">
+              <div class="flex items-start gap-2">
+                <span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[9px] font-bold uppercase shrink-0 mt-0.5">Альтернатива</span>
+                <p class="text-xs font-bold text-purple-950 leading-snug">
+                  На точці «{{ deleteDialogAttachedBranch.nodeName }}» прив'язана «{{ deleteDialogAttachedBranch.branchName }}». Що зробити з нею?
+                </p>
+              </div>
+
+              <!-- Re-attach option -->
+              <label v-if="deleteDialogReattachCandidates.length > 0"
+                     @click="deleteSegmentDialog.branchAction = 'reattach'"
+                     class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition"
+                     :class="deleteSegmentDialog.branchAction === 'reattach' ? 'bg-white border-purple-400 shadow-xs' : 'bg-white/60 border-purple-100 hover:bg-white'">
+                <input type="radio" value="reattach" v-model="deleteSegmentDialog.branchAction" class="mt-0.5 accent-purple-600" />
+                <div class="flex-1 min-w-0">
+                  <div class="text-xs font-bold text-gray-800">Переприв'язати до іншої контрольної точки</div>
+                  <select v-if="deleteSegmentDialog.branchAction === 'reattach'"
+                          v-model="deleteSegmentDialog.reattachNodeId"
+                          @click.stop
+                          class="w-full mt-2 text-xs font-bold bg-gray-50 border border-purple-200 rounded-lg px-2.5 py-1.5 text-gray-800 focus:outline-none focus:border-purple-500">
+                    <option v-for="cand in deleteDialogReattachCandidates" :key="cand.id" :value="cand.id">
+                      {{ cand.name }}{{ cand.hint ? ` (${cand.hint})` : '' }}
+                    </option>
+                  </select>
+                </div>
+              </label>
+              <div v-else class="text-[11px] text-purple-800/80 bg-white/60 px-2.5 py-2 rounded-lg border border-purple-100">
+                Немає вільних контрольних точок на цій стороні без альтернативи — доступне лише видалення разом із точкою.
+              </div>
+
+              <!-- Delete branch option -->
+              <label @click="deleteSegmentDialog.branchAction = 'delete'"
+                     class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition"
+                     :class="deleteSegmentDialog.branchAction === 'delete' ? 'bg-white border-red-400 shadow-xs' : 'bg-white/60 border-purple-100 hover:bg-white'">
+                <input type="radio" value="delete" v-model="deleteSegmentDialog.branchAction" class="mt-0.5 accent-red-600" />
+                <div>
+                  <div class="text-xs font-bold text-red-700">Видалити альтернативу разом із точкою</div>
+                  <div class="text-[11px] text-gray-500">Усі секції та зупинки «{{ deleteDialogAttachedBranch.branchName }}» буде видалено</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Info notice for incoming branches that merge into the removed node / stops -->
+            <div v-if="deleteDialogIncomingBranches.length > 0"
+                 class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/80 text-[11px] text-blue-800 leading-snug">
+              <b>Автоматичне оновлення злиття:</b>
+              {{ deleteDialogIncomingBranches.map(b => `«${b.name}»`).join(', ') }}
+              буде перенаправлено на сусідню діючу точку маршруту.
+            </div>
+
+            <!-- Actions -->
+            <div class="flex gap-2 mt-1">
+              <button @click="deleteSegmentDialog = null"
+                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer">
+                Скасувати
+              </button>
+              <button @click="confirmDeleteSegmentModal"
+                      :disabled="deleteSegmentDialog.mode === 'clear_stops' && deleteSegmentDialog.stopsCount === 0"
+                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-white bg-red-600 hover:bg-red-700 transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                {{ deleteSegmentDialog.mode === 'clear_stops' ? 'Очистити зупинки' : 'Видалити' }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </Teleport>
+
       <!-- ── Table View Placeholder Modal (Opened by "Табличний вигляд" in View Mode or Table Icon in Constructor) ── -->
       <Teleport to="body">
         <div v-if="isTableViewOpen"
@@ -3604,16 +4159,30 @@ const allSegmentsList = computed(() => {
                 <div class="flex items-center gap-1 shrink-0">
                   <button v-if="hasFinishedBranches && segItem.hasAlternative"
                           @click.stop="handleToggleChain(segItem.toggleId)"
-                          class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors cursor-pointer"
+                          class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
                           :class="segItem.disabled
-                            ? 'bg-gray-200 text-gray-600 border-gray-300 hover:bg-gray-300'
-                            : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
-                          :title="segItem.disabled ? 'Увімкнути ділянку (від з\'єднання до з\'єднання)' : 'Вимкнути ділянку (від з\'єднання до з\'єднання)'">
-                    {{ segItem.disabled ? 'Вимк' : 'Увімк' }}
+                            ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
+                            : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
+                          :title="segItem.disabled ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+                    </svg>
                   </button>
                   <button @click="router.push({ query: { ...route.query, segmentId: segItem.id } })"
-                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-blue-200 text-blue-500 hover:bg-blue-50 transition-colors cursor-pointer">
-                    Налаштувати
+                    class="w-6 h-6 rounded-full border border-blue-200 bg-blue-50/60 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors cursor-pointer"
+                    title="Налаштувати ділянку">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  </button>
+                  <button v-if="!isViewMode"
+                    @click.stop="openDeleteSegmentModal(segItem.id)"
+                    class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer"
+                    title="Видалити ділянку або контрольну точку">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -3646,18 +4215,25 @@ const allSegmentsList = computed(() => {
                     :class="br.sections?.[0] && isTargetDisabled(br.sections[0].id) ? 'text-gray-400 line-through' : 'text-gray-700'">
                 {{ br.name }}
               </span>
-              <div class="flex items-center gap-1.5 shrink-0">
+              <div class="flex items-center gap-1 shrink-0">
                 <button v-if="br.finished && br.sections?.[0]"
                         @click.stop="handleToggleChain(br.sections[0].id)"
-                        class="text-[10px] font-bold px-2 py-0.5 rounded-full border transition-colors cursor-pointer"
+                        class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
                         :class="isTargetDisabled(br.sections[0].id)
-                          ? 'bg-gray-200 text-gray-600 border-gray-300 hover:bg-gray-300'
-                          : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
-                        :title="isTargetDisabled(br.sections[0].id) ? 'Увімкнути альтернативу на поточний проміжок' : 'Вимкнути альтернативу на поточний проміжок'">
-                  {{ isTargetDisabled(br.sections[0].id) ? 'Вимк' : 'Увімк' }}
+                          ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
+                          : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
+                        :title="isTargetDisabled(br.sections[0].id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+                  </svg>
                 </button>
-                <button @click="branches.splice(bIdx, 1)"
-                  class="text-red-300 hover:text-red-500 transition-colors text-xs cursor-pointer">✕</button>
+                <button v-if="!isViewMode" @click="deleteBranchDirect(br)"
+                  title="Видалити альтернативу"
+                  class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                  </svg>
+                </button>
               </div>
             </div>
           </div>
@@ -3720,16 +4296,30 @@ const allSegmentsList = computed(() => {
           </button>
 
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xl font-bold text-gray-900 truncate">{{ getSegmentName(activeSegment) }}</h2>
-            <button v-if="hasFinishedBranches && isTargetSwitchable(activeSegment.id)"
-                    @click.stop="handleToggleChain(activeSegment.id)"
-                    class="shrink-0 text-xs font-bold px-3 py-1 rounded-full border transition-colors cursor-pointer"
-                    :class="isTargetDisabled(activeSegment.id)
-                      ? 'bg-gray-200 text-gray-700 border-gray-300 hover:bg-gray-300'
-                      : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'"
-                    title="Увімкнути/вимкнути ділянку від з'єднання до з'єднання на обраний часовий проміжок">
-              {{ isTargetDisabled(activeSegment.id) ? 'Вимкнено на проміжок' : 'Увімкнено на проміжок' }}
-            </button>
+            <h2 class="text-lg font-bold text-gray-900 truncate min-w-0 flex-1" :title="getSegmentName(activeSegment)">
+              {{ getSegmentName(activeSegment) }}
+            </h2>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button v-if="hasFinishedBranches && isTargetSwitchable(activeSegment.id)"
+                      @click.stop="handleToggleChain(activeSegment.id)"
+                      class="w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
+                      :class="isTargetDisabled(activeSegment.id)
+                        ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
+                        : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
+                      :title="isTargetDisabled(activeSegment.id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+                </svg>
+              </button>
+              <button v-if="!isViewMode"
+                      @click.stop="openDeleteSegmentModal(activeSegment.id)"
+                      class="w-8 h-8 rounded-full border border-red-200 bg-red-50/70 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors cursor-pointer"
+                      title="Видалити ділянку або контрольну точку">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <!-- Time & Intervals -->
@@ -3776,6 +4366,14 @@ const allSegmentsList = computed(() => {
                    @create="name => createNewStopForNode(node.id, name)"
                    @update:modelValue="id => assignRealStopToNode(node.id, id)"
                  />
+                 <button v-if="!isViewMode && isNodeDeletableInSegment(node)"
+                         @click.stop="openDeleteSegmentModal(activeSegment.id, node.id)"
+                         class="shrink-0 text-gray-300 hover:text-red-500 hover:bg-red-50 p-1 rounded-lg transition-colors cursor-pointer"
+                         :title="`Видалити контрольну точку «${node.name}»`">
+                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                   </svg>
+                 </button>
                </div>
             </div>
           </div>

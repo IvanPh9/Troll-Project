@@ -13,7 +13,7 @@
  *   DOWN the right rail → around bottom cap (LEFT) → UP the left rail → around top cap (RIGHT)
  */
 
-import { calculateBranchLevels, getBranchDxForLevel, getMaxBranchLevel } from './branchLevelModel.js';
+import { calculateBranchLevels, calculateBranchDxMap, getBranchDxForLevel, getMaxBranchLevel } from './branchLevelModel.js';
 
 export const OVAL_DEFAULTS = {
   RAIL_HALF : 96,   // half-width between rail centers (3 * 32px grid)
@@ -71,8 +71,9 @@ export class OvalLayout {
     this.isBranchMode = opts.isBranchMode || false;
     Object.assign(this, OVAL_DEFAULTS, opts);
 
-    // Calculate branch nesting levels (Level 1..N)
+    // Calculate branch nesting levels (Level 1..N) and compact content-aware lateral offsets
     this._branchLevels = calculateBranchLevels(this.branches, this.segments, this.nodes);
+    this._branchDxMap = calculateBranchDxMap(this.branches, this.segments, this.nodes, this._branchLevels);
 
     // Pre-compute once at construction time for O(1) property access
     this._rightNodes = this.nodes.filter(n => !n.side || n.side === 'right');
@@ -80,19 +81,50 @@ export class OvalLayout {
     this._rightSegments = this.segments.filter(s => s.side === 'right' || (!s.side && this.segments.indexOf(s) < Math.ceil(this.segments.length / 2)));
     this._leftSegments = this.segments.filter(s => s.side === 'left' || (!s.side && this.segments.indexOf(s) >= Math.ceil(this.segments.length / 2)));
 
+    const isEditable = (this.editable !== false && !this.isBranchMode);
+
     // Calculate initial right node Ys
     this._rightNodeY = this._computeRightYs(this._rightSegments);
-    let botPadding = (this.editable !== false && !this.isBranchMode) ? 160 : 0; // completely remove space when not editable or in branch mode
-    let botY = this._rightNodeY[this._rightNodeY.length - 1] + botPadding;
+    const hasRightBottomArc = this.branches.some(b => b && b.side !== 'left' && b.finished && b.targetType === 'bottom_arc');
+    let botPadding = isEditable ? 160 : (hasRightBottomArc ? 32 : 0);
+    let rightMergeY = this._rightNodeY[this._rightNodeY.length - 1] + botPadding;
+
+    // Right finished bottom_arc branches merge near botY (not rightNodeY[last]),
+    // so ensure rightMergeY directly accommodates them instead of inflating rightNodeY + botPadding twice.
+    for (let b of this.branches) {
+      if (b.side === 'left' || !b.finished || b.targetType !== 'bottom_arc') continue;
+      const neededMergeY = this.getBranchStartY(b, true) + this.getBranchRequiredHeight(b);
+      if (neededMergeY > rightMergeY) rightMergeY = neededMergeY;
+    }
+    // Reserve 64px below the right bottom_arc merge for the shared post-merge add pill when editable
+    let botY = (hasRightBottomArc && isEditable) ? (rightMergeY + 64) : rightMergeY;
     
     // Calculate left node Ys based on current botY
     this._leftNodeY = this._computeLeftYs(this._leftSegments, botY);
     
-    // If the top left node gets too close to topY, the left rail needs more space.
-    let topPadding = (this.editable !== false && !this.isBranchMode) ? 160 : 0;
-    if (this._leftNodeY[0] < this.topY + topPadding) {
-      const deficit = (this.topY + topPadding) - this._leftNodeY[0];
+    // If the top left node gets too close to topY (or left bottom_arc merge anchor), the left rail needs more space.
+    const hasLeftBottomArc = this.branches.some(b => b && b.side === 'left' && b.finished && b.targetType === 'bottom_arc');
+    const leftMergeAnchorY = (hasLeftBottomArc && isEditable) ? (this.topY + 64) : this.topY;
+    let topPadding = isEditable ? 160 : (hasLeftBottomArc ? 32 : 0);
+    if (this._leftNodeY[0] < leftMergeAnchorY + topPadding) {
+      const deficit = (leftMergeAnchorY + topPadding) - this._leftNodeY[0];
       botY += deficit;
+      this._leftNodeY = this._computeLeftYs(this._leftSegments, botY);
+    }
+
+    // Left finished bottom_arc branches travel up and merge at leftMergeAnchorY,
+    // so ensure startY - leftMergeAnchorY directly accommodates them without double-counting topPadding.
+    let leftArcDeficit = 0;
+    for (let b of this.branches) {
+      if (b.side !== 'left' || !b.finished || b.targetType !== 'bottom_arc') continue;
+      const startY = this.getBranchStartY(b, false);
+      const neededStartY = leftMergeAnchorY + this.getBranchRequiredHeight(b);
+      if (neededStartY > startY) {
+        leftArcDeficit = Math.max(leftArcDeficit, neededStartY - startY);
+      }
+    }
+    if (leftArcDeficit > 0) {
+      botY += leftArcDeficit;
       this._leftNodeY = this._computeLeftYs(this._leftSegments, botY);
     }
     
@@ -110,7 +142,89 @@ export class OvalLayout {
   get branchLevels()  { return this._branchLevels; }
 
   getBranchLevel(b) { return this._branchLevels[b?.id] || 1; }
-  getBranchDx(b) { return getBranchDxForLevel(b, this._branchLevels, this.segments); }
+  getBranchDx(b) {
+    if (b && b.id && this._branchDxMap && this._branchDxMap[b.id] !== undefined) {
+      return this._branchDxMap[b.id];
+    }
+    return getBranchDxForLevel(b, this._branchLevels, this.segments);
+  }
+
+  getBranchPreSplitOffset(br, isRight = true) {
+    if (!br || br.parentBranchId) return 0;
+    const parentSeg = this.segments[br.segIdx];
+    if (!parentSeg) return 0;
+    const globalSegIdx = this.segments.findIndex(s => String(s.id) === String(parentSeg.id));
+    const sideSegments = isRight ? this._rightSegments : this._leftSegments;
+    const sideSegIdx = sideSegments ? sideSegments.findIndex(s => String(s.id) === String(parentSeg.id)) : -1;
+    if (sideSegIdx === -1) return 0;
+
+    const stops = parentSeg.stops || [];
+    const isTerminusStartSeg = isRight
+      ? (sideSegIdx === 0)
+      : (sideSegIdx === sideSegments.length - 1);
+    const isEditable = (this.editable !== false && !this.isBranchMode);
+
+    const segStartBrs = (this.branches || []).filter(b => b && !b.parentBranchId && b.segIdx === globalSegIdx);
+    const splitSlots = new Set();
+    for (const sb of segStartBrs) {
+      let s = 0;
+      if (sb.startAfterStopId && stops.length > 0) {
+        const idx = stops.findIndex(st => String(st.id) === String(sb.startAfterStopId));
+        if (idx !== -1) s = idx + 1;
+      }
+      splitSlots.add(s);
+    }
+
+    let mySplitSlot = 0;
+    if (br.startAfterStopId && stops.length > 0) {
+      const idx = stops.findIndex(st => String(st.id) === String(br.startAfterStopId));
+      if (idx !== -1) mySplitSlot = idx + 1;
+    }
+
+    let y = 32;
+    for (let slot = 0; slot <= mySplitSlot; slot++) {
+      if (splitSlots.has(slot)) {
+        if (slot === 0 && !isTerminusStartSeg) {
+          if (slot === mySplitSlot) return 0;
+          y = 64;
+        } else {
+          if (isEditable) y += 32;
+          const brStartOffset = (slot === 0 && !isEditable) ? 0 : y;
+          if (slot === mySplitSlot) return brStartOffset;
+          y = brStartOffset + 64;
+        }
+      }
+      if (slot < mySplitSlot && slot < stops.length) {
+        y += getStopHeight(stops[slot]);
+      }
+    }
+    return y;
+  }
+
+  getBranchStartY(br, isRight = true) {
+    if (!br) return 0;
+    const parentSeg = this.segments[br.segIdx];
+    const sideSegments = isRight ? this._rightSegments : this._leftSegments;
+    const sideSegIdx = parentSeg && sideSegments
+      ? sideSegments.findIndex(s => String(s.id) === String(parentSeg.id))
+      : (br.segIdx ?? 0);
+    const baseY = isRight
+      ? ((sideSegIdx !== -1 && this._rightNodeY?.[sideSegIdx] !== undefined) ? this._rightNodeY[sideSegIdx] : 0)
+      : ((sideSegIdx !== -1 && this._leftNodeY?.[sideSegIdx + 1] !== undefined) ? this._leftNodeY[sideSegIdx + 1] : 0);
+    const preOffset = this.getBranchPreSplitOffset(br, isRight);
+    return isRight ? (baseY + preOffset) : (baseY - preOffset);
+  }
+
+  getBottomArcMergeY(isRight = true) {
+    const isEditable = (this.editable !== false && !this.isBranchMode);
+    if (isRight) {
+      const hasRight = this.branches.some(b => b && b.side !== 'left' && b.finished && b.targetType === 'bottom_arc');
+      return (hasRight && isEditable) ? (this._botY - 64) : this._botY;
+    } else {
+      const hasLeft = this.branches.some(b => b && b.side === 'left' && b.finished && b.targetType === 'bottom_arc');
+      return (hasLeft && isEditable) ? (this.topY + 64) : this.topY;
+    }
+  }
 
   getBranchRequiredHeight(b) {
     const sections = b.sections || [];
@@ -124,7 +238,7 @@ export class OvalLayout {
     const isEditable = (this.editable !== false && !this.isBranchMode);
     const pillsHeight = isEditable ? sectionCount * 32 : 0;
     const nodesHeight = nodeCount * 32;
-    const finishExtra = 64;
+    const finishExtra = 48;
     return Math.max(96, 64 + totalStopsHeight + pillsHeight + nodesHeight + finishExtra);
   }
 
@@ -195,7 +309,7 @@ export class OvalLayout {
     if (actualSegIdx === -1) return [];
 
     const matches = this.branches.filter(b => {
-      if (!b || b.targetType === 'bottom_arc') return false;
+      if (!b || !b.finished || b.targetType === 'bottom_arc') return false;
       const targetSegIdx = this._getBranchTargetSegIdx(b);
       return targetSegIdx === actualSegIdx;
     });
@@ -215,12 +329,32 @@ export class OvalLayout {
       : ((segIdx !== undefined) ? segIdx : -1);
     
     const isBranchMode = !!this.isBranchMode;
-    const hasBranchStart = this.branches && this.branches.some(b => b.segIdx === globalSegIdx);
-    const topOffset = (isBranchMode || hasBranchStart) ? 64 : 32;
-    const bottomOffset = (isBranchMode || hasBranchStart) ? 64 : 32;
+    const startBrs = (this.branches || []).filter(b => b && !b.parentBranchId && b.segIdx === globalSegIdx);
+    const hasBranchStart = startBrs.length > 0;
+    const topOffset = (isBranchMode && !hasBranchStart) ? 64 : 32;
+    const bottomOffset = (isBranchMode && !hasBranchStart) ? 64 : 32;
     const isEditable = this.editable !== false && !isBranchMode;
     const stops = (seg && seg.stops) ? seg.stops : [];
-    
+
+    const isTerminusStartSeg = isRight
+      ? (sideSegIdx === 0)
+      : (sideSegments && sideSegIdx === sideSegments.length - 1);
+
+    const splitSlotBranches = new Map();
+    const branchOwnSplitSlot = new Map();
+    for (let slot = 0; slot <= stops.length; slot++) {
+      splitSlotBranches.set(slot, []);
+    }
+    for (const br of startBrs) {
+      let s = 0;
+      if (br.startAfterStopId && stops.length > 0) {
+        const spIdx = stops.findIndex(st => String(st.id) === String(br.startAfterStopId));
+        if (spIdx !== -1) s = spIdx + 1;
+      }
+      splitSlotBranches.get(s).push(br);
+      branchOwnSplitSlot.set(br.id, s);
+    }
+
     const mergeBrs = this._getActiveMergeBranches(seg, globalSegIdx);
 
     const slotBranches = new Map();
@@ -235,10 +369,12 @@ export class OvalLayout {
         if (sIdx !== -1) {
           slot = sIdx;
         }
-      } else if (!br.finished && br.segIdx === globalSegIdx) {
-        slot = 0;
       } else if (br.targetType === 'node' || br.targetNodeId) {
         slot = stops.length;
+      }
+      if (br.segIdx === globalSegIdx) {
+        const mySplit = branchOwnSplitSlot.get(br.id) ?? 0;
+        if (slot < mySplit) slot = mySplit;
       }
       slotBranches.get(slot).push(br);
     }
@@ -251,6 +387,8 @@ export class OvalLayout {
       stops: new Map(),
       merges: new Map(),
       pills: [],
+      branchStartY: undefined,
+      branchStartYs: new Map(),
       totalHeight: 0
     };
 
@@ -262,38 +400,61 @@ export class OvalLayout {
       let currentY = topY + topOffset;
 
       for (let slot = 0; slot <= stops.length; slot++) {
+        // A. Branch takeoffs (splits) at this slot
+        const splitBrs = splitSlotBranches.get(slot) || [];
+        let justSplitHere = false;
+        if (splitBrs.length > 0) {
+          justSplitHere = true;
+          if (slot === 0 && !isTerminusStartSeg) {
+            const brStartY = topY;
+            splitBrs.forEach(sb => layoutResult.branchStartYs.set(sb.id, brStartY));
+            if (layoutResult.branchStartY === undefined) layoutResult.branchStartY = brStartY;
+            currentY = topY + 64;
+          } else {
+            if (isEditable) {
+              layoutResult.pills.push({
+                id: `pill-${globalSegIdx}-presplit-${slot}`,
+                y: currentY,
+                insertIdx: slot,
+                isAfterMerge: false,
+                isBeforeSplit: true,
+                splitBranchId: splitBrs[0].id,
+                title: 'Додати спільну зупинку (до розгалуження)'
+              });
+              currentY += 32;
+            }
+            const brStartY = (slot === 0 && !isEditable) ? topY : currentY;
+            splitBrs.forEach(sb => layoutResult.branchStartYs.set(sb.id, brStartY));
+            if (layoutResult.branchStartY === undefined) layoutResult.branchStartY = brStartY;
+            currentY = brStartY + 64;
+          }
+        }
+
         const brs = slotBranches.get(slot) || [];
 
-        // 0. Pill BEFORE slot 0 merges (inside the loop between node and first merge)
-        if (slot === 0 && isEditable && brs.some(b => b.finished)) {
+        // B. Pill BEFORE merges at this slot (if entering a loop directly into a merge with 0 stops in between)
+        if ((slot === 0 || justSplitHere) && isEditable && brs.some(b => b.finished)) {
           layoutResult.pills.push({
-            id: `pill-${globalSegIdx}-0-before`,
+            id: `pill-${globalSegIdx}-${slot}-before`,
             y: currentY,
-            insertIdx: 0,
+            insertIdx: slot,
             isAfterMerge: false,
             title: 'Додати зупинку'
           });
           currentY += 32;
         }
 
-        // 1. Merges at this slot
+        // C. Merges at this slot
         if (brs.length > 0) {
           for (let k = 0; k < brs.length; k++) {
             const br = brs[k];
             const brH = this.getBranchRequiredHeight(br);
             const isSameSeg = (br.segIdx === globalSegIdx);
-            const parentSeg = this.segments[br.segIdx];
-            const brSIdx = parentSeg ? (this._rightSegments ? this._rightSegments.findIndex(s => String(s.id) === String(parentSeg.id)) : br.segIdx) : br.segIdx;
-            const brStartY = (this._rightNodeY && this._rightNodeY[brSIdx] !== undefined) ? this._rightNodeY[brSIdx] : topY;
+            const brStartY = isSameSeg
+              ? (layoutResult.branchStartYs.get(br.id) ?? topY)
+              : this.getBranchStartY(br, true);
 
-            let neededY = currentY + 32;
-            if (isSameSeg) {
-              neededY = Math.max(neededY, topY + brH);
-            } else {
-              neededY = Math.max(neededY, brStartY + brH);
-            }
-
-            const mergeY = neededY;
+            const mergeY = Math.max(currentY + 32, brStartY + brH);
             layoutResult.merges.set(br.id, {
               mergeY: mergeY,
               turnY: mergeY,
@@ -303,15 +464,16 @@ export class OvalLayout {
           }
         }
 
-        // 2. Stop at this slot
+        // D. Stop at this slot
         if (slot < stops.length) {
           const st = stops[slot];
           layoutResult.stops.set(String(st.id), { y: currentY });
           currentY += getStopHeight(st);
 
-          // If the next slot has a merge, add a pill for this section after this stop (BEFORE the merge)
+          // If the next slot has a merge (and not a split, which renders its own pre-split pill), add a pill before the merge
+          const nextSlotSplits = splitSlotBranches.get(slot + 1) || [];
           const nextSlotBrs = slotBranches.get(slot + 1) || [];
-          if (isEditable && nextSlotBrs.some(b => b.finished)) {
+          if (isEditable && nextSlotSplits.length === 0 && nextSlotBrs.some(b => b.finished)) {
             layoutResult.pills.push({
               id: `pill-${globalSegIdx}-${slot + 1}-before`,
               y: currentY,
@@ -322,7 +484,7 @@ export class OvalLayout {
             currentY += 32;
           }
         } else if (slot === stops.length) {
-          // 3. End of segment pill (only when no finished branch merges at the end node, since -before pill is already placed before the merge)
+          // E. End of segment pill (only when no finished branch merges at the end node)
           const hasNodeMerges = (slotBranches.get(stops.length) || []).some(b => b.finished);
           if (isEditable && !hasNodeMerges) {
             layoutResult.pills.push({
@@ -346,38 +508,61 @@ export class OvalLayout {
       let currentY = botY - bottomOffset;
 
       for (let slot = 0; slot <= stops.length; slot++) {
+        // A. Branch takeoffs (splits) at this slot
+        const splitBrs = splitSlotBranches.get(slot) || [];
+        let justSplitHere = false;
+        if (splitBrs.length > 0) {
+          justSplitHere = true;
+          if (slot === 0 && !isTerminusStartSeg) {
+            const brStartY = botY;
+            splitBrs.forEach(sb => layoutResult.branchStartYs.set(sb.id, brStartY));
+            if (layoutResult.branchStartY === undefined) layoutResult.branchStartY = brStartY;
+            currentY = botY - 64;
+          } else {
+            if (isEditable) {
+              layoutResult.pills.push({
+                id: `pill-${globalSegIdx}-presplit-${slot}`,
+                y: currentY,
+                insertIdx: slot,
+                isAfterMerge: false,
+                isBeforeSplit: true,
+                splitBranchId: splitBrs[0].id,
+                title: 'Додати спільну зупинку (до розгалуження)'
+              });
+              currentY -= 32;
+            }
+            const brStartY = (slot === 0 && !isEditable) ? botY : currentY;
+            splitBrs.forEach(sb => layoutResult.branchStartYs.set(sb.id, brStartY));
+            if (layoutResult.branchStartY === undefined) layoutResult.branchStartY = brStartY;
+            currentY = brStartY - 64;
+          }
+        }
+
         const brs = slotBranches.get(slot) || [];
 
-        // 0. Pill BEFORE slot 0 merges (inside the loop between node and first merge)
-        if (slot === 0 && isEditable && brs.some(b => b.finished)) {
+        // B. Pill BEFORE merges at this slot
+        if ((slot === 0 || justSplitHere) && isEditable && brs.some(b => b.finished)) {
           layoutResult.pills.push({
-            id: `pill-${globalSegIdx}-0-before`,
+            id: `pill-${globalSegIdx}-${slot}-before`,
             y: currentY,
-            insertIdx: 0,
+            insertIdx: slot,
             isAfterMerge: false,
             title: 'Додати зупинку'
           });
           currentY -= 32;
         }
 
-        // 1. Merges at this slot
+        // C. Merges at this slot
         if (brs.length > 0) {
           for (let k = 0; k < brs.length; k++) {
             const br = brs[k];
             const brH = this.getBranchRequiredHeight(br);
             const isSameSeg = (br.segIdx === globalSegIdx);
-            const parentSeg = this.segments[br.segIdx];
-            const brSIdx = parentSeg ? (this._leftSegments ? this._leftSegments.findIndex(s => String(s.id) === String(parentSeg.id)) : br.segIdx) : br.segIdx;
-            const brStartY = (this._leftNodeY && this._leftNodeY[brSIdx + 1] !== undefined) ? this._leftNodeY[brSIdx + 1] : botY;
+            const brStartY = isSameSeg
+              ? (layoutResult.branchStartYs.get(br.id) ?? botY)
+              : this.getBranchStartY(br, false);
 
-            let neededY = currentY - 32;
-            if (isSameSeg) {
-              neededY = Math.min(neededY, botY - brH);
-            } else {
-              neededY = Math.min(neededY, brStartY - brH);
-            }
-
-            const mergeY = neededY;
+            const mergeY = Math.min(currentY - 32, brStartY - brH);
             layoutResult.merges.set(br.id, {
               mergeY: mergeY,
               turnY: mergeY,
@@ -387,7 +572,7 @@ export class OvalLayout {
           }
         }
 
-        // 2. Stop at this slot
+        // D. Stop at this slot
         if (slot < stops.length) {
           const st = stops[slot];
           const extraH = getStopHeight(st) - 32;
@@ -395,8 +580,9 @@ export class OvalLayout {
           layoutResult.stops.set(String(st.id), { y: currentY });
           currentY -= 32;
 
+          const nextSlotSplits = splitSlotBranches.get(slot + 1) || [];
           const nextSlotBrs = slotBranches.get(slot + 1) || [];
-          if (isEditable && nextSlotBrs.some(b => b.finished)) {
+          if (isEditable && nextSlotSplits.length === 0 && nextSlotBrs.some(b => b.finished)) {
             layoutResult.pills.push({
               id: `pill-${globalSegIdx}-${slot + 1}-before`,
               y: currentY,
@@ -429,21 +615,57 @@ export class OvalLayout {
 
   getBranchMergeY(br, isRight = true) {
     if (!br) return 0;
-    if (br.targetType === 'bottom_arc') return isRight ? this.botY : this.topY;
+    if (br.targetType === 'bottom_arc') return this.getBottomArcMergeY(isRight);
 
     const targetSegIdx = this._getBranchTargetSegIdx(br);
     const targetSeg = this.segments[targetSegIdx];
-    if (!targetSeg) return isRight ? this.botY : this.topY;
+    if (!targetSeg) return this.getBottomArcMergeY(isRight);
 
     const layout = this.getSegmentLayout(targetSeg, targetSegIdx, isRight);
     const mergeInfo = layout.merges.get(br.id);
-    return mergeInfo ? mergeInfo.mergeY : (isRight ? this.botY : this.topY);
+    return mergeInfo ? mergeInfo.mergeY : this.getBottomArcMergeY(isRight);
   }
 
   getSegmentPills(seg, segIdx, isRight = true) {
     const actualSegIdx = (segIdx !== undefined) ? segIdx : (seg ? this.segments.indexOf(seg) : -1);
-    const layout = this.getSegmentLayout(seg, actualSegIdx, isRight);
-    return layout.pills;
+    const globalSegIdx = seg ? this.segments.findIndex(s => String(s.id) === String(seg.id)) : actualSegIdx;
+    const layout = this.getSegmentLayout(seg, globalSegIdx, isRight);
+    const pills = [...layout.pills];
+
+    const isEditable = (this.editable !== false && !this.isBranchMode);
+    if (isEditable && seg && this._botY !== undefined) {
+      const sideSegments = isRight ? this._rightSegments : this._leftSegments;
+      const sideSegIdx = sideSegments ? sideSegments.findIndex(s => String(s.id) === String(seg.id)) : -1;
+      const stops = seg.stops || [];
+
+      if (isRight && sideSegIdx === sideSegments.length - 1) {
+        const hasRightBottomArc = this.branches.some(b => b && b.side !== 'left' && b.finished && b.targetType === 'bottom_arc');
+        if (hasRightBottomArc) {
+          pills.push({
+            id: `pill-${globalSegIdx}-after-bottom-arc`,
+            y: this.getBottomArcMergeY(true) + 32,
+            insertIdx: stops.length,
+            isAfterMerge: true,
+            isAfterBottomArc: true,
+            title: 'Додати спільну зупинку (після злиття)'
+          });
+        }
+      } else if (!isRight && sideSegIdx === 0) {
+        const hasLeftBottomArc = this.branches.some(b => b && b.side === 'left' && b.finished && b.targetType === 'bottom_arc');
+        if (hasLeftBottomArc) {
+          pills.push({
+            id: `pill-${globalSegIdx}-after-bottom-arc`,
+            y: this.getBottomArcMergeY(false) - 32,
+            insertIdx: stops.length,
+            isAfterMerge: true,
+            isAfterBottomArc: true,
+            title: 'Додати спільну зупинку (після злиття)'
+          });
+        }
+      }
+    }
+
+    return pills;
   }
 
   _segH(seg, isLastSeg, segIdx, ignoreFarBranches = false) {
@@ -473,7 +695,7 @@ export class OvalLayout {
         if (sIdx === -1) continue;
 
         const brH = this.getBranchRequiredHeight(b);
-        const startY = ys[sIdx];
+        const startY = ys[sIdx] + this.getBranchPreSplitOffset(b, true);
 
         if (b.finished && (b.targetStopId || b.targetType !== 'bottom_arc')) {
           const targetSegIdx = this._getBranchTargetSegIdx(b, this._rightSegments);
@@ -498,17 +720,9 @@ export class OvalLayout {
               changed = true;
             }
           }
-        } else if (b.finished && b.targetType === 'bottom_arc') {
-          const targetIdx = ys.length - 1;
-          if (targetIdx > sIdx) {
-            const currentH = ys[targetIdx] - startY;
-            if (currentH < brH) {
-              const diff = brH - currentH;
-              for (let k = targetIdx; k < ys.length; k++) ys[k] += diff;
-              changed = true;
-            }
-          }
         }
+        // Note: finished bottom_arc branches merge at botY and are handled directly in constructor
+        // so they use existing botPadding instead of inflating rightNodeY + botPadding twice.
       }
     }
     return ys;
@@ -536,7 +750,7 @@ export class OvalLayout {
         if (sIdx === -1) continue;
 
         const brH = this.getBranchRequiredHeight(b);
-        const startY = ys[sIdx + 1];
+        const startY = ys[sIdx + 1] - this.getBranchPreSplitOffset(b, false);
 
         if (b.finished && (b.targetStopId || b.targetType !== 'bottom_arc')) {
           const targetSegIdx = this._getBranchTargetSegIdx(b, this._leftSegments);
@@ -561,17 +775,9 @@ export class OvalLayout {
               changed = true;
             }
           }
-        } else if (b.finished && b.targetType === 'bottom_arc') {
-          const targetIdx = 0;
-          if (targetIdx < sIdx) {
-            const currentH = startY - ys[targetIdx];
-            if (currentH < brH) {
-              const diff = brH - currentH;
-              for (let k = 0; k <= targetIdx; k++) ys[k] -= diff;
-              changed = true;
-            }
-          }
         }
+        // Note: finished bottom_arc branches merge at topY and are handled directly in constructor
+        // so they use existing topPadding instead of inflating leftNodeY + topPadding twice.
       }
     }
     return ys;
@@ -619,25 +825,27 @@ export class OvalLayout {
   getRightIntervalY(seg, top, bot, isLastSeg, segIdx) {
     const actualSegIdx = (segIdx !== undefined) ? segIdx : (seg ? this.segments.indexOf(seg) : -1);
     const layout = this.getSegmentLayout(seg, actualSegIdx, true);
+    const anchorTop = layout.branchStartY !== undefined ? layout.branchStartY : top;
     if (layout.merges && layout.merges.size > 0) {
       const firstMergeY = [...layout.merges.values()][0]?.mergeY;
-      if (firstMergeY && Math.abs(firstMergeY - top) >= 48) {
-        return (top + firstMergeY) / 2;
+      if (firstMergeY && Math.abs(firstMergeY - anchorTop) >= 48) {
+        return (anchorTop + firstMergeY) / 2;
       }
     }
-    return (top + bot) / 2;
+    return (anchorTop + bot) / 2;
   }
 
   getLeftIntervalY(seg, top, bot, isLastSeg, segIdx) {
     const actualSegIdx = (segIdx !== undefined) ? segIdx : (seg ? this.segments.indexOf(seg) : -1);
     const layout = this.getSegmentLayout(seg, actualSegIdx, false);
+    const anchorBot = layout.branchStartY !== undefined ? layout.branchStartY : bot;
     if (layout.merges && layout.merges.size > 0) {
       const firstMergeY = [...layout.merges.values()][0]?.mergeY;
-      if (firstMergeY && Math.abs(bot - firstMergeY) >= 48) {
-        return (bot + firstMergeY) / 2;
+      if (firstMergeY && Math.abs(anchorBot - firstMergeY) >= 48) {
+        return (anchorBot + firstMergeY) / 2;
       }
     }
-    return (top + bot) / 2;
+    return (top + anchorBot) / 2;
   }
 
   getLeftAddBranchY(seg, top, bot, isLastSeg, segIdx) {
