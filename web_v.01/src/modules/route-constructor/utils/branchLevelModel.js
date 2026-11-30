@@ -94,23 +94,91 @@ export function doSpansOverlap(spanA, spanB) {
  * @param {Array} nodes - Array of main route nodes
  * @returns {Object} Map of branchId -> level (integer >= 1)
  */
+function getSubBranchLocalSpan(sb, parentBr) {
+  const pNodes = (parentBr?.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
+  let startSec = 0;
+  if (sb.parentNodeId) {
+    const nIdx = pNodes.findIndex(n => String(n.id) === String(sb.parentNodeId));
+    if (nIdx !== -1) startSec = nIdx + 1;
+  }
+  let endSec = pNodes.length + 1;
+  if (sb.finished) {
+    if (sb.targetType === 'node' && sb.targetNodeId) {
+      const tIdx = pNodes.findIndex(n => String(n.id) === String(sb.targetNodeId));
+      if (tIdx !== -1) endSec = tIdx + 1;
+    } else if (sb.targetType === 'current') {
+      endSec = startSec + 0.5;
+    } else if (sb.targetType === 'bottom_arc' || sb.targetType === 'main_node') {
+      endSec = pNodes.length + 2;
+    }
+  }
+  return [startSec, Math.max(startSec + 0.5, endSec)];
+}
+
+function doSubSpansOverlap(spanA, spanB) {
+  // Half-open [start, end): a sub-branch ending at bN2 sits strictly above bN2,
+  // while one starting at bN2 sits strictly below bN2 — they do not collide.
+  return Math.max(spanA[0], spanB[0]) < Math.min(spanA[1], spanB[1]);
+}
+
 export function calculateBranchLevels(branches = [], segments = [], nodes = []) {
   const levels = {};
   if (!branches || branches.length === 0) return levels;
 
-  // Separate by side (Right vs Left)
   const rightBranches = branches.filter(b => b.side !== 'left' && !b.parentBranchId);
   const leftBranches = branches.filter(b => b.side === 'left' && !b.parentBranchId);
-  const subBranches = branches.filter(b => !!b.parentBranchId);
+
+  function assignSubtreeLevels(parentBr, parentLevel, visited = new Set()) {
+    if (visited.has(String(parentBr.id))) return parentLevel;
+    visited.add(String(parentBr.id));
+
+    const children = branches.filter(b => b && String(b.parentBranchId) === String(parentBr.id));
+    if (children.length === 0) return parentLevel;
+
+    const childItems = children.map(sb => ({
+      branch: sb,
+      span: getSubBranchLocalSpan(sb, parentBr),
+      isOuterEnd: sb.targetType === 'parent_end' || sb.targetType === 'bottom_arc' || sb.targetType === 'main_node'
+    }));
+
+    childItems.sort((a, b) => {
+      if (a.isOuterEnd && !b.isOuterEnd) return 1;
+      if (!a.isOuterEnd && b.isOuterEnd) return -1;
+      const lenA = a.span[1] - a.span[0];
+      const lenB = b.span[1] - b.span[0];
+      if (lenA !== lenB) return lenA - lenB;
+      return a.span[0] - b.span[0];
+    });
+
+    const placedSiblings = [];
+    let maxSubtreeLvl = parentLevel;
+
+    for (const ci of childItems) {
+      let minLvl = parentLevel + 1;
+      const overlapping = placedSiblings.filter(prev => doSubSpansOverlap(ci.span, prev.span));
+      for (const prev of overlapping) {
+        if (prev.subtreeMaxLevel >= minLvl) {
+          minLvl = prev.subtreeMaxLevel + 1;
+        }
+      }
+      levels[ci.branch.id] = minLvl;
+      const subMax = assignSubtreeLevels(ci.branch, minLvl, visited);
+      ci.subtreeMaxLevel = subMax;
+      placedSiblings.push(ci);
+      if (subMax > maxSubtreeLvl) maxSubtreeLvl = subMax;
+    }
+
+    return maxSubtreeLvl;
+  }
 
   function assignLevelsForSide(sideBranches) {
     if (sideBranches.length === 0) return;
 
-    // Calculate span for each branch
     const withSpans = sideBranches.map(b => ({
       branch: b,
       span: getBranchSpan(b, segments),
-      isBottomArc: b.targetType === 'bottom_arc'
+      isBottomArc: b.targetType === 'bottom_arc',
+      subtreeMaxLevel: 1
     }));
 
     // Sort: shorter/inner spans first, bottom_arc last
@@ -129,19 +197,22 @@ export function calculateBranchLevels(branches = [], segments = [], nodes = []) 
       const b = item.branch;
       const span = item.span;
 
-      // Find all previously assigned branches that overlap with this branch
       const overlapping = assigned.filter(prev => doSpansOverlap(span, prev.span));
-      const usedLevels = new Set(overlapping.map(prev => levels[prev.branch.id]));
+      const usedLevels = new Set();
+      overlapping.forEach(prev => {
+        const startL = levels[prev.branch.id] || 1;
+        const endL = prev.subtreeMaxLevel || startL;
+        for (let l = startL; l <= endL; l++) usedLevels.add(l);
+      });
 
-      // Determine minimum level: must be higher than any strictly contained inner branch
       let minLevel = 1;
       for (const prev of overlapping) {
         const prevSpan = prev.span;
         const isStrictlyContained = (prevSpan[0] >= span[0] && prevSpan[1] <= span[1] && (prevSpan[0] > span[0] || prevSpan[1] < span[1]));
         if (isStrictlyContained || (item.isBottomArc && !prev.isBottomArc)) {
-          const prevLvl = levels[prev.branch.id] || 1;
-          if (prevLvl >= minLevel) {
-            minLevel = prevLvl + 1;
+          const prevMax = prev.subtreeMaxLevel || levels[prev.branch.id] || 1;
+          if (prevMax >= minLevel) {
+            minLevel = prevMax + 1;
           }
         }
       }
@@ -152,18 +223,13 @@ export function calculateBranchLevels(branches = [], segments = [], nodes = []) 
       }
 
       levels[b.id] = chosenLevel;
+      item.subtreeMaxLevel = assignSubtreeLevels(b, chosenLevel, new Set());
       assigned.push(item);
     }
   }
 
   assignLevelsForSide(rightBranches);
   assignLevelsForSide(leftBranches);
-
-  // Sub-branches (hierarchical child branches)
-  for (const sb of subBranches) {
-    const parentLvl = levels[sb.parentBranchId] || 1;
-    levels[sb.id] = parentLvl + 1;
-  }
 
   return levels;
 }
@@ -176,9 +242,11 @@ export function doesBranchBypassMainContent(br, allSegments = []) {
   const startSegIdx = br.segIdx ?? 0;
   const targetSegIdx = getBranchTargetSegIdx(br, allSegments);
 
-  // If the branch spans across different segments (or to bottom_arc),
-  // there is at least one control node inside the bypassed main rail section.
-  if (targetSegIdx !== startSegIdx || br.targetType === 'bottom_arc') {
+  // If the branch spans across different segments, there is at least one
+  // intermediate control node inside the bypassed main rail section.
+  // Note: a bottom_arc branch on the LAST segment (targetSegIdx === startSegIdx)
+  // has no intermediate control node inside, so it only needs extra width if stops exist.
+  if (targetSegIdx !== startSegIdx) {
     return true;
   }
 
@@ -228,7 +296,62 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
   const resolvedLevels = levels || calculateBranchLevels(branches, segments, nodes);
   const rightBranches = branches.filter(b => b.side !== 'left' && !b.parentBranchId);
   const leftBranches = branches.filter(b => b.side === 'left' && !b.parentBranchId);
-  const subBranches = branches.filter(b => !!b.parentBranchId);
+
+  function computeSubtreeDx(parentBr, parentDx, visited = new Set()) {
+    if (visited.has(String(parentBr.id))) {
+      return { maxDx: parentDx, outermostBranch: parentBr };
+    }
+    visited.add(String(parentBr.id));
+
+    const children = branches.filter(b => b && String(b.parentBranchId) === String(parentBr.id));
+    if (children.length === 0) {
+      return { maxDx: parentDx, outermostBranch: parentBr };
+    }
+
+    const childItems = children.map(sb => ({
+      branch: sb,
+      span: getSubBranchLocalSpan(sb, parentBr),
+      level: resolvedLevels[sb.id] || ((resolvedLevels[parentBr.id] || 1) + 1),
+      isOuterEnd: sb.targetType === 'parent_end' || sb.targetType === 'bottom_arc' || sb.targetType === 'main_node'
+    }));
+
+    childItems.sort((a, b) => {
+      if (a.level !== b.level) return a.level - b.level;
+      if (a.isOuterEnd && !b.isOuterEnd) return 1;
+      if (!a.isOuterEnd && b.isOuterEnd) return -1;
+      return (a.span[1] - a.span[0]) - (b.span[1] - b.span[0]);
+    });
+
+    const placedSiblings = [];
+    let subtreeMaxDx = parentDx;
+    let subtreeOutermost = parentBr;
+    const baseParentStep = branchHasOwnContent(parentBr) ? 224 : 128;
+
+    for (const ci of childItems) {
+      let dx = parentDx + baseParentStep;
+      const overlapping = placedSiblings.filter(prev => doSubSpansOverlap(ci.span, prev.span));
+      for (const prev of overlapping) {
+        const prevStep = branchHasOwnContent(prev.outermostBranch) ? 224 : 128;
+        dx = Math.max(dx, prev.maxDx + prevStep);
+      }
+      while (overlapping.some(prev => Math.abs((dxMap[prev.branch.id] ?? 0) - dx) < 96)) {
+        dx += 128;
+      }
+
+      dxMap[ci.branch.id] = dx;
+      const subRes = computeSubtreeDx(ci.branch, dx, visited);
+      ci.maxDx = subRes.maxDx;
+      ci.outermostBranch = subRes.outermostBranch;
+      placedSiblings.push(ci);
+
+      if (subRes.maxDx > subtreeMaxDx) {
+        subtreeMaxDx = subRes.maxDx;
+        subtreeOutermost = subRes.outermostBranch;
+      }
+    }
+
+    return { maxDx: subtreeMaxDx, outermostBranch: subtreeOutermost };
+  }
 
   function computeSideDx(sideBranches) {
     if (sideBranches.length === 0) return;
@@ -237,10 +360,12 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
       branch: b,
       span: getBranchSpan(b, segments),
       level: resolvedLevels[b.id] || 1,
-      isBottomArc: b.targetType === 'bottom_arc'
+      isBottomArc: b.targetType === 'bottom_arc',
+      maxSubtreeDx: 0,
+      outermostBranch: b
     }));
 
-    // Process inner levels first so outer branches base their offset on actual inner dx
+    // Process inner levels first so outer branches base their offset on actual inner subtree dx
     items.sort((a, b) => {
       if (a.level !== b.level) return a.level - b.level;
       if (a.isBottomArc && !b.isBottomArc) return 1;
@@ -253,36 +378,32 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
     for (const item of items) {
       const b = item.branch;
       const hasMainContentInside = doesBranchBypassMainContent(b, segments);
-      let dx = hasMainContentInside ? 224 : 112;
+      let dx = hasMainContentInside ? 224 : 128;
 
       const overlapping = placed.filter(prev => doSpansOverlap(item.span, prev.span));
       for (const prev of overlapping) {
-        const prevDx = dxMap[prev.branch.id] ?? 112;
-        const step = branchHasOwnContent(prev.branch) ? 224 : 144;
+        const prevMaxDx = prev.maxSubtreeDx ?? dxMap[prev.branch.id] ?? 128;
+        const step = branchHasOwnContent(prev.outermostBranch || prev.branch) ? 224 : 128;
         if (item.level > prev.level || (item.isBottomArc && !prev.isBottomArc)) {
-          dx = Math.max(dx, prevDx + step);
+          dx = Math.max(dx, prevMaxDx + step);
         }
       }
 
       // Guard against two overlapping branches landing on the exact same dx
       while (overlapping.some(prev => Math.abs((dxMap[prev.branch.id] ?? 0) - dx) < 96)) {
-        dx += 112;
+        dx += 128;
       }
 
       dxMap[b.id] = dx;
+      const subRes = computeSubtreeDx(b, dx, new Set());
+      item.maxSubtreeDx = subRes.maxDx;
+      item.outermostBranch = subRes.outermostBranch;
       placed.push(item);
     }
   }
 
   computeSideDx(rightBranches);
   computeSideDx(leftBranches);
-
-  for (const sb of subBranches) {
-    const parentDx = dxMap[sb.parentBranchId] ?? 224;
-    const parentBr = branches.find(b => b.id === sb.parentBranchId);
-    const step = branchHasOwnContent(parentBr) ? 224 : 144;
-    dxMap[sb.id] = parentDx + step;
-  }
 
   return dxMap;
 }
@@ -296,14 +417,14 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
  * @returns {number} Lateral offset in pixels
  */
 export function getBranchDxForLevel(br, levelsOrLevel = 1, allSegments = []) {
-  if (!br) return 112;
+  if (!br) return 128;
   const level = (typeof levelsOrLevel === 'number') 
     ? levelsOrLevel 
     : (levelsOrLevel && br.id && levelsOrLevel[br.id] ? levelsOrLevel[br.id] : 1);
 
   const numericLevel = Number(level) || 1;
   const hasMainContentInside = doesBranchBypassMainContent(br, allSegments);
-  const baseDx = hasMainContentInside ? 224 : 112;
+  const baseDx = hasMainContentInside ? 224 : 128;
   return baseDx + Math.round((numericLevel - 1) * 160);
 }
 
@@ -319,4 +440,18 @@ export function getMaxBranchLevel(branches = [], levels = {}) {
     }
   }
   return { maxRight, maxLeft, maxOverall: Math.max(maxRight, maxLeft) };
+}
+
+export function getMaxBranchDx(branches = [], dxMap = {}) {
+  let maxRightDx = 0;
+  let maxLeftDx = 0;
+  for (const b of branches) {
+    const dx = dxMap[b.id] || 0;
+    if (b.side === 'left') {
+      if (dx > maxLeftDx) maxLeftDx = dx;
+    } else {
+      if (dx > maxRightDx) maxRightDx = dx;
+    }
+  }
+  return { maxRightDx, maxLeftDx };
 }

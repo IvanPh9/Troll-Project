@@ -3,21 +3,42 @@ import { ref, computed } from 'vue';
 const MAX_HISTORY = 100;
 const MAX_LOGS = 100;
 
-export function useGraphHistory(routeGraph) {
+export function useGraphHistory(routeGraph, options = {}) {
+  const { routePeriods = null, selectedPeriodIdx = null } = options || {};
   const undoStack = ref([]);
   const redoStack = ref([]);
   const actionLogs = ref([]);
+
+  function captureExtraState() {
+    return {
+      periodsSnapshot: routePeriods?.value ? JSON.parse(JSON.stringify(routePeriods.value)) : null,
+      periodIdx: selectedPeriodIdx ? selectedPeriodIdx.value : null
+    };
+  }
+
+  function restoreExtraState(entry) {
+    if (routePeriods && entry?.periodsSnapshot) {
+      routePeriods.value = entry.periodsSnapshot;
+    }
+    if (selectedPeriodIdx && entry?.periodIdx !== null && entry?.periodIdx !== undefined) {
+      const maxIdx = routePeriods?.value?.length ? routePeriods.value.length - 1 : 0;
+      selectedPeriodIdx.value = Math.max(0, Math.min(maxIdx, entry.periodIdx));
+    }
+  }
 
   function takeSnapshot(actionName, details = null) {
     if (!routeGraph.value) return;
 
     try {
       const snapshot = JSON.parse(JSON.stringify(routeGraph.value));
+      const { periodsSnapshot, periodIdx } = captureExtraState();
       undoStack.value.push({
         id: Date.now() + Math.random(),
         action: actionName,
         details: details ? JSON.parse(JSON.stringify(details)) : null,
         snapshot,
+        periodsSnapshot,
+        periodIdx,
         time: new Date().toLocaleTimeString()
       });
 
@@ -67,6 +88,7 @@ export function useGraphHistory(routeGraph) {
 
     try {
       const currentSnapshot = JSON.parse(JSON.stringify(routeGraph.value));
+      const currentExtra = captureExtraState();
       const entry = undoStack.value.pop();
 
       redoStack.value.push({
@@ -74,10 +96,13 @@ export function useGraphHistory(routeGraph) {
         action: entry.action,
         details: entry.details,
         snapshot: currentSnapshot,
+        periodsSnapshot: currentExtra.periodsSnapshot,
+        periodIdx: currentExtra.periodIdx,
         time: new Date().toLocaleTimeString()
       });
 
       routeGraph.value = entry.snapshot;
+      restoreExtraState(entry);
 
       const logEntry = {
         id: Date.now() + Math.random(),
@@ -117,6 +142,7 @@ export function useGraphHistory(routeGraph) {
 
     try {
       const currentSnapshot = JSON.parse(JSON.stringify(routeGraph.value));
+      const currentExtra = captureExtraState();
       const entry = redoStack.value.pop();
 
       undoStack.value.push({
@@ -124,10 +150,13 @@ export function useGraphHistory(routeGraph) {
         action: entry.action,
         details: entry.details,
         snapshot: currentSnapshot,
+        periodsSnapshot: currentExtra.periodsSnapshot,
+        periodIdx: currentExtra.periodIdx,
         time: new Date().toLocaleTimeString()
       });
 
       routeGraph.value = entry.snapshot;
+      restoreExtraState(entry);
 
       const logEntry = {
         id: Date.now() + Math.random(),

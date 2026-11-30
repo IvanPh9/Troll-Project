@@ -45,9 +45,12 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
   const midSplitsBySegId = new Map();
   // midMergesBySegId: segId -> Map(stopIdx -> [brId, ...])
   const midMergesBySegId = new Map();
+  // branchMidMergesBySecId: brSecId -> Map(stopIdx -> [subBrId, ...])
+  const branchMidMergesBySecId = new Map();
   // endMergesBySegId: segId -> [brId, ...]
   const endMergesBySegId = new Map();
   const branchEndpoints = new Map();
+  const finishedById = new Map(finishedBranches.map(b => [String(b.id), b]));
 
   finishedBranches.forEach(br => {
     const parentSeg = br.segIdx !== undefined ? segments[br.segIdx] : null;
@@ -56,12 +59,22 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
       ? parentStops.findIndex(st => String(st.id) === String(br.startAfterStopId))
       : -1;
 
-    let startVertex = br.parentBranchId
-      ? String(br.parentNodeId || br.startNodeId || String(br.id).replace('br_', ''))
-      : String(br.startNodeId || parentSeg?.fromNodeId || String(br.id).replace('br_', ''));
+    const parentBr = br.parentBranchId ? finishedById.get(String(br.parentBranchId)) : null;
+    const parentEp = parentBr ? branchEndpoints.get(parentBr.id) : null;
+
+    let startVertex = null;
+    if (br.parentBranchId) {
+      if (br.parentNodeId) {
+        startVertex = String(br.parentNodeId);
+      } else {
+        startVertex = parentEp?.startVertex || String(br.startNodeId || parentSeg?.fromNodeId || '');
+      }
+    } else {
+      startVertex = String(br.startNodeId || parentSeg?.fromNodeId || String(br.id).replace('br_', ''));
+    }
     let splitSlot = null;
 
-    if (splitStopIdx !== -1 && parentSeg) {
+    if (!br.parentBranchId && splitStopIdx !== -1 && parentSeg) {
       splitSlot = splitStopIdx + 1;
       startVertex = `J_seg_${parentSeg.id}_split_${splitSlot}`;
       const pKey = String(parentSeg.id);
@@ -87,6 +100,48 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
         const key = String(targetSegId);
         if (!endMergesBySegId.has(key)) endMergesBySegId.set(key, []);
         endMergesBySegId.get(key).push(br.id);
+      }
+    } else if (br.parentBranchId && br.targetType !== 'main_node') {
+      if (parentBr) {
+        const pValidNodes = (parentBr.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
+        if (br.targetType === 'node' && br.targetNodeId) {
+          endVertex = String(br.targetNodeId);
+        } else if (br.targetType === 'current') {
+          let matchedSec = null;
+          let matchedIdx = -1;
+          if (br.targetStopId) {
+            for (const pSec of (parentBr.sections || [])) {
+              const sIdx = (pSec.stops || []).findIndex(st => String(st.id) === String(br.targetStopId));
+              if (sIdx !== -1) {
+                matchedSec = pSec;
+                matchedIdx = sIdx;
+                break;
+              }
+            }
+          }
+          if (matchedSec && matchedIdx !== -1) {
+            mergeSlot = matchedIdx;
+            targetSegId = matchedSec.id;
+            endVertex = `J_seg_${matchedSec.id}_slot_${matchedIdx}`;
+            const sk = String(matchedSec.id);
+            if (!branchMidMergesBySecId.has(sk)) branchMidMergesBySecId.set(sk, new Map());
+            const sm = branchMidMergesBySecId.get(sk);
+            if (!sm.has(matchedIdx)) sm.set(matchedIdx, []);
+            sm.get(matchedIdx).push(br.id);
+          } else {
+            const startSecIdx = br.parentNodeId
+              ? (pValidNodes.findIndex(n => String(n.id) === String(br.parentNodeId)) + 1)
+              : 0;
+            if (startSecIdx < pValidNodes.length) {
+              endVertex = String(pValidNodes[startSecIdx].id);
+            } else {
+              endVertex = parentEp?.endVertex || null;
+            }
+          }
+        } else {
+          // parent_end
+          endVertex = parentEp?.endVertex || null;
+        }
       }
     } else {
       const targetSegIdx = getBranchTargetSegIdx(br, segments);
@@ -260,7 +315,20 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
       if (brSide !== sideName) return;
       const ep = branchEndpoints.get(br.id);
       if (!ep) return;
-      const sPos = vertexPos.get(ep.startVertex);
+      let startV = ep.startVertex;
+      if (br.parentBranchId && (br.targetType === 'main_node' || br.targetType === 'bottom_arc')) {
+        // Trace to root ancestor's main-rail start vertex so main segments bypassed by a main-returning sub-branch become switchable
+        let rootBr = br;
+        let hop = 0;
+        while (rootBr.parentBranchId && hop++ < 20) {
+          const p = finishedById.get(String(rootBr.parentBranchId));
+          if (!p) break;
+          rootBr = p;
+        }
+        const rootEp = branchEndpoints.get(rootBr.id);
+        if (rootEp) startV = rootEp.startVertex;
+      }
+      const sPos = vertexPos.get(startV);
       const ePos = vertexPos.get(ep.endVertex);
       if (sPos !== undefined && ePos !== undefined && sPos < ePos) {
         for (let q = sPos; q < ePos; q++) {
@@ -301,27 +369,69 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
       };
       const fromV = s === 0 ? ep.startVertex : String(validBrNodes[s - 1].id);
       const toV = s < validBrNodes.length ? String(validBrNodes[s].id) : ep.endVertex;
+      const secKey = String(sec.id);
+      const secStops = sec.stops || [];
+      const mergeSlotMap = branchMidMergesBySecId.get(secKey);
+      const midSlots = mergeSlotMap ? [...mergeSlotMap.keys()].sort((a, b) => a - b) : [];
 
-      const edge = {
-        id: String(sec.id),
-        branchId: br.id,
-        branchName: br.name || 'Альтернатива',
-        sectionIdx: s,
-        totalSections: secCount,
-        fromVertex: fromV,
-        toVertex: toV,
-        stops: sec.stops || [],
-        travelTime: Number(sec.travelTime || 5),
-        interval: sec.interval || '20',
-        intervalMax: sec.intervalMax || '25',
-        side: br.side === 'left' ? 'left' : 'right',
-        isBranch: true,
-        isBypassedMain: false,
-        isPreMergePart: false,
-        isPostMergePart: false
-      };
-      brEdges.push(edge);
-      allBranchSubSegs.push(edge);
+      if (midSlots.length === 0) {
+        const edge = {
+          id: secKey,
+          branchId: br.id,
+          branchName: br.name || 'Альтернатива',
+          sectionIdx: s,
+          totalSections: secCount,
+          fromVertex: fromV,
+          toVertex: toV,
+          stops: secStops,
+          travelTime: Number(sec.travelTime || 5),
+          interval: sec.interval || '20',
+          intervalMax: sec.intervalMax || '25',
+          side: br.side === 'left' ? 'left' : 'right',
+          isBranch: true,
+          isBypassedMain: false,
+          isPreMergePart: false,
+          isPostMergePart: false
+        };
+        brEdges.push(edge);
+        allBranchSubSegs.push(edge);
+      } else {
+        const partCount = midSlots.length + 1;
+        const totalSecTime = Number(sec.travelTime || 5);
+        let alloc = 0;
+        for (let r = 0; r < partCount; r++) {
+          const sSlot = r === 0 ? 0 : midSlots[r - 1];
+          const eSlot = r === partCount - 1 ? secStops.length : midSlots[r];
+          const pFrom = r === 0 ? fromV : `J_seg_${sec.id}_slot_${sSlot}`;
+          const pTo = r === partCount - 1 ? toV : `J_seg_${sec.id}_slot_${eSlot}`;
+          const subId = r === 0 ? secKey : `${secKey}_post_${sSlot}`;
+          const partTime = r < partCount - 1
+            ? Math.min(Math.max(1, Math.round(totalSecTime / partCount)), Math.max(0, totalSecTime - alloc))
+            : Math.max(0, totalSecTime - alloc);
+          alloc += partTime;
+          const edge = {
+            id: subId,
+            parentSecId: sec.id,
+            branchId: br.id,
+            branchName: br.name || 'Альтернатива',
+            sectionIdx: s,
+            totalSections: secCount,
+            fromVertex: pFrom,
+            toVertex: pTo,
+            stops: secStops.slice(sSlot, eSlot),
+            travelTime: partTime,
+            interval: sec.interval || '20',
+            intervalMax: sec.intervalMax || '25',
+            side: br.side === 'left' ? 'left' : 'right',
+            isBranch: true,
+            isBypassedMain: false,
+            isPreMergePart: r < partCount - 1,
+            isPostMergePart: r > 0
+          };
+          brEdges.push(edge);
+          allBranchSubSegs.push(edge);
+        }
+      }
     }
 
     branchSubSegsByBranchId.set(br.id, brEdges);
@@ -363,7 +473,8 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
       intermediateNodeIds.push(edgesList[i].toVertex);
     }
 
-    const isDisabled = [...lookupIds].some(id => disabledSet.has(String(id)));
+    const isSwitchable = Boolean(firstE.isBranch || firstE.isBypassedMain);
+    const isDisabled = isSwitchable && [...lookupIds].some(id => disabledSet.has(String(id)));
 
     const chainObj = {
       id: chainId,

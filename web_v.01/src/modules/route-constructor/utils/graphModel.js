@@ -85,6 +85,152 @@ function makeUniqueBranchId(graph, startNodeId, preferredId = null) {
   return `${base}_${counter}`;
 }
 
+function canContinueBranchChain(nextN, entry) {
+  if (!nextN || !nextN.isBranchNode || !nextN.nextSegId) return false;
+  if (entry?.branchConfig?.targetNodeId && String(entry.branchConfig.targetNodeId) === String(nextN.id)) {
+    return false;
+  }
+  if (nextN.ownerBranchId !== undefined && nextN.ownerBranchId !== null && entry?.id !== undefined && entry?.id !== null) {
+    return String(nextN.ownerBranchId) === String(entry.id);
+  }
+  return true;
+}
+
+export function isFlushTopSubBranchChain(br, allBranches = []) {
+  if (!br || !br.parentBranchId) return false;
+  const byId = new Map((allBranches || []).filter(Boolean).map(b => [String(b.id), b]));
+  let curr = br;
+  const visited = new Set();
+  while (curr && curr.parentBranchId) {
+    if (visited.has(String(curr.id))) return false;
+    visited.add(String(curr.id));
+    if (curr.parentNodeId !== null && curr.parentNodeId !== undefined) {
+      return false;
+    }
+    curr = byId.get(String(curr.parentBranchId)) || null;
+  }
+  return Boolean(curr && !curr.parentBranchId);
+}
+
+export function getAllowedMainNodeTargetsForSubBranch(br, nodes = [], segments = [], branches = [], isTurnaroundFn = null) {
+  if (!br || !br.parentBranchId) return [];
+  const byId = new Map((branches || []).filter(Boolean).map(b => [String(b.id), b]));
+  const nodeById = new Map((nodes || []).filter(Boolean).map(n => [String(n.id), n]));
+  const checkTurnaround = isTurnaroundFn || (n => !n || n.side === 'top' || n.side === 'bottom' || (!n.side && n.isTerminus));
+
+  const ancestors = [];
+  let curr = br;
+  const visited = new Set();
+  while (curr && curr.parentBranchId && !visited.has(String(curr.id))) {
+    visited.add(String(curr.id));
+    const p = byId.get(String(curr.parentBranchId));
+    if (!p) break;
+    ancestors.push(p);
+    curr = p;
+  }
+  const rootBr = ancestors[ancestors.length - 1] || br;
+  const side = br.side || rootBr?.side || 'right';
+  const sideSegsInOrder = side === 'left'
+    ? [...(segments || []).filter(s => s.side === 'left')].reverse()
+    : (segments || []).filter(s => !s.side || s.side === 'right');
+
+  const rootSeg = segments[rootBr.segIdx];
+  const rootPos = rootSeg
+    ? Math.max(0, sideSegsInOrder.findIndex(s => String(s.id) === String(rootSeg.id)))
+    : 0;
+
+  let minAllowedSegPos = rootPos;
+
+  // Flush-top sub-branch chains share rootBr's start vertex on the main rail and can swap
+  // visually inside rootBr when targeting an earlier main control node (zero crossings).
+  // Node-anchored sub-branches (parentNodeId != null anywhere in chain) cannot cross an
+  // ancestor's vertical rail, so they may only target main nodes at or after every main-merging ancestor.
+  if (!isFlushTopSubBranchChain(br, branches)) {
+    if (!rootBr.finished || ancestors.some(a => a.finished && a.targetType === 'bottom_arc')) {
+      return [];
+    }
+    for (const anc of ancestors) {
+      if (!anc.finished) continue;
+      const mergesToMain = !anc.parentBranchId || anc.targetType === 'main_node';
+      if (!mergesToMain) continue;
+
+      let ancMergePos = -1;
+      if (anc.targetStopId) {
+        ancMergePos = sideSegsInOrder.findIndex(s => s.stops && s.stops.some(st => String(st.id) === String(anc.targetStopId)));
+      }
+      if (ancMergePos === -1 && anc.targetNodeId) {
+        ancMergePos = sideSegsInOrder.findIndex(s => String(s.nextNodeId) === String(anc.targetNodeId));
+      }
+      if (ancMergePos === -1 && !anc.parentBranchId && anc.segIdx !== undefined && segments[anc.segIdx]) {
+        ancMergePos = sideSegsInOrder.findIndex(s => String(s.id) === String(segments[anc.segIdx].id));
+      }
+      if (ancMergePos !== -1) {
+        minAllowedSegPos = Math.max(minAllowedSegPos, ancMergePos);
+      }
+    }
+  }
+
+  const opts = [];
+  const seen = new Set();
+  for (let k = minAllowedSegPos; k < sideSegsInOrder.length; k++) {
+    const nextId = sideSegsInOrder[k]?.nextNodeId;
+    if (nextId === undefined || nextId === null || seen.has(String(nextId))) continue;
+    const nObj = nodeById.get(String(nextId));
+    if (!nObj || checkTurnaround(nObj)) continue;
+    seen.add(String(nextId));
+    opts.push(nObj);
+  }
+  return opts;
+}
+
+export function promoteSubBranchToRootPeerGraph(graph, brId, config = {}) {
+  const found = findBranchEntry(graph, brId);
+  if (!found || !found.entry) return false;
+
+  // Walk up parentBranchId chain to verify pure flush-top chain and find root top-level branch
+  let currFound = found;
+  const visited = new Set();
+  while (currFound?.entry?.branchConfig?.parentBranchId) {
+    const curId = String(currFound.entry.id);
+    if (visited.has(curId)) return false;
+    visited.add(curId);
+    if (currFound.entry.branchConfig.parentNodeId !== null && currFound.entry.branchConfig.parentNodeId !== undefined) {
+      return false;
+    }
+    const parentFound = findBranchEntry(graph, currFound.entry.branchConfig.parentBranchId);
+    if (!parentFound) return false;
+    currFound = parentFound;
+  }
+
+  const rootNode = currFound.node;
+  const rootEntry = currFound.entry;
+  if (!rootNode || !rootEntry) return false;
+
+  // Move entry onto rootNode if it wasn't already stored there
+  if (String(found.node.id) !== String(rootNode.id)) {
+    const oldEntries = ensureNodeAltBranches(found.node);
+    found.node.altBranches = oldEntries.filter(e => String(e.id) !== String(found.entry.id));
+    syncNodeLegacyBranchFields(found.node);
+    const rootEntries = ensureNodeAltBranches(rootNode);
+    rootEntries.push(found.entry);
+  }
+
+  const nextTargetType = config.targetType === 'main_node' ? 'node' : (config.targetType || 'bottom_arc');
+  const nextTargetNodeId = nextTargetType === 'bottom_arc' ? null : (config.targetNodeId ?? null);
+
+  setBranchConfigGraph(graph, found.entry.id, {
+    ...config,
+    parentBranchId: null,
+    parentNodeId: null,
+    startAfterStopId: rootEntry.branchConfig?.startAfterStopId || null,
+    targetType: nextTargetType,
+    targetNodeId: nextTargetNodeId,
+    targetStopId: null,
+    finished: true
+  });
+  return true;
+}
+
 // 1. Migration: Convert old array-based state to graph-based state
 export function migrateToGraph(nodesArr, segmentsArr, branchesArr) {
   const graph = {
@@ -115,7 +261,7 @@ export function migrateToGraph(nodesArr, segmentsArr, branchesArr) {
       else if (bottomNode && n.id === bottomNode.id) side = 'bottom';
       else side = 'right';
     }
-    graph.nodes[n.id] = { ...n, side, nextSegId: null, altSegId: null };
+    graph.nodes[n.id] = { ...n, side, nextSegId: null, altSegId: null, altBranches: [], branchConfig: null };
   });
 
   graph.startNodeId = topNode ? topNode.id : nodes[0].id;
@@ -166,19 +312,31 @@ export function migrateToGraph(nodesArr, segmentsArr, branchesArr) {
     const parentSeg = segments.find((s, idx) => idx === br.segIdx);
     if (!parentSeg) return;
     
-    let branchStartNode = nodes.find(n => graph.nodes[n.id] && graph.nodes[n.id].nextSegId === parentSeg.id);
-    if (!branchStartNode) return;
+    let branchStartNode = null;
+    if (br.parentBranchId && br.parentNodeId && graph.nodes[br.parentNodeId]) {
+      branchStartNode = graph.nodes[br.parentNodeId];
+    } else if (br.parentBranchId) {
+      const parentFound = findBranchEntry(graph, br.parentBranchId);
+      branchStartNode = parentFound?.node || null;
+    }
+    if (!branchStartNode) {
+      branchStartNode = nodes.find(n => graph.nodes[n.id] && graph.nodes[n.id].nextSegId === parentSeg.id);
+    }
+    if (!branchStartNode || !graph.nodes[branchStartNode.id]) return;
+
+    const targetNode = graph.nodes[branchStartNode.id];
+    const brId = makeUniqueBranchId(graph, targetNode.id, br.id || null);
 
     const brNodes = br.nodes || [];
     const brSections = br.sections || [];
     
     brNodes.forEach((n) => {
-      graph.nodes[n.id] = { ...n, nextSegId: null, altSegId: null, isBranchNode: true };
+      graph.nodes[n.id] = { ...n, nextSegId: null, altSegId: null, altBranches: [], branchConfig: null, isBranchNode: true, ownerBranchId: brId };
     });
 
     let firstBrSegId = null;
     brSections.forEach((sec, idx) => {
-      const segId = 'br_seg_' + Date.now() + '_' + idx;
+      const segId = getUniqueId(graph.segments, 'br_seg');
       let firstStopId = null, prevStop = null;
       (sec.stops || []).forEach(st => {
         const stopClone = { ...st, nextStopId: null };
@@ -188,7 +346,11 @@ export function migrateToGraph(nodesArr, segmentsArr, branchesArr) {
         prevStop = stopClone;
       });
 
-      const toNodeId = brNodes[idx] ? brNodes[idx].id : (br.targetNodeId || graph.segments[parentSeg.id].nextNodeId);
+      const toNodeId = brNodes[idx]
+        ? brNodes[idx].id
+        : (br.targetType === 'parent_end' || br.targetType === 'bottom_arc'
+            ? null
+            : (br.targetNodeId || graph.segments[parentSeg.id].nextNodeId));
       
       graph.segments[segId] = { 
         id: segId, isBranch: true, travelTime: 5, interval: parentSeg.interval || '20', intervalMax: parentSeg.intervalMax || '25',
@@ -200,14 +362,14 @@ export function migrateToGraph(nodesArr, segmentsArr, branchesArr) {
     });
 
     if (firstBrSegId && graph.nodes[branchStartNode.id]) {
-      const targetNode = graph.nodes[branchStartNode.id];
       const entries = ensureNodeAltBranches(targetNode);
-      const brId = makeUniqueBranchId(graph, targetNode.id, br.id || null);
       entries.push({
         id: brId,
         altSegId: firstBrSegId,
         branchConfig: {
           finished: br.finished,
+          parentBranchId: br.parentBranchId || null,
+          parentNodeId: br.parentNodeId || null,
           targetType: br.targetType,
           targetNodeId: br.targetNodeId,
           targetStopId: br.targetStopId,
@@ -284,6 +446,8 @@ export function traverseGraph(graph) {
   result.nodes = result.nodes.concat(leftNodes);
   result.segments = result.segments.concat(leftSegs);
 
+  const rawBranches = [];
+
   Object.values(graph.nodes).forEach(node => {
     const entries = getNodeBranchEntries(node);
     entries.forEach(entry => {
@@ -293,10 +457,13 @@ export function traverseGraph(graph) {
         id: entry.id,
         startNodeId: node.id,
         altSegId: entry.altSegId,
+        parentBranchId: cfg.parentBranchId || null,
+        parentNodeId: cfg.parentNodeId ?? (node.isBranchNode ? node.id : null),
+        depth: 0,
         segIdx: parentSeg ? result.segments.indexOf(parentSeg) : 0,
-        side: parentSeg ? parentSeg.side : (node.side || 'right'),
+        side: parentSeg ? parentSeg.side : (graph.segments[entry.altSegId]?.side || node.side || 'right'),
         finished: cfg.finished ?? true,
-        targetType: cfg.targetType ?? 'node',
+        targetType: cfg.targetType ?? (cfg.parentBranchId ? 'parent_end' : 'node'),
         targetNodeId: cfg.targetNodeId,
         targetStopId: cfg.targetStopId,
         startAfterStopId: cfg.startAfterStopId || null,
@@ -334,11 +501,15 @@ export function traverseGraph(graph) {
         br.sections.push({ ...altSeg, stops });
         
         const nextN = graph.nodes[altSeg.nextNodeId];
-        if (nextN && nextN.isBranchNode && nextN.nextSegId && !visitedNodes.has(nextN.id)) {
+        if (canContinueBranchChain(nextN, entry) && !visitedNodes.has(nextN.id)) {
           br.nodes.push({ ...nextN });
           currentAltSegId = nextN.nextSegId;
         } else {
-          br.targetNodeId = cfg.targetNodeId || altSeg.nextNodeId || (parentSeg ? parentSeg.nextNodeId : null);
+          if (cfg.targetType === 'parent_end' || cfg.targetType === 'bottom_arc') {
+            br.targetNodeId = null;
+          } else {
+            br.targetNodeId = cfg.targetNodeId || altSeg.nextNodeId || (parentSeg ? parentSeg.nextNodeId : null);
+          }
           currentAltSegId = null;
         }
       }
@@ -354,13 +525,42 @@ export function traverseGraph(graph) {
       }
 
       if (lastBranchStop) {
-        let targetNextStopId = (br.targetType !== 'node' && br.targetStopId) ? br.targetStopId : null;
+        let targetNextStopId = (br.targetType !== 'node' && br.targetType !== 'main_node' && br.targetStopId) ? br.targetStopId : null;
         lastBranchStop.nextStopId = targetNextStopId;
       }
 
-      result.branches.push(br);
+      rawBranches.push(br);
     });
   });
+
+  // Topologically order branches (parents strictly before children) and inherit root segIdx/side & depth
+  const placedMap = new Map();
+  let remaining = [...rawBranches];
+  let guard = 0;
+  while (remaining.length > 0 && guard++ < 50) {
+    const nextRemaining = [];
+    let progressed = false;
+    for (const br of remaining) {
+      if (!br.parentBranchId) {
+        br.depth = 0;
+        placedMap.set(String(br.id), br);
+        result.branches.push(br);
+        progressed = true;
+      } else if (placedMap.has(String(br.parentBranchId))) {
+        const parentBr = placedMap.get(String(br.parentBranchId));
+        br.segIdx = parentBr.segIdx;
+        br.side = parentBr.side;
+        br.depth = (parentBr.depth || 0) + 1;
+        placedMap.set(String(br.id), br);
+        result.branches.push(br);
+        progressed = true;
+      } else {
+        nextRemaining.push(br);
+      }
+    }
+    if (!progressed) break;
+    remaining = nextRemaining;
+  }
 
   return result;
 }
@@ -397,7 +597,7 @@ function getUniqueId(collection, prefix = '') {
   return nextNum;
 }
 
-export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side = 'right', insertIdx = -1) {
+export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side = 'right', insertIdx = -1, mergedBranchIds = null) {
   const oldSeg = graph.segments[targetSegId];
   if (!oldSeg) return null;
 
@@ -462,9 +662,15 @@ export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side
     if (startNode) {
       const startEntries = ensureNodeAltBranches(startNode);
       if (startEntries.length > 0) {
+        const movedIds = new Set();
+        const pendingSub = [];
         const stayOnStart = [];
         const moveToNew = ensureNodeAltBranches(newNode);
         for (const entry of startEntries) {
+          if (entry.branchConfig?.parentBranchId) {
+            pendingSub.push(entry);
+            continue;
+          }
           const spId = entry.branchConfig?.startAfterStopId;
           let eSplitSlot = 0;
           if (spId && segStops.length > 0) {
@@ -472,6 +678,7 @@ export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side
             if (spIdx !== -1) eSplitSlot = spIdx + 1;
           }
           if (eSplitSlot >= splitAt) {
+            movedIds.add(String(entry.id));
             moveToNew.push({
               id: entry.id,
               altSegId: entry.altSegId,
@@ -484,6 +691,22 @@ export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side
             stayOnStart.push(entry);
           }
         }
+        // Keep any top-shoulder sub-branches attached to the same node as their parent branch
+        let addedSub = true;
+        const remainingSub = [...pendingSub];
+        while (addedSub && remainingSub.length > 0) {
+          addedSub = false;
+          for (let idx = remainingSub.length - 1; idx >= 0; idx--) {
+            const sub = remainingSub[idx];
+            if (movedIds.has(String(sub.branchConfig?.parentBranchId))) {
+              movedIds.add(String(sub.id));
+              moveToNew.push(sub);
+              remainingSub.splice(idx, 1);
+              addedSub = true;
+            }
+          }
+        }
+        remainingSub.forEach(sub => stayOnStart.push(sub));
         startNode.altBranches = stayOnStart;
         syncNodeLegacyBranchFields(startNode);
         syncNodeLegacyBranchFields(newNode);
@@ -516,10 +739,106 @@ export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side
       if (brSide !== targetSide) return;
       entries.forEach(entry => {
         if (!entry?.branchConfig?.finished || entry.branchConfig?.targetType !== 'bottom_arc') return;
-        entry.branchConfig.targetType = 'node';
+        entry.branchConfig.targetType = entry.branchConfig.parentBranchId ? 'main_node' : 'node';
         entry.branchConfig.targetNodeId = newNodeId;
         entry.branchConfig.targetStopId = null;
         const { lastSeg, lastStop } = getBranchChainInfo(graph, entry.id);
+        if (lastSeg) lastSeg.nextNodeId = newNodeId;
+        if (lastStop) lastStop.nextStopId = null;
+        touched = true;
+      });
+      if (touched) syncNodeLegacyBranchFields(n);
+    });
+  } else if (posMode === 'after_node_merge') {
+    // Insert a shared control node right AFTER a branch merge (between merges or before oldSeg.nextNodeId)
+    const targetSide = oldSeg.side || side;
+    const prevNextNodeId = oldSeg.nextNodeId;
+    const splitAt = (insertIdx !== -1 && insertIdx >= 0) ? Math.min(insertIdx, segStops.length) : segStops.length;
+    let newSegFirstStopId = null;
+    if (splitAt === 0) {
+      newSegFirstStopId = oldSeg.firstStopId;
+      oldSeg.firstStopId = null;
+    } else if (splitAt < segStops.length) {
+      const prevStopId = segStops[splitAt - 1];
+      newSegFirstStopId = segStops[splitAt];
+      if (prevStopId && graph.stops[prevStopId]) {
+        graph.stops[prevStopId].nextStopId = null;
+      }
+    }
+
+    const newSeg = {
+      id: newSegId,
+      travelTime: half,
+      interval: oldSeg.interval,
+      intervalMax: oldSeg.intervalMax,
+      side: targetSide,
+      nextNodeId: prevNextNodeId,
+      firstStopId: newSegFirstStopId
+    };
+    graph.segments[newSegId] = newSeg;
+
+    oldSeg.travelTime = Math.max(1, oldSeg.travelTime - half);
+    oldSeg.nextNodeId = newNodeId;
+
+    const oldSegStopIdSet = new Set(segStops.slice(0, splitAt).map(String));
+    const onlyIds = (Array.isArray(mergedBranchIds) && mergedBranchIds.length > 0)
+      ? new Set(mergedBranchIds.map(String))
+      : null;
+
+    Object.values(graph.nodes).forEach(n => {
+      if (!n) return;
+      const entries = ensureNodeAltBranches(n);
+      let touched = false;
+      entries.forEach(entry => {
+        const cfg = entry?.branchConfig;
+        if (!cfg?.finished || cfg.targetType === 'bottom_arc') return;
+        if (cfg.parentBranchId && cfg.targetType !== 'main_node') return;
+        const { lastSeg, lastStop } = getBranchChainInfo(graph, entry.id);
+
+        if (onlyIds) {
+          if (onlyIds.has(String(entry.id))) {
+            cfg.targetType = cfg.parentBranchId ? 'main_node' : 'node';
+            cfg.targetNodeId = newNodeId;
+            cfg.targetStopId = null;
+            if (lastSeg) lastSeg.nextNodeId = newNodeId;
+            if (lastStop) lastStop.nextStopId = null;
+            touched = true;
+          } else if (cfg.targetStopId && oldSegStopIdSet.has(String(cfg.targetStopId))) {
+            cfg.targetNodeId = newNodeId;
+            if (lastSeg) lastSeg.nextNodeId = newNodeId;
+            touched = true;
+          } else if (
+            cfg.targetType === 'current' &&
+            !cfg.targetStopId &&
+            String(n.nextSegId) === String(targetSegId)
+          ) {
+            // Keep outer current-segment branches anchored at prevNextNodeId below newNodeId
+            cfg.targetType = cfg.parentBranchId ? 'main_node' : 'node';
+            cfg.targetNodeId = prevNextNodeId;
+            if (lastSeg) lastSeg.nextNodeId = prevNextNodeId;
+            touched = true;
+          }
+          return;
+        }
+
+        if (cfg.targetStopId && graph.stops[cfg.targetStopId]) {
+          if (oldSegStopIdSet.has(String(cfg.targetStopId))) {
+            cfg.targetNodeId = newNodeId;
+            if (lastSeg) lastSeg.nextNodeId = newNodeId;
+            touched = true;
+          }
+          return;
+        }
+
+        const matchesPrevEnd = (prevNextNodeId !== null && prevNextNodeId !== undefined) && (
+          String(cfg.targetNodeId) === String(prevNextNodeId) ||
+          String(lastSeg?.nextNodeId) === String(prevNextNodeId) ||
+          (cfg.targetType === 'current' && String(n.nextSegId) === String(targetSegId))
+        );
+        if (!matchesPrevEnd) return;
+        cfg.targetType = cfg.parentBranchId ? 'main_node' : 'node';
+        cfg.targetNodeId = newNodeId;
+        cfg.targetStopId = null;
         if (lastSeg) lastSeg.nextNodeId = newNodeId;
         if (lastStop) lastStop.nextStopId = null;
         touched = true;
@@ -810,13 +1129,18 @@ export function removeStopGraph(graph, segId, stopId) {
       if (String(cfg.targetStopId) === String(stopId)) {
         cfg.targetStopId = nextStopId || null;
         if (!nextStopId) {
-          const endNode = graph.nodes[seg.nextNodeId];
-          if (isTurnaroundNode(graph, endNode)) {
-            cfg.targetType = 'bottom_arc';
+          if (cfg.parentBranchId) {
+            cfg.targetType = 'parent_end';
             cfg.targetNodeId = null;
           } else {
-            cfg.targetType = 'current';
-            cfg.targetNodeId = seg.nextNodeId;
+            const endNode = graph.nodes[seg.nextNodeId];
+            if (isTurnaroundNode(graph, endNode)) {
+              cfg.targetType = 'bottom_arc';
+              cfg.targetNodeId = null;
+            } else {
+              cfg.targetType = 'current';
+              cfg.targetNodeId = seg.nextNodeId;
+            }
           }
         }
         touched = true;
@@ -888,7 +1212,7 @@ function getBranchChainInfo(graph, brIdOrNodeId) {
     if (!seg) break;
     branchSegs.push(seg);
     const nextN = graph.nodes[seg.nextNodeId];
-    if (nextN && nextN.isBranchNode && nextN.nextSegId) {
+    if (canContinueBranchChain(nextN, found.entry)) {
       branchNodes.push(nextN);
       currSegId = nextN.nextSegId;
     } else {
@@ -971,6 +1295,14 @@ export function removeBranchGraph(graph, brIdOrNodeId) {
   const found = findBranchEntry(graph, brIdOrNodeId);
   if (!found || !found.entry?.altSegId) return false;
   const { node: startNode, entry } = found;
+  const targetBrId = String(entry.id);
+
+  // Recursively remove all direct child sub-branches first
+  const childEntries = getAllBranchEntries(graph)
+    .filter(x => String(x.entry.branchConfig?.parentBranchId || '') === targetBrId);
+  childEntries.forEach(child => {
+    removeBranchGraph(graph, child.entry.id);
+  });
 
   const mainStopIds = collectMainStopIds(graph);
   const { branchNodes, branchSegs } = getBranchChainInfo(graph, entry.id);
@@ -980,11 +1312,12 @@ export function removeBranchGraph(graph, brIdOrNodeId) {
     delete graph.segments[seg.id];
   });
   branchNodes.forEach(bn => {
+    removeAllBranchesOnNode(graph, bn.id);
     delete graph.nodes[bn.id];
   });
 
   const entries = ensureNodeAltBranches(startNode);
-  startNode.altBranches = entries.filter(e => String(e.id) !== String(entry.id));
+  startNode.altBranches = entries.filter(e => String(e.id) !== targetBrId);
   syncNodeLegacyBranchFields(startNode);
   return true;
 }
@@ -1081,6 +1414,17 @@ function repairIncomingBranchesAfterRemoval(graph, removedNodeId, preferredRepla
     entries.forEach(entry => {
       const { lastSeg, lastStop } = getBranchChainInfo(graph, entry.id);
       const cfg = entry.branchConfig || (entry.branchConfig = {});
+      if (cfg.parentBranchId) {
+        // Sub-branches targeting parent branch are unaffected by main-rail node removals,
+        // except main_node targets pointing to removedNodeId -> gracefully fall back to parent_end.
+        if (cfg.targetType === 'main_node' && removedNodeId !== null && removedNodeId !== undefined && String(cfg.targetNodeId) === String(removedNodeId)) {
+          cfg.targetType = 'parent_end';
+          cfg.targetNodeId = null;
+          cfg.targetStopId = null;
+          if (lastStop) lastStop.nextStopId = null;
+        }
+        return;
+      }
       if (cfg.startAfterStopId && (deletedStopIds.has(String(cfg.startAfterStopId)) || !graph.stops[cfg.startAfterStopId])) {
         cfg.startAfterStopId = null;
       }
@@ -1315,14 +1659,20 @@ export function removeBranchSectionGraph(graph, brIdOrNodeId, sectionIdx, option
     entry.altSegId = nextSeg.id;
     syncNodeLegacyBranchFields(startNode);
     delete graph.segments[sec.id];
-    if (removedBrNode) delete graph.nodes[removedBrNode.id];
+    if (removedBrNode) {
+      cleanupRemovedBranchNodeSubBranches(graph, removedBrNode.id);
+      delete graph.nodes[removedBrNode.id];
+    }
     return { ok: true, mode: 'deleted_section', survivingSegId: nextSeg.id };
   } else if (sectionIdx === branchSegs.length - 1) {
     const removedBrNode = branchNodes[sectionIdx - 1];
     const prevSeg = branchSegs[sectionIdx - 1];
     prevSeg.nextNodeId = sec.nextNodeId;
     delete graph.segments[sec.id];
-    if (removedBrNode) delete graph.nodes[removedBrNode.id];
+    if (removedBrNode) {
+      cleanupRemovedBranchNodeSubBranches(graph, removedBrNode.id);
+      delete graph.nodes[removedBrNode.id];
+    }
 
     const targetStopId = entry.branchConfig?.targetStopId || null;
     if (targetStopId && prevSeg.firstStopId) {
@@ -1343,7 +1693,10 @@ export function removeBranchSectionGraph(graph, brIdOrNodeId, sectionIdx, option
       const keptEndNode = branchNodes[sectionIdx];
       prevSeg.nextNodeId = keptEndNode.id;
       delete graph.segments[sec.id];
-      if (removedBrNode) delete graph.nodes[removedBrNode.id];
+      if (removedBrNode) {
+        cleanupRemovedBranchNodeSubBranches(graph, removedBrNode.id);
+        delete graph.nodes[removedBrNode.id];
+      }
       return { ok: true, mode: 'deleted_section', survivingSegId: prevSeg.id };
     } else {
       const keptStartNode = branchNodes[sectionIdx - 1];
@@ -1351,10 +1704,87 @@ export function removeBranchSectionGraph(graph, brIdOrNodeId, sectionIdx, option
       const nextSeg = branchSegs[sectionIdx + 1];
       keptStartNode.nextSegId = nextSeg.id;
       delete graph.segments[sec.id];
-      if (removedBrNode) delete graph.nodes[removedBrNode.id];
+      if (removedBrNode) {
+        cleanupRemovedBranchNodeSubBranches(graph, removedBrNode.id);
+        delete graph.nodes[removedBrNode.id];
+      }
       return { ok: true, mode: 'deleted_section', survivingSegId: nextSeg.id };
     }
   }
+}
+
+function cleanupRemovedBranchNodeSubBranches(graph, removedBrNodeId) {
+  if (!removedBrNodeId) return;
+  removeAllBranchesOnNode(graph, removedBrNodeId);
+  Object.values(graph.nodes || {}).forEach(n => {
+    if (!n) return;
+    const entries = ensureNodeAltBranches(n);
+    let touched = false;
+    entries.forEach(e => {
+      if (e.branchConfig?.parentBranchId && String(e.branchConfig.targetNodeId) === String(removedBrNodeId)) {
+        e.branchConfig.targetType = 'parent_end';
+        e.branchConfig.targetNodeId = null;
+        e.branchConfig.targetStopId = null;
+        touched = true;
+      }
+    });
+    if (touched) syncNodeLegacyBranchFields(n);
+  });
+}
+
+export function addSubBranchGraph(graph, parentBrId, parentNodeId = null) {
+  const parentFound = findBranchEntry(graph, parentBrId);
+  if (!parentFound || !parentFound.entry?.altSegId) return null;
+
+  const { branchSegs } = getBranchChainInfo(graph, parentFound.entry.id);
+  if (branchSegs.length === 0) return null;
+
+  let ownerNode = parentFound.node;
+  let parentSec = branchSegs[0];
+  let resolvedParentNodeId = null;
+
+  if (parentNodeId !== null && parentNodeId !== undefined && graph.nodes[parentNodeId]) {
+    ownerNode = graph.nodes[parentNodeId];
+    resolvedParentNodeId = ownerNode.id;
+    parentSec = (ownerNode.nextSegId && graph.segments[ownerNode.nextSegId])
+      ? graph.segments[ownerNode.nextSegId]
+      : branchSegs[branchSegs.length - 1];
+  }
+
+  const brSegId = getUniqueId(graph.segments, 'br_seg');
+  const side = parentSec?.side || 'right';
+
+  graph.segments[brSegId] = {
+    id: brSegId,
+    isBranch: true,
+    travelTime: 5,
+    interval: parentSec?.interval || '20',
+    intervalMax: parentSec?.intervalMax || '25',
+    side,
+    nextNodeId: null,
+    firstStopId: null
+  };
+
+  const totalExisting = getAllBranchEntries(graph).length;
+  const brId = makeUniqueBranchId(graph, 'sub');
+  const entries = ensureNodeAltBranches(ownerNode);
+  entries.push({
+    id: brId,
+    altSegId: brSegId,
+    branchConfig: {
+      name: 'Альтернатива ' + (totalExisting + 1),
+      finished: false,
+      parentBranchId: parentFound.entry.id,
+      parentNodeId: resolvedParentNodeId,
+      targetType: 'parent_end',
+      targetNodeId: null,
+      targetStopId: null,
+      startAfterStopId: null,
+      bypassedMainState: 'add_pills'
+    }
+  });
+  syncNodeLegacyBranchFields(ownerNode);
+  return brId;
 }
 
 export function addBranchGraph(graph, parentSegId) {
@@ -1411,7 +1841,7 @@ export function addBranchNodeGraph(graph, brIdOrNodeId, sectionIdx = 0, posMode 
     if (!altSeg) break;
     branchSegs.push(altSeg);
     const nextN = graph.nodes[altSeg.nextNodeId];
-    if (nextN && nextN.isBranchNode && nextN.nextSegId) {
+    if (canContinueBranchChain(nextN, found.entry)) {
       currAltSegId = nextN.nextSegId;
     } else break;
   }
@@ -1437,13 +1867,14 @@ export function addBranchNodeGraph(graph, brIdOrNodeId, sectionIdx = 0, posMode 
     name: 'Контрольна ' + nextNum,
     nextSegId: null,
     altSegId: null,
-    isBranchNode: true
+    isBranchNode: true,
+    ownerBranchId: found.entry.id
   };
 
   const endNodeId = targetSeg.nextNodeId;
   const endNode = endNodeId ? graph.nodes[endNodeId] : null;
 
-  if (posMode === 'after' && endNode && endNode.isBranchNode && endNode.nextSegId && graph.segments[endNode.nextSegId]) {
+  if (posMode === 'after' && endNode && canContinueBranchChain(endNode, found.entry) && graph.segments[endNode.nextSegId]) {
     // Add after endNode (intermediate branch node)
     const segAfter = graph.segments[endNode.nextSegId];
     const newSeg = {
@@ -1493,13 +1924,15 @@ export function removeBranchNodeGraph(graph, brIdOrNodeId, bNIdx) {
   const branchSegs = [];
   
   let currentSegId = found.entry.altSegId;
-  while (currentSegId) {
+  const visitedSegs = new Set();
+  while (currentSegId && !visitedSegs.has(String(currentSegId))) {
+    visitedSegs.add(String(currentSegId));
     const seg = graph.segments[currentSegId];
     if (!seg) break;
     branchSegs.push(seg);
     
     const nextNode = graph.nodes[seg.nextNodeId];
-    if (nextNode && nextNode.isBranchNode) {
+    if (canContinueBranchChain(nextNode, found.entry)) {
       branchNodes.push(nextNode);
       currentSegId = nextNode.nextSegId;
     } else {
@@ -1529,6 +1962,7 @@ export function removeBranchNodeGraph(graph, brIdOrNodeId, bNIdx) {
     prevSeg.firstStopId = nextSeg.firstStopId;
   }
 
+  cleanupRemovedBranchNodeSubBranches(graph, nodeToRemove.id);
   delete graph.nodes[nodeToRemove.id];
   delete graph.segments[nextSeg.id];
 }
@@ -1539,16 +1973,22 @@ export function setBranchConfigGraph(graph, brIdOrNodeId, config) {
     const { node: startNode, entry } = found;
     ensureNodeAltBranches(startNode);
     entry.branchConfig = { ...(entry.branchConfig || {}), ...config };
-    if (config.targetNodeId && entry.altSegId) {
+    if (entry.altSegId) {
       let currSegId = entry.altSegId;
-      while (currSegId) {
+      const visitedSegs = new Set();
+      while (currSegId && !visitedSegs.has(String(currSegId))) {
+        visitedSegs.add(String(currSegId));
         const seg = graph.segments[currSegId];
         if (!seg) break;
         const nextN = graph.nodes[seg.nextNodeId];
-        if (nextN && nextN.isBranchNode && nextN.nextSegId) {
+        if (canContinueBranchChain(nextN, entry)) {
           currSegId = nextN.nextSegId;
         } else {
-          seg.nextNodeId = config.targetNodeId;
+          if (config.targetType === 'parent_end' || config.targetType === 'bottom_arc') {
+            seg.nextNodeId = null;
+          } else if (config.targetNodeId !== undefined) {
+            seg.nextNodeId = config.targetNodeId;
+          }
           break;
         }
       }
@@ -1668,6 +2108,10 @@ export function renameNodeIdGraph(graph, oldNodeId, newNodeId, newName, extraPro
       entries.forEach(entry => {
         if (entry.branchConfig && String(entry.branchConfig.targetNodeId) === String(oldKey)) {
           entry.branchConfig.targetNodeId = finalId;
+          touched = true;
+        }
+        if (entry.branchConfig && String(entry.branchConfig.parentNodeId) === String(oldKey)) {
+          entry.branchConfig.parentNodeId = finalId;
           touched = true;
         }
       });

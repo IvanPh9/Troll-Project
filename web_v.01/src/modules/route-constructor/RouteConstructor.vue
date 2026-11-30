@@ -21,6 +21,7 @@ import {
   removeBranchGraph,
   reattachBranchGraph,
   addBranchGraph,
+  addSubBranchGraph,
   addBranchNodeGraph,
   removeBranchNodeGraph,
   removeBranchSectionGraph,
@@ -30,11 +31,15 @@ import {
   renameNodeIdGraph,
   rotateGraph180,
   getNodeBranchEntries,
-  findBranchEntry
+  findBranchEntry,
+  isFlushTopSubBranchChain,
+  getAllowedMainNodeTargetsForSubBranch,
+  promoteSubBranchToRootPeerGraph
 } from './utils/graphModel.js';
 import { useGraphHistory } from './utils/graphHistory.js';
 import { calculateBranchLevels } from './utils/branchLevelModel.js';
 import { analyzeRouteChains, toggleChainInList } from './utils/routeChains.js';
+import { getContrastRatioOnWhite, isColorUnreadableOnWhite } from './utils/colorContrast.js';
 
 const router = useRouter();
 const route = useRoute();
@@ -419,7 +424,7 @@ const initialSegmentsCreation = [
 ];
 
 const routeGraph = ref(migrateToGraph(initialNodesCreation, initialSegmentsCreation, []));
-const { undoStack, redoStack, actionLogs, takeSnapshot, undo, redo, clearHistory, canUndo, canRedo } = useGraphHistory(routeGraph);
+const { undoStack, redoStack, actionLogs, takeSnapshot, undo, redo, clearHistory, canUndo, canRedo } = useGraphHistory(routeGraph, { routePeriods, selectedPeriodIdx });
 
 function parseNumberAndLetter(numStr, rawNum, rawLet) {
   if (rawNum !== undefined) {
@@ -668,6 +673,11 @@ const activeChainAnalysis = computed(() => {
 function handleToggleChain(targetId) {
   const activeP = routePeriods.value[selectedPeriodIdx.value];
   if (!activeP) return;
+  const wasDisabled = isTargetDisabled(targetId);
+  takeSnapshot(wasDisabled ? 'Увімкнення ділянки' : 'Вимкнення ділянки', {
+    targetId,
+    periodIdx: selectedPeriodIdx.value
+  });
   if (!activeP.disabledIds) activeP.disabledIds = [];
   activeP.disabledIds = toggleChainInList(activeChainAnalysis.value, targetId, activeP.disabledIds);
   nextTick(() => {
@@ -1043,6 +1053,11 @@ function deleteCurrentRoute() {
 }
 
 function saveCurrentRoute() {
+  if (hasBlockingValidationIssues.value) {
+    isErrorDetailsOpen.value = true;
+    showIssuesOnCanvas.value = true;
+    return;
+  }
   saveActivePeriodSegments();
   const fullNumber = `${(routeNumber.value || '1').trim()}${(routeLetter.value || '').trim()}`;
   const t1 = topNode.value?.terminusStop || topNode.value?.name || 'Кінцева 1';
@@ -1234,18 +1249,27 @@ function addStop(sIdx, side, insertIdx = -1, isAfterMerge = false, pill = null) 
   }
 
   if ((isAfterMerge || insertIdx === -1) && newStopId) {
-    const mergingBranches = (branches.value || []).filter(b => {
-      if (!b.finished || b.targetType === 'bottom_arc' || b.targetType === 'node') return false;
-      const targetSegIdx = getBranchTargetSegIdx(b);
-      const isThisSeg = (targetSegIdx === sIdx);
-      const hasValidTargetStop = b.targetStopId && seg.stops && seg.stops.some(st => String(st.id) === String(b.targetStopId));
-      return isThisSeg && (!b.targetStopId || !hasValidTargetStop);
-    });
+    let mergingBranches;
+    if (pill?.isBetweenMerges && Array.isArray(pill.mergedBranchIds) && pill.mergedBranchIds.length > 0) {
+      const allowedIds = new Set(pill.mergedBranchIds.map(String));
+      mergingBranches = (branches.value || []).filter(b => b && allowedIds.has(String(b.id)));
+    } else {
+      mergingBranches = (branches.value || []).filter(b => {
+        if (!b.finished || b.targetType === 'bottom_arc') return false;
+        if (b.parentBranchId && b.targetType !== 'main_node') return false;
+        if (!pill?.isAfterNodeMerge && b.targetType === 'node') return false;
+        const targetSegIdx = getBranchTargetSegIdx(b);
+        const isThisSeg = (targetSegIdx === sIdx);
+        const hasValidTargetStop = b.targetStopId && seg.stops && seg.stops.some(st => String(st.id) === String(b.targetStopId));
+        return isThisSeg && (!b.targetStopId || !hasValidTargetStop);
+      });
+    }
 
     for (const mergingBranch of mergingBranches) {
       setBranchConfigGraph(routeGraph.value, mergingBranch.id, {
         targetStopId: newStopId,
-        targetType: 'stop'
+        targetType: 'stop',
+        targetNodeId: seg.nextNodeId
       });
     }
   }
@@ -1260,7 +1284,7 @@ function removeStop(sIdx, stIdx) {
   removeStopGraph(routeGraph.value, seg.id, stopId);
 }
 
-function addControlNode(side = 'right', explicitSegIdx = -1, posMode = 'before', insertIdx = -1) {
+function addControlNode(side = 'right', explicitSegIdx = -1, posMode = 'before', insertIdx = -1, pill = null) {
   let targetSegIdx = explicitSegIdx;
 
   if (targetSegIdx === -1) {
@@ -1277,7 +1301,22 @@ function addControlNode(side = 'right', explicitSegIdx = -1, posMode = 'before',
   const targetSegId = segments.value[targetSegIdx].id;
 
   takeSnapshot('Додавання контрольної точки', { side, targetSegIdx, posMode, insertIdx });
-  const newId = addControlNodeGraph(routeGraph.value, targetSegId, posMode, side, insertIdx);
+  const newId = addControlNodeGraph(routeGraph.value, targetSegId, posMode, side, insertIdx, pill?.mergedBranchIds || null);
+
+  // When splitting right before a branch takeoff (before_split), oldSeg becomes the mandatory shared
+  // pre-split segment while newNode.nextSegId inherits the bypassed portion -> migrate disabledIds accordingly.
+  if (posMode === 'before_split' && newId) {
+    const newBypassedSegId = routeGraph.value?.nodes?.[newId]?.nextSegId;
+    if (newBypassedSegId !== undefined && newBypassedSegId !== null) {
+      routePeriods.value.forEach(p => {
+        if (!Array.isArray(p.disabledIds)) return;
+        const oldKey = String(targetSegId);
+        if (p.disabledIds.some(id => String(id) === oldKey)) {
+          p.disabledIds = p.disabledIds.map(id => (String(id) === oldKey ? String(newBypassedSegId) : id));
+        }
+      });
+    }
+  }
 
   setTimeout(() => {
     if (canvasRef.value) canvasRef.value.focusNode(newId);
@@ -1294,6 +1333,10 @@ function removeNode(idx) {
 }
 
 function addBranch(sIdx, parentBranchId = null, parentNodeId = null) {
+  if (parentBranchId) {
+    takeSnapshot('Створення субальтернативи', { parentBranchId, parentNodeId });
+    return addSubBranchGraph(routeGraph.value, parentBranchId, parentNodeId);
+  }
   const segId = segments.value[sIdx]?.id;
   if (!segId) return null;
   takeSnapshot('Створення розгалуження', { sIdx, parentBranchId, parentNodeId });
@@ -1366,50 +1409,125 @@ function configMakeControlNode() {
 const finishBranchTarget = ref(null);
 const selectedFinishType = ref('current');
 const selectedFinishNodeId = ref(null);
+const selectedFinishMainNodeId = ref(null);
 
 const currentFinishingBranch = computed(() => branches.value.find(b => b.id === finishBranchTarget.value));
 const isFinishingSubBranch = computed(() => !!currentFinishingBranch.value?.parentBranchId);
 
 const parentBranchForFinishing = computed(() => {
   if (!isFinishingSubBranch.value) return null;
-  return branches.value.find(b => b.id === currentFinishingBranch.value.parentBranchId);
+  return branches.value.find(b => String(b.id) === String(currentFinishingBranch.value.parentBranchId));
 });
 
 const finishingNodeOptions = computed(() => {
+  const br = currentFinishingBranch.value;
+  if (!br) return [];
   if (isFinishingSubBranch.value) {
-    return parentBranchForFinishing.value?.nodes || [];
+    const parentBr = parentBranchForFinishing.value;
+    const validNodes = (parentBr?.nodes || []).filter(n => n && n.name && n.name !== 'Контрольна (альтернатива)');
+    if (br.parentNodeId) {
+      const startIdx = validNodes.findIndex(n => String(n.id) === String(br.parentNodeId));
+      return startIdx !== -1 ? validNodes.slice(startIdx + 1) : [];
+    }
+    return validNodes;
   } else {
-    const brSegIdx = currentFinishingBranch.value?.segIdx ?? 0;
+    const brSegIdx = br.segIdx ?? 0;
     const seg = segments.value[brSegIdx] || segments.value[0];
     const side = seg?.side || 'right';
-    const allSideNodes = nodes.value.filter(n => n.side === side || n.isTerminus);
-    const startNodeId = currentFinishingBranch.value?.startNodeId || currentFinishingBranch.value?.id?.replace('br_', '');
-    const startIdx = allSideNodes.findIndex(n => String(n.id) === String(startNodeId));
-    if (startIdx !== -1) {
-      return allSideNodes.slice(startIdx + 1);
+    const sideSegsInOrder = side === 'left'
+      ? [...segments.value.filter(s => s.side === 'left')].reverse()
+      : segments.value.filter(s => !s.side || s.side === 'right');
+    const startPos = seg
+      ? Math.max(0, sideSegsInOrder.findIndex(s => String(s.id) === String(seg.id)))
+      : 0;
+    const opts = [];
+    const seen = new Set();
+    for (let k = startPos; k < sideSegsInOrder.length; k++) {
+      const nextId = sideSegsInOrder[k]?.nextNodeId;
+      if (nextId === undefined || nextId === null || seen.has(String(nextId))) continue;
+      const nObj = routeGraph.value?.nodes?.[nextId] || nodes.value.find(n => String(n.id) === String(nextId));
+      if (!nObj) continue;
+      seen.add(String(nextId));
+      opts.push(nObj);
     }
-    return allSideNodes;
+    return opts;
   }
+});
+
+const finishingMainNodeOptions = computed(() => {
+  const br = currentFinishingBranch.value;
+  if (!br || !isFinishingSubBranch.value) return [];
+  return getAllowedMainNodeTargetsForSubBranch(
+    br,
+    nodes.value,
+    segments.value,
+    branches.value,
+    isStructuralTurnaroundNode
+  );
 });
 
 function finishBranch(brId) {
   finishBranchTarget.value = brId;
   const br = branches.value.find(b => b.id === brId);
-  selectedFinishType.value = br?.targetType || 'current';
-  selectedFinishNodeId.value = br?.targetNodeId || finishingNodeOptions.value[0]?.id || null;
+  const isSub = Boolean(br?.parentBranchId);
+  selectedFinishType.value = br?.targetType || (isSub ? 'parent_end' : 'current');
+  selectedFinishNodeId.value = (br?.targetType === 'node' ? br?.targetNodeId : null) || finishingNodeOptions.value[0]?.id || null;
+  selectedFinishMainNodeId.value = (br?.targetType === 'main_node' ? br?.targetNodeId : null) || finishingMainNodeOptions.value[0]?.id || null;
 }
 
 function confirmFinishBranch() {
   if (!finishBranchTarget.value) return;
   takeSnapshot('Завершення розгалуження', { targetType: selectedFinishType.value });
   const brId = finishBranchTarget.value;
+  const br = currentFinishingBranch.value;
   const found = findBranchEntry(routeGraph.value, brId);
   const config = {
     targetType: selectedFinishType.value,
     targetNodeId: selectedFinishNodeId.value,
     finished: true
   };
-  if (config.targetType === 'current') {
+
+  if (isFinishingSubBranch.value && br) {
+    const parentBr = parentBranchForFinishing.value;
+    const pValidNodes = (parentBr?.nodes || []).filter(n => n && n.name && n.name !== 'Контрольна (альтернатива)');
+    config.bypassedMainState = 'add_pills';
+
+    if (config.targetType === 'current') {
+      const startSecIdx = br.parentNodeId
+        ? (pValidNodes.findIndex(n => String(n.id) === String(br.parentNodeId)) + 1)
+        : 0;
+      const parentSec = parentBr?.sections?.[startSecIdx];
+      const parentGraphSec = parentSec ? routeGraph.value.segments[parentSec.id] : null;
+      config.targetStopId = parentGraphSec?.firstStopId || parentSec?.stops?.[0]?.id || null;
+      config.targetNodeId = parentGraphSec?.nextNodeId || (startSecIdx < pValidNodes.length ? pValidNodes[startSecIdx].id : null);
+    } else if (config.targetType === 'node') {
+      config.targetStopId = null;
+      config.targetNodeId = selectedFinishNodeId.value || finishingNodeOptions.value[0]?.id || null;
+      if (!config.targetNodeId) {
+        config.targetType = 'parent_end';
+      }
+    } else if (config.targetType === 'main_node') {
+      config.targetStopId = null;
+      config.targetNodeId = selectedFinishMainNodeId.value || finishingMainNodeOptions.value[0]?.id || null;
+      if (!config.targetNodeId) {
+        config.targetType = 'bottom_arc';
+      }
+      if (isFlushTopSubBranchChain(br, branches.value)) {
+        promoteSubBranchToRootPeerGraph(routeGraph.value, brId, config);
+        finishBranchTarget.value = null;
+        return;
+      }
+    } else {
+      // parent_end or bottom_arc
+      config.targetStopId = null;
+      config.targetNodeId = null;
+      if (config.targetType === 'bottom_arc' && isFlushTopSubBranchChain(br, branches.value)) {
+        promoteSubBranchToRootPeerGraph(routeGraph.value, brId, config);
+        finishBranchTarget.value = null;
+        return;
+      }
+    }
+  } else if (config.targetType === 'current') {
     config.bypassedMainState = 'add_pills';
     const parentSegId = found?.node?.nextSegId;
     const parentSeg = parentSegId ? routeGraph.value.segments[parentSegId] : null;
@@ -1512,6 +1630,17 @@ function deleteBranchDirect(br) {
 /* ─────────── Segment & Control Node Deletion Dialog ─────────── */
 const deleteSegmentDialog = ref(null);
 
+function countDescendantSubBranches(parentBrId, visited = new Set()) {
+  if (!parentBrId || visited.has(String(parentBrId))) return 0;
+  visited.add(String(parentBrId));
+  const children = branches.value.filter(b => b && String(b.parentBranchId) === String(parentBrId));
+  let total = children.length;
+  children.forEach(c => {
+    total += countDescendantSubBranches(c.id, visited);
+  });
+  return total;
+}
+
 function isNodeDeletableInSegment(node) {
   if (!node) return false;
   const gNode = routeGraph.value?.nodes?.[node.id];
@@ -1540,11 +1669,16 @@ function openDeleteSegmentModal(segId, preselectNodeId = null) {
     if (!ownerBr) return;
     const sec = ownerBr.sections[secIdx];
     const validBrNodes = (ownerBr.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
-    const fromNode = secIdx > 0 ? validBrNodes[secIdx - 1] : (routeGraph.value.nodes[ownerBr.startNodeId] || null);
+    const fromNode = secIdx > 0
+      ? validBrNodes[secIdx - 1]
+      : (ownerBr.parentNodeId
+          ? (routeGraph.value.nodes[ownerBr.parentNodeId] || null)
+          : (routeGraph.value.nodes[ownerBr.startNodeId] || null));
     const toNode = secIdx < validBrNodes.length ? validBrNodes[secIdx] : (routeGraph.value.nodes[rawSeg.nextNodeId] || null);
     const canDeleteFromNode = secIdx > 0 && Boolean(fromNode);
     const canDeleteToNode = secIdx < validBrNodes.length && Boolean(toNode);
     const stopsCount = sec?.stops?.length || 0;
+    const descendantSubBranchesCount = countDescendantSubBranches(ownerBr.id);
 
     let initialMode = ownerBr.sections.length <= 1 ? 'whole_branch' : 'whole_segment';
     if (preselectNodeId && canDeleteFromNode && String(fromNode.id) === String(preselectNodeId)) {
@@ -1561,6 +1695,7 @@ function openDeleteSegmentModal(segId, preselectNodeId = null) {
       branchSectionIdx: secIdx,
       branchSectionsCount: ownerBr.sections.length,
       branchName: ownerBr.name || 'Альтернатива',
+      descendantSubBranchesCount,
       segName: `${fromNode?.name || 'Початок'} → ${toNode?.name || 'Кінець'}`,
       stopsCount,
       fromNode,
@@ -1856,6 +1991,18 @@ const validationIssues = computed(() => {
   const yellowWarnings = [];
   const conflictWarnings = [];
 
+  const colorContrast = getContrastRatioOnWhite(routeColor.value);
+  const colorIssue = isColorUnreadableOnWhite(routeColor.value) ? 'yellow' : null;
+  if (colorIssue) {
+    yellowWarnings.push({
+      id: 'unreadable-route-color',
+      category: 'color',
+      severity: 'yellow',
+      title: 'Низька читабельність кольору лінії',
+      description: `Колір ${String(routeColor.value || '').toUpperCase()} погано читається на білому фоні (контраст ${colorContrast.toFixed(1)}:1) — оберіть темніший відтінок`
+    });
+  }
+
   const terminusCount = nodes.value.filter(n => n.isTerminus).length;
   if (terminusCount === 0) {
     redErrors.push({
@@ -2085,6 +2232,8 @@ const validationIssues = computed(() => {
     if (br.finished && !br.targetStopId) {
       if (br.targetType === 'bottom_arc') {
         brTargetNodeId = br.side === 'left' ? topNode.value?.id : bottomNode.value?.id;
+      } else if (br.parentBranchId && br.targetType === 'parent_end') {
+        brTargetNodeId = null;
       } else {
         brTargetNodeId = br.targetNodeId || parentSeg?.nextNodeId || null;
       }
@@ -2164,11 +2313,16 @@ const validationIssues = computed(() => {
     nodeIssues,
     stopIssues,
     segmentIssues,
+    colorIssue,
     totalErrors: redErrors.length,
     totalWarnings: yellowWarnings.length,
     totalConflicts: conflictWarnings.length,
     totalCount: redErrors.length + yellowWarnings.length + conflictWarnings.length
   };
+});
+
+const hasBlockingValidationIssues = computed(() => {
+  return validationIssues.value.totalErrors > 0 || validationIssues.value.totalWarnings > 0;
 });
 
 const getSegmentName = (seg) => {
@@ -2193,12 +2347,25 @@ const activeSegment = computed(() => {
             sec.isBranch = true;
             const secIdx = br.sections.indexOf(sec);
             
+            const parentBr = br.parentBranchId
+              ? branches.value.find(b => String(b.id) === String(br.parentBranchId))
+              : null;
+
             let realStartNode = null;
             if (secIdx === 0) {
-              const mainSeg = segments.value[br.segIdx];
-              if (mainSeg) {
-                const { fromNode } = getSegmentEndpoints(mainSeg);
-                realStartNode = fromNode;
+              if (br.parentBranchId) {
+                if (br.parentNodeId && routeGraph.value.nodes[br.parentNodeId]) {
+                  realStartNode = routeGraph.value.nodes[br.parentNodeId];
+                } else if (parentBr) {
+                  realStartNode = { id: 'br_parent_' + parentBr.id, name: parentBr.name || 'Альтернатива', realId: null };
+                }
+              }
+              if (!realStartNode) {
+                const mainSeg = segments.value[br.segIdx];
+                if (mainSeg) {
+                  const { fromNode } = getSegmentEndpoints(mainSeg);
+                  realStartNode = fromNode;
+                }
               }
             } else {
               const validBrNodes = (br.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
@@ -2215,17 +2382,26 @@ const activeSegment = computed(() => {
             if (secIdx < brNodesLen) {
                realEndNode = validBrNodes[secIdx];
             } else {
-               if (br.targetStopId) {
+               if (br.targetType === 'bottom_arc') {
+                 realEndNode = br.side === 'left' ? topNode.value : bottomNode.value;
+               } else if (br.parentBranchId && br.targetType === 'parent_end') {
+                 realEndNode = { id: 'br_en_' + sec.id, name: `Кінець (${parentBr?.name || 'альтернативи'})`, realId: null };
+               } else if (br.targetStopId) {
                  const targetSeg = segments.value.find(s => s.stops && s.stops.some(st => String(st.id) === String(br.targetStopId)));
                  if (targetSeg) {
                    const { toNode } = getSegmentEndpoints(targetSeg);
                    realEndNode = toNode;
+                 } else if (parentBr) {
+                   const pSec = (parentBr.sections || []).find(s => s.stops && s.stops.some(st => String(st.id) === String(br.targetStopId)));
+                   if (pSec && routeGraph.value.segments[pSec.id]?.nextNodeId) {
+                     realEndNode = routeGraph.value.nodes[routeGraph.value.segments[pSec.id].nextNodeId] || null;
+                   }
                  }
                }
                if (!realEndNode && br.targetNodeId) {
-                 realEndNode = nodes.value.find(n => String(n.id) === String(br.targetNodeId));
+                 realEndNode = routeGraph.value.nodes[br.targetNodeId] || nodes.value.find(n => String(n.id) === String(br.targetNodeId));
                }
-               if (!realEndNode) {
+               if (!realEndNode && !br.parentBranchId) {
                  const mainSeg = segments.value[br.segIdx];
                  if (mainSeg) {
                    const { toNode } = getSegmentEndpoints(mainSeg);
@@ -2248,12 +2424,17 @@ const activeSegment = computed(() => {
                   let targetSeg = null;
                   let mergeIdx = -1;
                   if (br.targetStopId) {
-                    targetSeg = segments.value.find(s => s.stops && s.stops.some(st => String(st.id) === String(br.targetStopId)));
+                    if (br.parentBranchId && parentBr) {
+                      targetSeg = (parentBr.sections || []).find(s => s.stops && s.stops.some(st => String(st.id) === String(br.targetStopId)));
+                    }
+                    if (!targetSeg) {
+                      targetSeg = segments.value.find(s => s.stops && s.stops.some(st => String(st.id) === String(br.targetStopId)));
+                    }
                     if (targetSeg) {
                       mergeIdx = targetSeg.stops.findIndex(st => String(st.id) === String(br.targetStopId));
                     }
                   }
-                  if (!targetSeg && (!br.targetType || br.targetType === 'current')) {
+                  if (!targetSeg && !br.parentBranchId && (!br.targetType || br.targetType === 'current')) {
                     targetSeg = segments.value[br.segIdx];
                     mergeIdx = targetSeg && targetSeg.stops ? (br.targetStopId ? targetSeg.stops.findIndex(st => String(st.id) === String(br.targetStopId)) : targetSeg.stops.length) : -1;
                   }
@@ -2570,6 +2751,8 @@ const allSegmentsList = computed(() => {
         intervalMax: secObj.intervalMax || '20',
         stops: secObj.stops || [],
         isBranch: true,
+        isSubBranch: Boolean(br.parentBranchId),
+        depth: br.depth || 0,
         isBypassedMain: false,
         hasAlternative: true,
         disabled: isTargetDisabled(secObj.id),
@@ -2581,6 +2764,39 @@ const allSegmentsList = computed(() => {
   });
   
   return list;
+});
+
+const hierarchicalBranches = computed(() => {
+  const all = branches.value || [];
+  const byParent = new Map();
+  const roots = [];
+  const existingIds = new Set(all.map(b => String(b.id)));
+
+  all.forEach(br => {
+    if (!br) return;
+    if (br.parentBranchId && existingIds.has(String(br.parentBranchId))) {
+      const pKey = String(br.parentBranchId);
+      if (!byParent.has(pKey)) byParent.set(pKey, []);
+      byParent.get(pKey).push(br);
+    } else {
+      roots.push(br);
+    }
+  });
+
+  const ordered = [];
+  const visited = new Set();
+  const walk = (br, depth) => {
+    if (!br || visited.has(String(br.id))) return;
+    visited.add(String(br.id));
+    ordered.push({ br, depth });
+    const kids = byParent.get(String(br.id)) || [];
+    kids.forEach(k => walk(k, depth + 1));
+  };
+  roots.forEach(r => walk(r, 0));
+  all.forEach(br => {
+    if (br && !visited.has(String(br.id))) walk(br, br.depth || 0);
+  });
+  return ordered;
 });
 </script>
 
@@ -2631,7 +2847,7 @@ const allSegmentsList = computed(() => {
         @add-sub-branch="(pId, pNodeId) => addBranch(null, pId, pNodeId)"
         @finish-branch="(brId) => finishBranch(brId)"
         @config-branch="(br) => configBranch(br)"
-        @add-node="(side, segIdx, pos, insertIdx) => addControlNode(side, segIdx, pos, insertIdx)"
+        @add-node="(side, segIdx, pos, insertIdx, pill) => addControlNode(side, segIdx, pos, insertIdx, pill)"
         @add-branch-node="(brId, sIdx, pos) => addBranchNode(brId, sIdx, pos)"
         @add-branch-stop="(brId, si) => addBranchStop(brId, si)"
         @extend-branch-with-stop="extendBranchWithStop"
@@ -3229,11 +3445,18 @@ const allSegmentsList = computed(() => {
       <!-- ── Top-right button to toggle sidebar (Only in Constructor Mode) ── -->
       <button v-if="!isViewMode"
               @click="isSidebarOpen = !isSidebarOpen"
-              class="absolute top-5 right-5 z-50 bg-white border border-gray-200 shadow-md rounded-xl px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 transition-all flex items-center gap-1.5 cursor-pointer pointer-events-auto">
-        <svg class="w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" :d="isSidebarOpen ? 'M13 5l7 7-7 7M5 5l7 7-7 7' : 'M11 19l-7-7 7-7M19 19l-7-7 7-7'" />
-        </svg>
-        <span>{{ isSidebarOpen ? 'Сховати меню' : 'Показати меню' }}</span>
+              :aria-label="isSidebarOpen ? 'Сховати меню' : 'Показати меню'"
+              class="group absolute top-5 right-5 z-50 h-9 bg-white border border-gray-200 shadow-md rounded-full text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors duration-200 inline-flex items-center justify-end overflow-hidden select-none cursor-pointer pointer-events-auto">
+        <span class="flex items-center max-w-0 opacity-0 group-hover:max-w-[140px] group-hover:opacity-100 group-focus-visible:max-w-[140px] group-focus-visible:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out">
+          <span class="pl-3.5 pr-0.5 leading-none translate-x-2 group-hover:translate-x-0 group-focus-visible:translate-x-0 transition-transform duration-300 ease-out">
+            {{ isSidebarOpen ? 'Сховати меню' : 'Показати меню' }}
+          </span>
+        </span>
+        <span class="w-[34px] h-[34px] shrink-0 flex items-center justify-center">
+          <svg class="w-4 h-4 text-gray-500 group-hover:text-gray-700 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" :d="isSidebarOpen ? 'M13 5l7 7-7 7M5 5l7 7-7 7' : 'M11 19l-7-7 7-7M19 19l-7-7 7-7'" />
+          </svg>
+        </span>
       </button>
 
       <!-- ── Bottom-right Error & Validation Indicator (Only in Constructor Mode) ── -->
@@ -3372,30 +3595,32 @@ const allSegmentsList = computed(() => {
               <p class="text-xs text-gray-500 mt-1">Оберіть точку, в яку має входити ділянка:</p>
             </div>
 
-            <div class="flex flex-col gap-2.5">
+            <div class="flex flex-col gap-2.5 max-h-[60vh] overflow-y-auto pr-0.5">
               <label @click="selectedFinishType = 'current'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
                      :class="selectedFinishType === 'current' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
                 <input type="radio" value="current" v-model="selectedFinishType" class="mt-0.5"/>
                 <div>
                   <div class="text-xs font-bold text-gray-800">
-                    {{ isFinishingSubBranch ? 'Поточна ділянка субальтернативи (перед зупинками)' : 'Поточна ділянка (перед зупинками)' }}
+                    {{ isFinishingSubBranch ? 'Поточна ділянка батьківської альтернативи' : 'Поточна ділянка (перед зупинками)' }}
                   </div>
                   <div class="text-[11px] text-gray-500 mt-0.5">Вхід прямо перед зупинками цієї ділянки</div>
                 </div>
               </label>
 
-              <label @click="selectedFinishType = 'node'"
+              <label v-if="!isFinishingSubBranch || finishingNodeOptions.length > 0"
+                     @click="selectedFinishType = 'node'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
                      :class="selectedFinishType === 'node' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
                 <input type="radio" value="node" v-model="selectedFinishType" class="mt-0.5"/>
                 <div class="flex-1">
                   <div class="text-xs font-bold text-gray-800">
-                    {{ isFinishingSubBranch ? 'До контрольної точки цієї субальтернативи' : 'До контрольної точки цієї сторони' }}
+                    {{ isFinishingSubBranch ? 'До контрольної точки батьківської альтернативи' : 'До контрольної точки цієї сторони' }}
                   </div>
                   <div class="text-[11px] text-gray-500 mt-0.5">Вхід у вибрану контрольну точку</div>
                   <select v-if="selectedFinishType === 'node'"
                           v-model="selectedFinishNodeId"
+                          @click.stop
                           class="w-full mt-2 text-xs font-bold bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
                     <option :value="null">Оберіть контрольну точку...</option>
                     <option v-for="node in finishingNodeOptions" :key="node.id" :value="node.id">
@@ -3405,16 +3630,53 @@ const allSegmentsList = computed(() => {
                 </div>
               </label>
 
-              <label @click="selectedFinishType = isFinishingSubBranch ? 'parent_end' : 'bottom_arc'"
+              <label v-if="isFinishingSubBranch"
+                     @click="selectedFinishType = 'parent_end'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="(selectedFinishType === 'bottom_arc' || selectedFinishType === 'parent_end') ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
-                <input type="radio" :value="isFinishingSubBranch ? 'parent_end' : 'bottom_arc'" v-model="selectedFinishType" class="mt-0.5"/>
+                     :class="selectedFinishType === 'parent_end' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="parent_end" v-model="selectedFinishType" class="mt-0.5"/>
                 <div>
                   <div class="text-xs font-bold text-gray-800">
-                    {{ isFinishingSubBranch ? 'До закінчення цієї альтернативи' : 'Нижнє оборотне коло (закруглення)' }}
+                    До закінчення батьківської альтернативи
                   </div>
                   <div class="text-[11px] text-gray-500 mt-0.5">
-                    {{ isFinishingSubBranch ? 'Злиття із точкою закінчення батьківської альтернативи' : 'Плавне злиття із дугою в самому низу оборотного кола' }}
+                    Плавне злиття перед виходом батьківської альтернативи
+                  </div>
+                </div>
+              </label>
+
+              <label v-if="isFinishingSubBranch && finishingMainNodeOptions.length > 0"
+                     @click="selectedFinishType = 'main_node'"
+                     class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                     :class="selectedFinishType === 'main_node' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="main_node" v-model="selectedFinishType" class="mt-0.5"/>
+                <div class="flex-1">
+                  <div class="text-xs font-bold text-gray-800">
+                    До контрольної точки основної лінії
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">Повернення напряму на основну гілку маршруту</div>
+                  <select v-if="selectedFinishType === 'main_node'"
+                          v-model="selectedFinishMainNodeId"
+                          @click.stop
+                          class="w-full mt-2 text-xs font-bold bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                    <option :value="null">Оберіть контрольну точку...</option>
+                    <option v-for="node in finishingMainNodeOptions" :key="node.id" :value="node.id">
+                      {{ node.name }}
+                    </option>
+                  </select>
+                </div>
+              </label>
+
+              <label @click="selectedFinishType = 'bottom_arc'"
+                     class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
+                     :class="selectedFinishType === 'bottom_arc' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                <input type="radio" value="bottom_arc" v-model="selectedFinishType" class="mt-0.5"/>
+                <div>
+                  <div class="text-xs font-bold text-gray-800">
+                    {{ isFinishingSubBranch ? 'До оборотного кола (основної лінії)' : 'Нижнє оборотне коло (закруглення)' }}
+                  </div>
+                  <div class="text-[11px] text-gray-500 mt-0.5">
+                    Плавне злиття із дугою оборотного кола маршруту
                   </div>
                 </div>
               </label>
@@ -3583,7 +3845,7 @@ const allSegmentsList = computed(() => {
                     Видалити всю альтернативу «{{ deleteSegmentDialog.branchName }}»
                   </div>
                   <div class="text-[11px] text-gray-500 mt-0.5">
-                    Повністю прибере гілку, усі її секції, контрольні точки та зупинки
+                    Повністю прибере гілку, усі її секції, контрольні точки та зупинки<span v-if="deleteSegmentDialog.descendantSubBranchesCount > 0" class="text-red-600 font-semibold"> (та вкладені підгілки: {{ deleteSegmentDialog.descendantSubBranchesCount }})</span>
                   </div>
                 </div>
               </label>
@@ -3923,11 +4185,19 @@ const allSegmentsList = computed(() => {
                   class="w-full text-center text-lg font-bold bg-gray-50 border border-gray-200 rounded-xl py-2 text-gray-900 focus:outline-none focus:border-blue-400"/>
               </div>
               <div>
-                <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Колір маршруту</p>
-                <label class="relative h-10 rounded-xl overflow-hidden border border-gray-200 cursor-pointer shadow-sm flex items-center justify-center"
-                       title="Змінити колір маршруту">
+                <p class="text-[10px] font-semibold uppercase tracking-wider mb-1.5"
+                   :class="validationIssues.colorIssue === 'yellow'
+                     ? 'text-amber-700 underline decoration-amber-400 decoration-2 underline-offset-4'
+                     : 'text-gray-400'">
+                  Колір маршруту
+                </p>
+                <label class="relative h-10 rounded-xl overflow-hidden border cursor-pointer shadow-sm flex items-center justify-center transition-all"
+                       :class="validationIssues.colorIssue === 'yellow'
+                         ? 'border-amber-400 ring-2 ring-amber-400/70'
+                         : 'border-gray-200'"
+                       :title="validationIssues.colorIssue === 'yellow' ? 'Колір погано читається на білому фоні — оберіть темніший' : 'Змінити колір маршруту'">
                   <div class="absolute inset-0 rounded-xl" :style="{ backgroundColor: routeColor }"></div>
-                  <SvgIcon name="pipette" width="16" height="18" class="relative z-10 text-white drop-shadow-xs" />
+                  <SvgIcon name="pipette" width="16" height="18" class="relative z-10 drop-shadow-xs" :class="validationIssues.colorIssue === 'yellow' ? 'text-gray-700' : 'text-white'" />
                   <input type="color" v-model="routeColor" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"/>
                 </label>
               </div>
@@ -4152,6 +4422,7 @@ const allSegmentsList = computed(() => {
                         validationIssues.segmentIssues?.[segItem.toggleId] === 'yellow' || validationIssues.segmentIssues?.[segItem.id] === 'yellow' ? 'underline decoration-amber-400 decoration-2 underline-offset-4 text-amber-800' : ''
                       ]">
                   <span v-if="segItem.isConnecting" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-indigo-100 text-indigo-700 shrink-0">З'єднувальна ділянка</span>
+                  <span v-else-if="segItem.isSubBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-violet-100 text-violet-700 shrink-0">Підгілка</span>
                   <span v-else-if="segItem.isBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-purple-100 text-purple-700 shrink-0">Гілка</span>
                   <span v-else-if="segItem.subBadge" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-amber-100 text-amber-800 shrink-0">{{ segItem.subBadge }}</span>
                   <span class="truncate">{{ segItem.name }}</span>
@@ -4209,25 +4480,27 @@ const allSegmentsList = computed(() => {
           <!-- Branches -->
           <div v-if="branches.length" class="border border-gray-200 rounded-2xl p-4">
             <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Альтернативи</p>
-            <div v-for="(br, bIdx) in branches" :key="'pbr-' + br.id"
-                 class="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 text-sm gap-2">
-              <span class="font-semibold truncate"
-                    :class="br.sections?.[0] && isTargetDisabled(br.sections[0].id) ? 'text-gray-400 line-through' : 'text-gray-700'">
-                {{ br.name }}
+            <div v-for="item in hierarchicalBranches" :key="'pbr-' + item.br.id"
+                 class="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 text-sm gap-2"
+                 :style="item.depth > 0 ? { paddingLeft: (item.depth * 12) + 'px' } : undefined">
+              <span class="font-semibold truncate flex items-center gap-1 min-w-0"
+                    :class="item.br.sections?.[0] && isTargetDisabled(item.br.sections[0].id) ? 'text-gray-400 line-through' : 'text-gray-700'">
+                <span v-if="item.depth > 0" class="text-purple-400 font-bold text-xs shrink-0">↳</span>
+                <span class="truncate">{{ item.br.name }}</span>
               </span>
               <div class="flex items-center gap-1 shrink-0">
-                <button v-if="br.finished && br.sections?.[0]"
-                        @click.stop="handleToggleChain(br.sections[0].id)"
+                <button v-if="item.br.finished && item.br.sections?.[0]"
+                        @click.stop="handleToggleChain(item.br.sections[0].id)"
                         class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
-                        :class="isTargetDisabled(br.sections[0].id)
+                        :class="isTargetDisabled(item.br.sections[0].id)
                           ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
                           : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
-                        :title="isTargetDisabled(br.sections[0].id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
+                        :title="isTargetDisabled(item.br.sections[0].id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
                   </svg>
                 </button>
-                <button v-if="!isViewMode" @click="deleteBranchDirect(br)"
+                <button v-if="!isViewMode" @click="deleteBranchDirect(item.br)"
                   title="Видалити альтернативу"
                   class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -4272,16 +4545,42 @@ const allSegmentsList = computed(() => {
         </div>
 
         <!-- Footer -->
-        <div class="border-t border-gray-200 p-5 flex gap-3 bg-white shrink-0">
-          <button @click="router.push('/base/route')"
-            class="flex-1 py-3 rounded-xl font-bold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors text-sm cursor-pointer">
-            Скасувати
+        <div class="border-t border-gray-200 p-5 flex flex-col gap-2.5 bg-white shrink-0">
+          <button v-if="hasBlockingValidationIssues"
+                  type="button"
+                  @click="isErrorDetailsOpen = true; showIssuesOnCanvas = true"
+                  class="w-full px-3 py-2 rounded-xl border text-left text-[11px] font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                  :class="validationIssues.totalErrors > 0
+                    ? 'bg-red-50/70 border-red-200/80 text-red-700 hover:bg-red-50'
+                    : 'bg-amber-50/70 border-amber-200/80 text-amber-800 hover:bg-amber-50'">
+            <span class="truncate">Виправте помилки перед збереженням</span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span v-if="validationIssues.totalErrors > 0" class="inline-flex items-center gap-1 font-bold text-red-600 font-mono">
+                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+                {{ validationIssues.totalErrors }}
+              </span>
+              <span v-if="validationIssues.totalWarnings > 0" class="inline-flex items-center gap-1 font-bold text-amber-600 font-mono">
+                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                {{ validationIssues.totalWarnings }}
+              </span>
+            </span>
           </button>
-          <button @click="saveCurrentRoute"
-            class="flex-1 py-3 rounded-xl font-bold text-white hover:opacity-90 transition-opacity text-sm shadow-md cursor-pointer border-none"
-            :style="{ backgroundColor: routeColor }">
-            Зберегти маршрут
-          </button>
+          <div class="flex gap-3">
+            <button @click="router.push('/base/route')"
+              class="flex-1 py-3 rounded-xl font-bold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors text-sm cursor-pointer">
+              Скасувати
+            </button>
+            <button @click="saveCurrentRoute"
+              :disabled="hasBlockingValidationIssues"
+              :title="hasBlockingValidationIssues ? 'Виправте всі червоні та жовті помилки перед збереженням маршруту' : 'Зберегти маршрут'"
+              class="flex-1 py-3 rounded-xl font-bold text-sm transition-all border-none"
+              :class="hasBlockingValidationIssues
+                ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
+                : 'text-white hover:opacity-90 shadow-md cursor-pointer'"
+              :style="hasBlockingValidationIssues ? {} : { backgroundColor: routeColor }">
+              Зберегти маршрут
+            </button>
+          </div>
         </div>
       </template>
 

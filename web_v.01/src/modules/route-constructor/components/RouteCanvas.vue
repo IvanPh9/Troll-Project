@@ -42,6 +42,28 @@
           <stop offset="100%" stop-color="#ffffff" stop-opacity="0.5" />
         </linearGradient>
 
+        <!-- Disabled-to-active spur gradients (grey at disabled node/corner -> route color at (+) button) -->
+        <linearGradient id="spur-fade-br" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="32" y2="32">
+          <stop offset="0%" stop-color="#cbd5e1" />
+          <stop offset="30%" stop-color="#cbd5e1" />
+          <stop offset="100%" :stop-color="color" />
+        </linearGradient>
+        <linearGradient id="spur-fade-tl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-32" y2="-32">
+          <stop offset="0%" stop-color="#cbd5e1" />
+          <stop offset="30%" stop-color="#cbd5e1" />
+          <stop offset="100%" :stop-color="color" />
+        </linearGradient>
+        <linearGradient id="spur-fade-r" gradientUnits="userSpaceOnUse" x1="-16" y1="0" x2="32" y2="0">
+          <stop offset="0%" stop-color="#cbd5e1" />
+          <stop offset="38%" stop-color="#cbd5e1" />
+          <stop offset="100%" :stop-color="color" />
+        </linearGradient>
+        <linearGradient id="spur-fade-l" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="-32" y2="0">
+          <stop offset="0%" stop-color="#cbd5e1" />
+          <stop offset="38%" stop-color="#cbd5e1" />
+          <stop offset="100%" :stop-color="color" />
+        </linearGradient>
+
         <linearGradient id="interval-fade-right" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" :stop-color="color" stop-opacity="0" />
           <stop offset="100%" :stop-color="color" stop-opacity="0.08" />
@@ -150,35 +172,23 @@
             </template>
           </template>
 
-          <!-- Disabled Right Branches -->
-          <template v-for="(seg, i) in layout.rightSegments" :key="'rbr-dis-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-dis-' + br.id">
-              <template v-if="isBranchDisabled(br)">
-                <path v-if="br.finished"
-                      :d="getRightBranchFinishedPath(br, i).d"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, true)"
-                      stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-                <path v-else
-                      :d="getBranchOutPath(layout.rightX, getBranchStartY(br, i, true), getBranchDx(br), 1, 1, getBranchEndpointY(br, i, true))"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, true)"
-                      stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-              </template>
+          <!-- Disabled Right Branches (Per-Section, All Nesting Depths) -->
+          <template v-for="br in allRightBranches" :key="'rbr-dis-' + br.id">
+            <template v-for="secPart in getBranchVisualSectionPaths(br, true)" :key="'rbr-dis-p-' + secPart.key">
+              <path v-if="secPart.disabled"
+                    :d="secPart.d"
+                    fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, secPart.secIdx0, 0, true)"
+                    stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
 
-          <!-- Disabled Left Branches -->
-          <template v-for="(seg, i) in layout.leftSegments" :key="'lbr-dis-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-dis-' + br.id">
-              <template v-if="isBranchDisabled(br)">
-                <path v-if="br.finished"
-                      :d="getLeftBranchFinishedPath(br, i).d"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, false)"
-                      stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-                <path v-else
-                      :d="getBranchOutPath(layout.leftX, getBranchStartY(br, i, false), getBranchDx(br), -1, -1, getBranchEndpointY(br, i, false))"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, false)"
-                      stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-              </template>
+          <!-- Disabled Left Branches (Per-Section, All Nesting Depths) -->
+          <template v-for="br in allLeftBranches" :key="'lbr-dis-' + br.id">
+            <template v-for="secPart in getBranchVisualSectionPaths(br, false)" :key="'lbr-dis-p-' + secPart.key">
+              <path v-if="secPart.disabled"
+                    :d="secPart.d"
+                    fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, secPart.secIdx0, 0, false)"
+                    stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
 
@@ -190,15 +200,12 @@
                       :x1="layout.rightX" :y1="part.y1" :x2="layout.rightX" :y2="part.y2"
                       stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="butt" />
               </template>
-              <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-bus-dis-' + br.id">
-                <template v-if="isBranchDisabled(br)">
-                  <path v-if="br.finished"
-                        :d="getRightBranchFinishedPath(br, i).d"
-                        fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-                  <path v-else
-                        :d="getBranchOutPath(layout.rightX, getBranchStartY(br, i, true), getBranchDx(br), 1, 1, getBranchEndpointY(br, i, true))"
-                        fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-                </template>
+            </template>
+            <template v-for="br in allRightBranches" :key="'rbr-bus-dis-' + br.id">
+              <template v-for="secPart in getBranchVisualSectionPaths(br, true)" :key="'rbr-bus-dis-p-' + secPart.key">
+                <path v-if="secPart.disabled"
+                      :d="secPart.d"
+                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
               </template>
             </template>
 
@@ -208,15 +215,12 @@
                       :x1="layout.leftX" :y1="part.y1" :x2="layout.leftX" :y2="part.y2"
                       stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="butt" />
               </template>
-              <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-bus-dis-' + br.id">
-                <template v-if="isBranchDisabled(br)">
-                  <path v-if="br.finished"
-                        :d="getLeftBranchFinishedPath(br, i).d"
-                        fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-                  <path v-else
-                        :d="getBranchOutPath(layout.leftX, getBranchStartY(br, i, false), getBranchDx(br), -1, -1, getBranchEndpointY(br, i, false))"
-                        fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-                </template>
+            </template>
+            <template v-for="br in allLeftBranches" :key="'lbr-bus-dis-' + br.id">
+              <template v-for="secPart in getBranchVisualSectionPaths(br, false)" :key="'lbr-bus-dis-p-' + secPart.key">
+                <path v-if="secPart.disabled"
+                      :d="secPart.d"
+                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
               </template>
             </template>
 
@@ -229,15 +233,15 @@
                 <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
                 <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
               </g>
-              <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-bus-dis-arr-' + br.id">
-                <g v-if="isBranchDisabled(br)"
-                   class="anim-row"
-                   :style="{ transform: 'translate(' + (layout.rightX + (38.62 + getBranchDx(br) - 16) / 2) + 'px, ' + (getBranchStartY(br, i, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                  <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                  <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                  <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                </g>
-              </template>
+            </template>
+            <template v-for="br in allRightBranches" :key="'rbr-bus-dis-arr-' + br.id">
+              <g v-if="isBranchTopArmDisabled(br)"
+                 class="anim-row"
+                 :style="{ transform: 'translate(' + getBranchArrowX(br, true) + 'px, ' + (getBranchStartY(br, 0, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
+                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              </g>
             </template>
 
             <template v-for="(seg, i) in layout.leftSegments" :key="'lseg-bus-dis-arr-' + seg.id">
@@ -248,15 +252,15 @@
                 <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
                 <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
               </g>
-              <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-bus-dis-arr-' + br.id">
-                <g v-if="isBranchDisabled(br)"
-                   class="anim-row"
-                   :style="{ transform: 'translate(' + (layout.leftX - (38.62 + getBranchDx(br) - 16) / 2) + 'px, ' + (getBranchStartY(br, i, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                  <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                  <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                  <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                </g>
-              </template>
+            </template>
+            <template v-for="br in allLeftBranches" :key="'lbr-bus-dis-arr-' + br.id">
+              <g v-if="isBranchTopArmDisabled(br)"
+                 class="anim-row"
+                 :style="{ transform: 'translate(' + getBranchArrowX(br, false) + 'px, ' + (getBranchStartY(br, 0, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
+                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              </g>
             </template>
           </g>
         </g>
@@ -298,35 +302,23 @@
             </template>
           </template>
 
-          <!-- Active Right Branches -->
-          <template v-for="(seg, i) in layout.rightSegments" :key="'rbr-act-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-act-' + br.id">
-              <template v-if="!isBranchDisabled(br)">
-                <path v-if="br.finished"
-                      :d="getRightBranchFinishedPath(br, i).d"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, true)"
-                      :stroke="color" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-                <path v-else
-                      :d="getBranchOutPath(layout.rightX, getBranchStartY(br, i, true), getBranchDx(br), 1, 1, getBranchEndpointY(br, i, true))"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, true)"
-                      :stroke="color" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-              </template>
+          <!-- Active Right Branches (Per-Section, All Nesting Depths) -->
+          <template v-for="br in allRightBranches" :key="'rbr-act-' + br.id">
+            <template v-for="secPart in getBranchVisualSectionPaths(br, true)" :key="'rbr-act-p-' + secPart.key">
+              <path v-if="!secPart.disabled"
+                    :d="secPart.d"
+                    fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, secPart.secIdx0, 0, true)"
+                    :stroke="color" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
 
-          <!-- Active Left Branches -->
-          <template v-for="(seg, i) in layout.leftSegments" :key="'lbr-act-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-act-' + br.id">
-              <template v-if="!isBranchDisabled(br)">
-                <path v-if="br.finished"
-                      :d="getLeftBranchFinishedPath(br, i).d"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, false)"
-                      :stroke="color" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-                <path v-else
-                      :d="getBranchOutPath(layout.leftX, getBranchStartY(br, i, false), getBranchDx(br), -1, -1, getBranchEndpointY(br, i, false))"
-                      fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, 0, i, false)"
-                      :stroke="color" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
-              </template>
+          <!-- Active Left Branches (Per-Section, All Nesting Depths) -->
+          <template v-for="br in allLeftBranches" :key="'lbr-act-' + br.id">
+            <template v-for="secPart in getBranchVisualSectionPaths(br, false)" :key="'lbr-act-p-' + secPart.key">
+              <path v-if="!secPart.disabled"
+                    :d="secPart.d"
+                    fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, secPart.secIdx0, 0, false)"
+                    :stroke="color" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
         </g>
@@ -474,25 +466,25 @@
               </g>
             </template>
           </template>
+        </template>
 
-          <!-- Right Branches UI for this Segment -->
-          <template v-for="(br, brIdx) in branchesForSeg(segments.indexOf(seg))" :key="'rbr-' + br.id">
+        <!-- Right Branches UI (All Nesting Depths) -->
+        <template v-for="br in allRightBranches" :key="'rbr-' + br.id">
             <!-- Finish Branch Icon (Right) - Positioned below the control node -->
             <g v-if="!br.finished" style="cursor:pointer" @click.stop="$emit('finish-branch', br.id)"
-               :transform="'translate(' + (layout.rightX + getBranchDx(br) - 5) + ',' + (getBranchEndpointY(br, i, true) + 24) + ')'">
+               :transform="'translate(' + (layout.rightX + getBranchDx(br) - 5) + ',' + (getBranchEndpointY(br, 0, true) + 24) + ')'">
               <rect x="-5" y="-5" width="20" height="28" rx="4" fill="rgba(255,255,255,0.85)" />
               <path d="M2.88376 17.0266C3.43747 17.0266 3.76266 16.675 3.76266 16.0862V11.0061C4.76462 12.3948 6.39059 13.5022 8.42966 14.2053C9.00095 14.425 9.47555 14.135 9.64255 13.7307C9.80954 13.3352 9.68649 12.8342 9.09762 12.5618C5.9863 11.2698 3.76266 9.32739 3.76266 6.16333V4.35278H5.08981C5.75778 4.35278 5.95114 3.84302 5.55563 3.2981L3.44626 0.336182C3.12985 -0.112061 2.63766 -0.112061 2.32126 0.336182L0.211882 3.2981C-0.192415 3.84302 -0.00784427 4.35278 0.677703 4.35278H2.00485V16.0862C2.00485 16.675 2.33005 17.0266 2.88376 17.0266Z" :fill="color"/>
             </g>
-
 
             <!-- Branch Stops (Per Section) -->
             <template v-for="secIdx in (getBranchNodesLength(br) + 1)" :key="'rbrsec-' + secIdx">
               <!-- Branch Section Validation Side Line with Small Gap (Right) -->
               <line v-if="br.sections?.[secIdx - 1] && getSegmentIssueColor(br.sections[secIdx - 1].id)"
                     :x1="layout.rightX + getBranchDx(br) - layout.RAIL_W / 2 - 4"
-                    :y1="getBranchValidationLineY1(br, secIdx, i, true)"
+                    :y1="getBranchValidationLineY1(br, secIdx, 0, true)"
                     :x2="layout.rightX + getBranchDx(br) - layout.RAIL_W / 2 - 4"
-                    :y2="getBranchValidationLineY2(br, secIdx, i, true)"
+                    :y2="getBranchValidationLineY2(br, secIdx, 0, true)"
                     :stroke="getSegmentIssueColor(br.sections[secIdx - 1].id)"
                     stroke-width="2.5"
                     stroke-linecap="round"
@@ -500,25 +492,25 @@
 
               <!-- Clickable Branch Section Overlay (Right) -->
               <rect :x="layout.rightX + getBranchDx(br) - 12"
-                    :y="Math.min(getBranchSectionStartY(br, secIdx, i, true), getBranchSectionEndY(br, secIdx, i, true))"
+                    :y="Math.min(getBranchSectionStartY(br, secIdx, 0, true), getBranchSectionEndY(br, secIdx, 0, true))"
                     width="24"
-                    :height="Math.max(24, Math.abs(getBranchSectionEndY(br, secIdx, i, true) - getBranchSectionStartY(br, secIdx, i, true)))"
+                    :height="Math.max(24, Math.abs(getBranchSectionEndY(br, secIdx, 0, true) - getBranchSectionStartY(br, secIdx, 0, true)))"
                     fill="transparent"
                     style="cursor: pointer;"
                     title="Налаштувати ділянку альтернативи"
-                    @click.stop="selectBranchSection(br, secIdx - 1, i, true)" />
+                    @click.stop="selectBranchSection(br, secIdx - 1, 0, true)" />
 
               <!-- Branch Section Interval Gradient & Badge (Right, e.g. 20-25хв) -->
               <template v-if="shouldShowBranchSectionInterval(br, secIdx)">
                 <rect :x="layout.rightX + getBranchDx(br) - 80"
-                      :y="getBranchGradientStartY(br, secIdx, i, true)"
+                      :y="getBranchGradientStartY(br, secIdx, 0, true)"
                       width="80"
-                      :height="getBranchGradientHeight(br, secIdx, i, true)"
+                      :height="getBranchGradientHeight(br, secIdx, 0, true)"
                       rx="6"
                       fill="url(#interval-fade-right)"
                       :style="{ opacity: isBranchSectionDisabled(br, secIdx - 1) ? 0.25 : 1 }"
                       style="pointer-events:none;" />
-                <g class="anim-row" :style="{ transform: 'translate(0px, ' + getBranchSectionIntervalY(br, secIdx, i, true) + 'px)' }" style="pointer-events:none;">
+                <g class="anim-row" :style="{ transform: 'translate(0px, ' + getBranchSectionIntervalY(br, secIdx, 0, true) + 'px)' }" style="pointer-events:none;">
                   <text :x="layout.rightX + getBranchDx(br) - 25"
                         :y="(editable && !localBranchMode && br.finished && br.sections?.[secIdx - 1] && shouldShowChainToggle(br.sections[secIdx - 1].id)) ? -2 : 4"
                         font-size="13" font-weight="800" :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#9ca3af' : color" font-style="italic" text-anchor="end">
@@ -530,7 +522,7 @@
               <!-- On-Canvas Chain Toggle Pill for Right Branch Section -->
               <g v-if="editable && !localBranchMode && br.finished && br.sections?.[secIdx - 1] && shouldShowChainToggle(br.sections[secIdx - 1].id)"
                  class="anim-row"
-                 :style="{ transform: 'translate(' + (layout.rightX + getBranchDx(br) - 50) + 'px, ' + (getBranchSectionIntervalY(br, secIdx, i, true) + 11) + 'px)' }"
+                 :style="{ transform: 'translate(' + (layout.rightX + getBranchDx(br) - 50) + 'px, ' + (getBranchSectionIntervalY(br, secIdx, 0, true) + 11) + 'px)' }"
                  style="cursor: pointer;"
                  :title="isBranchSectionDisabled(br, secIdx - 1) ? 'Увімкнути альтернативу (від з\'єднання до з\'єднання)' : 'Вимкнути альтернативу (від з\'єднання до з\'єднання)'"
                  @click.stop="$emit('toggle-chain', br.sections[secIdx - 1].id)">
@@ -543,15 +535,15 @@
               </g>
 
               <g v-for="(bStop, bStIdx) in getBranchSectionStops(br, secIdx)" :key="'rbrst-' + bStop.id" style="cursor:pointer;"
-                 @click.stop="selectBranchSection(br, secIdx - 1, i, true)">
+                 @click.stop="selectBranchSection(br, secIdx - 1, 0, true)">
                 <line :x1="layout.rightX + getBranchDx(br) + (isBus ? 2.5 : 0)"
-                      :y1="getBranchStopY(br, secIdx, bStIdx, i, true)"
+                      :y1="getBranchStopY(br, secIdx, bStIdx, 0, true)"
                       :x2="layout.rightX + getBranchDx(br) + 12"
-                      :y2="getBranchStopY(br, secIdx, bStIdx, i, true)"
-                      :stroke="isBranchSectionDisabled(br, secIdx - 1) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
+                      :y2="getBranchStopY(br, secIdx, bStIdx, 0, true)"
+                      :stroke="isStopDisabled(bStop.id) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
                 <text :x="layout.rightX + getBranchDx(br) + 18"
-                      :y="getBranchStopY(br, secIdx, bStIdx, i, true) + 4"
-                      font-size="12" font-weight="500" :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#9ca3af' : '#111827'">
+                      :y="getBranchStopY(br, secIdx, bStIdx, 0, true) + 4"
+                      font-size="12" font-weight="500" :fill="isStopDisabled(bStop.id) ? '#9ca3af' : '#111827'">
                   <template v-if="splitStopName(bStop.name).length > 1">
                     <tspan :x="layout.rightX + getBranchDx(br) + 18" dy="0">{{ splitStopName(bStop.name)[0] }}</tspan>
                     <tspan :x="layout.rightX + getBranchDx(br) + 18" dy="16">{{ splitStopName(bStop.name)[1] }}</tspan>
@@ -562,15 +554,15 @@
                 </text>
                 <line v-if="getStopIssueColor(bStop.id)"
                       :x1="layout.rightX + getBranchDx(br) + 18"
-                      :y1="getBranchStopY(br, secIdx, bStIdx, i, true) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
+                      :y1="getBranchStopY(br, secIdx, bStIdx, 0, true) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
                       :x2="layout.rightX + getBranchDx(br) + 18 + getLabelUnderlineWidth(bStop.name)"
-                      :y2="getBranchStopY(br, secIdx, bStIdx, i, true) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
+                      :y2="getBranchStopY(br, secIdx, bStIdx, 0, true) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
                       :stroke="getStopIssueColor(bStop.id)" stroke-width="2" stroke-linecap="round"
                       style="pointer-events:none;" />
               </g>
               <!-- Apple-style Unified Add Pill (Right Branch) -->
               <g class="anim-row"
-                 :style="{ opacity: (editable && !localBranchMode) ? 1 : 0, pointerEvents: (editable && !localBranchMode) ? 'auto' : 'none', transition: 'opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1)', transform: 'translate(' + (layout.rightX + getBranchDx(br) + 16) + 'px, ' + getBranchAddStopY(br, secIdx, i, true) + 'px)' }">
+                 :style="{ opacity: (editable && !localBranchMode) ? 1 : 0, pointerEvents: (editable && !localBranchMode) ? 'auto' : 'none', transition: 'opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1)', transform: 'translate(' + (layout.rightX + getBranchDx(br) + 16) + 'px, ' + getBranchAddStopY(br, secIdx, 0, true) + 'px)' }">
                 <rect x="0" y="-14" :width="(!isBranchSecSinglePlus(br, secIdx) && activeExpandedPill === ('rbr-' + br.id + '-' + secIdx)) ? 78 : 64" height="28" rx="14"
                       fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"
                       style="box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
@@ -620,24 +612,23 @@
                @click.stop="$emit('edit-branch-node', br.id, bNIdx)">
               <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
                 <circle :cx="layout.rightX + getBranchDx(br)"
-                        :cy="getBranchNodeY(br, bNIdx, i, true)"
+                        :cy="getBranchNodeY(br, bNIdx, 0, true)"
                         r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"/>
                 <text :x="layout.rightX + getBranchDx(br) + 18"
-                      :y="getBranchNodeY(br, bNIdx, i, true) + 4"
+                      :y="getBranchNodeY(br, bNIdx, 0, true) + 4"
                       font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : '#111827'">
                   <tspan>{{ bNode.name }} </tspan>
                   <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
                 </text>
                 <line v-if="getNodeIssueColor(bNode.id)"
                       :x1="layout.rightX + getBranchDx(br) + 18"
-                      :y1="getBranchNodeY(br, bNIdx, i, true) + 9"
+                      :y1="getBranchNodeY(br, bNIdx, 0, true) + 9"
                       :x2="layout.rightX + getBranchDx(br) + 18 + getLabelUnderlineWidth(bNode.name)"
-                      :y2="getBranchNodeY(br, bNIdx, i, true) + 9"
+                      :y2="getBranchNodeY(br, bNIdx, 0, true) + 9"
                       :stroke="getNodeIssueColor(bNode.id)" stroke-width="2.5" stroke-linecap="round"
                       style="pointer-events:none;" />
               </template>
             </g>
-          </template>
         </template>
 
         <!-- ── LAYER 3B: LEFT RAIL & SEGMENTS UI ── -->
@@ -780,26 +771,25 @@
               </g>
             </template>
           </template>
+        </template>
 
-          <!-- Left Branches UI for this Segment -->
-          <template v-for="(br, brIdx) in branchesForSeg(segments.indexOf(seg))" :key="'lbr-' + br.id">
+        <!-- Left Branches UI (All Nesting Depths) -->
+        <template v-for="br in allLeftBranches" :key="'lbr-' + br.id">
             <!-- Finish Branch Icon (Left) - Positioned below the control node -->
             <g v-if="!br.finished" style="cursor:pointer" @click.stop="$emit('finish-branch', br.id)"
-               :transform="'translate(' + (layout.leftX - getBranchDx(br) - 5) + ',' + (getBranchEndpointY(br, i, false) - 24) + ')'">
+               :transform="'translate(' + (layout.leftX - getBranchDx(br) - 5) + ',' + (getBranchEndpointY(br, 0, false) - 24) + ')'">
               <rect x="-5" y="-5" width="20" height="28" rx="4" fill="rgba(255,255,255,0.85)" />
               <path d="M2.88376 17.0266C3.43747 17.0266 3.76266 16.675 3.76266 16.0862V11.0061C4.76462 12.3948 6.39059 13.5022 8.42966 14.2053C9.00095 14.425 9.47555 14.135 9.64255 13.7307C9.80954 13.3352 9.68649 12.8342 9.09762 12.5618C5.9863 11.2698 3.76266 9.32739 3.76266 6.16333V4.35278H5.08981C5.75778 4.35278 5.95114 3.84302 5.55563 3.2981L3.44626 0.336182C3.12985 -0.112061 2.63766 -0.112061 2.32126 0.336182L0.211882 3.2981C-0.192415 3.84302 -0.00784427 4.35278 0.677703 4.35278H2.00485V16.0862C2.00485 16.675 2.33005 17.0266 2.88376 17.0266Z" :fill="color"/>
             </g>
-
-
 
             <!-- Branch Stops (Per Section) -->
             <template v-for="secIdx in (getBranchNodesLength(br) + 1)" :key="'lbrsec-' + secIdx">
               <!-- Branch Section Validation Side Line with Small Gap (Left) -->
               <line v-if="br.sections?.[secIdx - 1] && getSegmentIssueColor(br.sections[secIdx - 1].id)"
                     :x1="layout.leftX - getBranchDx(br) + layout.RAIL_W / 2 + 4"
-                    :y1="getBranchValidationLineY1(br, secIdx, i, false)"
+                    :y1="getBranchValidationLineY1(br, secIdx, 0, false)"
                     :x2="layout.leftX - getBranchDx(br) + layout.RAIL_W / 2 + 4"
-                    :y2="getBranchValidationLineY2(br, secIdx, i, false)"
+                    :y2="getBranchValidationLineY2(br, secIdx, 0, false)"
                     :stroke="getSegmentIssueColor(br.sections[secIdx - 1].id)"
                     stroke-width="2.5"
                     stroke-linecap="round"
@@ -807,25 +797,25 @@
 
               <!-- Clickable Branch Section Overlay (Left) -->
               <rect :x="layout.leftX - getBranchDx(br) - 12"
-                    :y="Math.min(getBranchSectionStartY(br, secIdx, i, false), getBranchSectionEndY(br, secIdx, i, false))"
+                    :y="Math.min(getBranchSectionStartY(br, secIdx, 0, false), getBranchSectionEndY(br, secIdx, 0, false))"
                     width="24"
-                    :height="Math.max(24, Math.abs(getBranchSectionEndY(br, secIdx, i, false) - getBranchSectionStartY(br, secIdx, i, false)))"
+                    :height="Math.max(24, Math.abs(getBranchSectionEndY(br, secIdx, 0, false) - getBranchSectionStartY(br, secIdx, 0, false)))"
                     fill="transparent"
                     style="cursor: pointer;"
                     title="Налаштувати ділянку альтернативи"
-                    @click.stop="selectBranchSection(br, secIdx - 1, i, false)" />
+                    @click.stop="selectBranchSection(br, secIdx - 1, 0, false)" />
 
               <!-- Branch Section Interval Gradient & Badge (Left, e.g. 20-25хв) -->
               <template v-if="shouldShowBranchSectionInterval(br, secIdx)">
                 <rect :x="layout.leftX - getBranchDx(br)"
-                      :y="getBranchGradientStartY(br, secIdx, i, false)"
+                      :y="getBranchGradientStartY(br, secIdx, 0, false)"
                       width="80"
-                      :height="getBranchGradientHeight(br, secIdx, i, false)"
+                      :height="getBranchGradientHeight(br, secIdx, 0, false)"
                       rx="6"
                       fill="url(#interval-fade-left)"
                       :style="{ opacity: isBranchSectionDisabled(br, secIdx - 1) ? 0.25 : 1 }"
                       style="pointer-events:none;" />
-                <g class="anim-row" :style="{ transform: 'translate(0px, ' + getBranchSectionIntervalY(br, secIdx, i, false) + 'px)' }" style="pointer-events:none;">
+                <g class="anim-row" :style="{ transform: 'translate(0px, ' + getBranchSectionIntervalY(br, secIdx, 0, false) + 'px)' }" style="pointer-events:none;">
                   <text :x="layout.leftX - getBranchDx(br) + 25"
                         :y="(editable && !localBranchMode && br.finished && br.sections?.[secIdx - 1] && shouldShowChainToggle(br.sections[secIdx - 1].id)) ? -2 : 4"
                         font-size="13" font-weight="800" :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#9ca3af' : color" font-style="italic" text-anchor="start">
@@ -837,7 +827,7 @@
               <!-- On-Canvas Chain Toggle Pill for Left Branch Section -->
               <g v-if="editable && !localBranchMode && br.finished && br.sections?.[secIdx - 1] && shouldShowChainToggle(br.sections[secIdx - 1].id)"
                  class="anim-row"
-                 :style="{ transform: 'translate(' + (layout.leftX - getBranchDx(br) + 50) + 'px, ' + (getBranchSectionIntervalY(br, secIdx, i, false) + 11) + 'px)' }"
+                 :style="{ transform: 'translate(' + (layout.leftX - getBranchDx(br) + 50) + 'px, ' + (getBranchSectionIntervalY(br, secIdx, 0, false) + 11) + 'px)' }"
                  style="cursor: pointer;"
                  :title="isBranchSectionDisabled(br, secIdx - 1) ? 'Увімкнути альтернативу (від з\'єднання до з\'єднання)' : 'Вимкнути альтернативу (від з\'єднання до з\'єднання)'"
                  @click.stop="$emit('toggle-chain', br.sections[secIdx - 1].id)">
@@ -850,15 +840,15 @@
               </g>
 
               <g v-for="(bStop, bStIdx) in getBranchSectionStops(br, secIdx)" :key="'lbrst-' + bStop.id" style="cursor:pointer;"
-                 @click.stop="selectBranchSection(br, secIdx - 1, i, false)">
+                 @click.stop="selectBranchSection(br, secIdx - 1, 0, false)">
                 <line :x1="layout.leftX - getBranchDx(br) - (isBus ? 2.5 : 0)"
-                      :y1="getBranchStopY(br, secIdx, bStIdx, i, false)"
+                      :y1="getBranchStopY(br, secIdx, bStIdx, 0, false)"
                       :x2="layout.leftX - getBranchDx(br) - 12"
-                      :y2="getBranchStopY(br, secIdx, bStIdx, i, false)"
-                      :stroke="isBranchSectionDisabled(br, secIdx - 1) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
+                      :y2="getBranchStopY(br, secIdx, bStIdx, 0, false)"
+                      :stroke="isStopDisabled(bStop.id) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
                 <text :x="layout.leftX - getBranchDx(br) - 18"
-                      :y="getBranchStopY(br, secIdx, bStIdx, i, false) + 4"
-                      font-size="12" font-weight="500" :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#9ca3af' : '#111827'" text-anchor="end">
+                      :y="getBranchStopY(br, secIdx, bStIdx, 0, false) + 4"
+                      font-size="12" font-weight="500" :fill="isStopDisabled(bStop.id) ? '#9ca3af' : '#111827'" text-anchor="end">
                   <template v-if="splitStopName(bStop.name).length > 1">
                     <tspan :x="layout.leftX - getBranchDx(br) - 18" dy="0">{{ splitStopName(bStop.name)[0] }}</tspan>
                     <tspan :x="layout.leftX - getBranchDx(br) - 18" dy="16">{{ splitStopName(bStop.name)[1] }}</tspan>
@@ -869,14 +859,14 @@
                 </text>
                 <line v-if="getStopIssueColor(bStop.id)"
                       :x1="layout.leftX - getBranchDx(br) - 18 - getLabelUnderlineWidth(bStop.name)"
-                      :y1="getBranchStopY(br, secIdx, bStIdx, i, false) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
+                      :y1="getBranchStopY(br, secIdx, bStIdx, 0, false) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
                       :x2="layout.leftX - getBranchDx(br) - 18"
-                      :y2="getBranchStopY(br, secIdx, bStIdx, i, false) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
+                      :y2="getBranchStopY(br, secIdx, bStIdx, 0, false) + (splitStopName(bStop.name).length > 1 ? 25 : 9)"
                       :stroke="getStopIssueColor(bStop.id)" stroke-width="2" stroke-linecap="round"
                       style="pointer-events:none;" />
               </g>
               <g class="anim-row"
-                 :style="{ opacity: (editable && !localBranchMode) ? 1 : 0, pointerEvents: (editable && !localBranchMode) ? 'auto' : 'none', transition: 'opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1)', transform: 'translate(' + (layout.leftX - getBranchDx(br) - 16) + 'px, ' + getBranchAddStopY(br, secIdx, i, false) + 'px)' }">
+                 :style="{ opacity: (editable && !localBranchMode) ? 1 : 0, pointerEvents: (editable && !localBranchMode) ? 'auto' : 'none', transition: 'opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1)', transform: 'translate(' + (layout.leftX - getBranchDx(br) - 16) + 'px, ' + getBranchAddStopY(br, secIdx, 0, false) + 'px)' }">
                 <rect :x="(!isBranchSecSinglePlus(br, secIdx) && activeExpandedPill === ('lbr-' + br.id + '-' + secIdx)) ? -96 : -82" y="-14" :width="(!isBranchSecSinglePlus(br, secIdx) && activeExpandedPill === ('lbr-' + br.id + '-' + secIdx)) ? 78 : 64" height="28" rx="14"
                       fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"
                       style="box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), x 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
@@ -926,24 +916,23 @@
                @click.stop="$emit('edit-branch-node', br.id, bNIdx)">
               <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
                 <circle :cx="layout.leftX - getBranchDx(br)"
-                        :cy="getBranchNodeY(br, bNIdx, i, false)"
+                        :cy="getBranchNodeY(br, bNIdx, 0, false)"
                         r="9" fill="#f5f5f5" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"/>
                 <text :x="layout.leftX - getBranchDx(br) - 18"
-                      :y="getBranchNodeY(br, bNIdx, i, false) + 4"
+                      :y="getBranchNodeY(br, bNIdx, 0, false) + 4"
                       font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : '#111827'" text-anchor="end">
                   <tspan>{{ bNode.name }} </tspan>
                   <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
                 </text>
                 <line v-if="getNodeIssueColor(bNode.id)"
                       :x1="layout.leftX - getBranchDx(br) - 18 - getLabelUnderlineWidth(bNode.name)"
-                      :y1="getBranchNodeY(br, bNIdx, i, false) + 9"
+                      :y1="getBranchNodeY(br, bNIdx, 0, false) + 9"
                       :x2="layout.leftX - getBranchDx(br) - 18"
-                      :y2="getBranchNodeY(br, bNIdx, i, false) + 9"
+                      :y2="getBranchNodeY(br, bNIdx, 0, false) + 9"
                       :stroke="getNodeIssueColor(bNode.id)" stroke-width="2.5" stroke-linecap="round"
                       style="pointer-events:none;" />
               </template>
             </g>
-          </template>
         </template>
 
         <!-- ── LAYER 4A: ACTIVE BUS WHITE CORE LAYER (Drawn only on active tracks above disabled tracks & interval gradients) ── -->
@@ -992,31 +981,21 @@
             </template>
           </template>
 
-          <!-- Active Right Branches White Core -->
-          <template v-for="(seg, i) in layout.rightSegments" :key="'rbr-bus-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-bus-' + br.id">
-              <template v-if="!isBranchDisabled(br)">
-                <path v-if="br.finished"
-                      :d="getRightBranchFinishedPath(br, i).d"
-                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-                <path v-else
-                      :d="getBranchOutPath(layout.rightX, getBranchStartY(br, i, true), getBranchDx(br), 1, 1, getBranchEndpointY(br, i, true))"
-                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-              </template>
+          <!-- Active Right Branches White Core (Per-Section, All Nesting Depths) -->
+          <template v-for="br in allRightBranches" :key="'rbr-bus-' + br.id">
+            <template v-for="secPart in getBranchVisualSectionPaths(br, true)" :key="'rbr-bus-p-' + secPart.key">
+              <path v-if="!secPart.disabled"
+                    :d="secPart.d"
+                    fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
 
-          <!-- Active Left Branches White Core -->
-          <template v-for="(seg, i) in layout.leftSegments" :key="'lbr-bus-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-bus-' + br.id">
-              <template v-if="!isBranchDisabled(br)">
-                <path v-if="br.finished"
-                      :d="getLeftBranchFinishedPath(br, i).d"
-                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-                <path v-else
-                      :d="getBranchOutPath(layout.leftX, getBranchStartY(br, i, false), getBranchDx(br), -1, -1, getBranchEndpointY(br, i, false))"
-                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
-              </template>
+          <!-- Active Left Branches White Core (Per-Section, All Nesting Depths) -->
+          <template v-for="br in allLeftBranches" :key="'lbr-bus-' + br.id">
+            <template v-for="secPart in getBranchVisualSectionPaths(br, false)" :key="'lbr-bus-p-' + secPart.key">
+              <path v-if="!secPart.disabled"
+                    :d="secPart.d"
+                    fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
         </g>
@@ -1029,13 +1008,13 @@
                :style="{ transform: 'translate(' + layout.rightX + 'px, ' + (layout.rightNodeY[i] + 25) + 'px) rotate(90deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
               <polygon points="8,0 0,-4.5 42,-4.5 50,0 42,4.5 0,4.5" fill="url(#arrow-fade)" />
             </g>
-            <!-- Active Right Branch Arrows -->
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-arr-' + br.id">
-              <g v-if="!isBranchDisabled(br)" class="anim-row"
-                 :style="{ transform: 'translate(' + (layout.rightX + (38.62 + getBranchDx(br) - 16) / 2 - 25) + 'px, ' + (getBranchStartY(br, i, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <polygon points="8,0 0,-4.5 42,-4.5 50,0 42,4.5 0,4.5" fill="url(#arrow-fade)" />
-              </g>
-            </template>
+          </template>
+          <!-- Active Right Branch Arrows (All Nesting Depths) -->
+          <template v-for="br in allRightBranches" :key="'rbr-arr-' + br.id">
+            <g v-if="!isBranchTopArmDisabled(br)" class="anim-row"
+               :style="{ transform: 'translate(' + (getBranchArrowX(br, true) - 25) + 'px, ' + (getBranchStartY(br, 0, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
+              <polygon points="8,0 0,-4.5 42,-4.5 50,0 42,4.5 0,4.5" fill="url(#arrow-fade)" />
+            </g>
           </template>
 
           <!-- Left Rail Straight Arrows -->
@@ -1044,13 +1023,13 @@
                :style="{ transform: 'translate(' + layout.leftX + 'px, ' + (layout.leftNodeY[i+1] - 25) + 'px) rotate(-90deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
               <polygon points="8,0 0,-4.5 42,-4.5 50,0 42,4.5 0,4.5" fill="url(#arrow-fade)" />
             </g>
-            <!-- Active Left Branch Arrows -->
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-arr-' + br.id">
-              <g v-if="!isBranchDisabled(br)" class="anim-row"
-                 :style="{ transform: 'translate(' + (layout.leftX - (38.62 + getBranchDx(br) - 16) / 2 + 25) + 'px, ' + (getBranchStartY(br, i, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <polygon points="8,0 0,-4.5 42,-4.5 50,0 42,4.5 0,4.5" fill="url(#arrow-fade)" />
-              </g>
-            </template>
+          </template>
+          <!-- Active Left Branch Arrows (All Nesting Depths) -->
+          <template v-for="br in allLeftBranches" :key="'lbr-arr-' + br.id">
+            <g v-if="!isBranchTopArmDisabled(br)" class="anim-row"
+               :style="{ transform: 'translate(' + (getBranchArrowX(br, false) + 25) + 'px, ' + (getBranchStartY(br, 0, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
+              <polygon points="8,0 0,-4.5 42,-4.5 50,0 42,4.5 0,4.5" fill="url(#arrow-fade)" />
+            </g>
           </template>
 
           <!-- Top Arc Arrows -->
@@ -1087,17 +1066,15 @@
             </g>
           </template>
 
-          <!-- Active Right Branches Bus Arrows -->
-          <template v-for="(seg, i) in layout.rightSegments" :key="'rbr-bus-arrow-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-bus-arrow-' + br.id">
-              <g v-if="!isBranchDisabled(br)"
-                 class="anim-row"
-                 :style="{ transform: 'translate(' + (layout.rightX + (38.62 + getBranchDx(br) - 16) / 2) + 'px, ' + (getBranchStartY(br, i, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              </g>
-            </template>
+          <!-- Active Right Branches Bus Arrows (All Nesting Depths) -->
+          <template v-for="br in allRightBranches" :key="'rbr-bus-arrow-' + br.id">
+            <g v-if="!isBranchTopArmDisabled(br)"
+               class="anim-row"
+               :style="{ transform: 'translate(' + getBranchArrowX(br, true) + 'px, ' + (getBranchStartY(br, 0, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
+              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+            </g>
           </template>
 
           <!-- Active Left Rail Bus Arrows -->
@@ -1111,17 +1088,15 @@
             </g>
           </template>
 
-          <!-- Active Left Branches Bus Arrows -->
-          <template v-for="(seg, i) in layout.leftSegments" :key="'lbr-bus-arrow-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-bus-arrow-' + br.id">
-              <g v-if="!isBranchDisabled(br)"
-                 class="anim-row"
-                 :style="{ transform: 'translate(' + (layout.leftX - (38.62 + getBranchDx(br) - 16) / 2) + 'px, ' + (getBranchStartY(br, i, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              </g>
-            </template>
+          <!-- Active Left Branches Bus Arrows (All Nesting Depths) -->
+          <template v-for="br in allLeftBranches" :key="'lbr-bus-arrow-' + br.id">
+            <g v-if="!isBranchTopArmDisabled(br)"
+               class="anim-row"
+               :style="{ transform: 'translate(' + getBranchArrowX(br, false) + 'px, ' + (getBranchStartY(br, 0, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
+              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+            </g>
           </template>
         </g>
 
@@ -1190,25 +1165,90 @@
           </g>
         </g>
 
-        <!-- ── BRANCH CONTROL NODE CIRCLES (Re-rendered on top of bus white lines) ── -->
-        <g class="branch-control-nodes-top" style="pointer-events: none;">
-          <template v-for="(seg, i) in layout.rightSegments" :key="'rbr-top-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'rbr-top-' + br.id">
-              <template v-for="(bNode, bNIdx) in br.nodes || []" :key="'rbrn-c-' + bNode.id">
-                <circle v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'"
-                        :cx="layout.rightX + getBranchDx(br)"
-                        :cy="getBranchNodeY(br, bNIdx, i, true)"
-                        r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"/>
+        <!-- ── BRANCH CONTROL NODE CIRCLES & SUB-BRANCH (+) SPURS (Top overlay above bus stripes) ── -->
+        <g class="branch-control-nodes-top">
+          <!-- Right Branches: Top Shoulder Spur + Control Node Spurs & Circles -->
+          <template v-for="br in allRightBranches" :key="'rbr-top-' + br.id">
+            <!-- Horizontal top-corner (+) spur to add a sub-alternative from the start of this alternative -->
+            <g :transform="'translate(' + (layout.rightX + getBranchDx(br)) + ', ' + (getBranchStartY(br, 0, true) + 32) + ')'"
+               style="pointer-events:none;">
+              <line x1="-16" y1="0" x2="32" y2="0"
+                    :stroke="isBranchTopArmDisabled(br) ? 'url(#spur-fade-r)' : color"
+                    :stroke-width="layout.RAIL_W" stroke-linecap="round"
+                    :style="{ opacity: (localBranchMode && !hasTopSubBranch(br)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+            </g>
+            <g :style="{ opacity: (localBranchMode && !hasTopSubBranch(br)) ? 1 : 0, transform: 'translate(' + (layout.rightX + getBranchDx(br) + 32) + 'px, ' + (getBranchStartY(br, 0, true) + 32) + 'px) scale(' + ((localBranchMode && !hasTopSubBranch(br)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !hasTopSubBranch(br)) ? 'auto' : 'none' }"
+               style="cursor:pointer;"
+               title="Створити субальтернативу від початку цієї альтернативи"
+               @click.stop="$emit('add-sub-branch', br.id, null)">
+              <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+              <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
+            </g>
+
+            <!-- Branch Control Nodes: 45° Spur Line -> Circle -> (+) Button -->
+            <template v-for="(bNode, bNIdx) in br.nodes || []" :key="'rbrn-c-' + bNode.id">
+              <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
+                <g :transform="'translate(' + (layout.rightX + getBranchDx(br)) + ', ' + getBranchNodeY(br, bNIdx, 0, true) + ')'"
+                   style="pointer-events:none;">
+                  <line x1="0" y1="0" x2="32" y2="32"
+                        :stroke="isNodeDisabled(bNode.id) ? 'url(#spur-fade-br)' : color"
+                        :stroke-width="layout.RAIL_W" stroke-linecap="round"
+                        :style="{ opacity: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+                </g>
+                <circle :cx="layout.rightX + getBranchDx(br)"
+                        :cy="getBranchNodeY(br, bNIdx, 0, true)"
+                        r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"
+                        style="cursor:pointer;"
+                        @click.stop="$emit('edit-branch-node', br.id, bNIdx)"/>
+                <g :style="{ opacity: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0, transform: 'translate(' + (layout.rightX + getBranchDx(br) + 32) + 'px, ' + (getBranchNodeY(br, bNIdx, 0, true) + 32) + 'px) scale(' + ((localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 'auto' : 'none' }"
+                   style="cursor:pointer;"
+                   title="Створити субальтернативу від цієї контрольної точки"
+                   @click.stop="$emit('add-sub-branch', br.id, bNode.id)">
+                  <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+                  <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
+                </g>
               </template>
             </template>
           </template>
-          <template v-for="(seg, i) in layout.leftSegments" :key="'lbr-top-seg-' + seg.id">
-            <template v-for="br in branchesForSeg(segments.indexOf(seg))" :key="'lbr-top-' + br.id">
-              <template v-for="(bNode, bNIdx) in br.nodes || []" :key="'lbrn-c-' + bNode.id">
-                <circle v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'"
-                        :cx="layout.leftX - getBranchDx(br)"
-                        :cy="getBranchNodeY(br, bNIdx, i, false)"
-                        r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"/>
+
+          <!-- Left Branches: Top Shoulder Spur + Control Node Spurs & Circles -->
+          <template v-for="br in allLeftBranches" :key="'lbr-top-' + br.id">
+            <g :transform="'translate(' + (layout.leftX - getBranchDx(br)) + ', ' + (getBranchStartY(br, 0, false) - 32) + ')'"
+               style="pointer-events:none;">
+              <line x1="16" y1="0" x2="-32" y2="0"
+                    :stroke="isBranchTopArmDisabled(br) ? 'url(#spur-fade-l)' : color"
+                    :stroke-width="layout.RAIL_W" stroke-linecap="round"
+                    :style="{ opacity: (localBranchMode && !hasTopSubBranch(br)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+            </g>
+            <g :style="{ opacity: (localBranchMode && !hasTopSubBranch(br)) ? 1 : 0, transform: 'translate(' + (layout.leftX - getBranchDx(br) - 32) + 'px, ' + (getBranchStartY(br, 0, false) - 32) + 'px) scale(' + ((localBranchMode && !hasTopSubBranch(br)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !hasTopSubBranch(br)) ? 'auto' : 'none' }"
+               style="cursor:pointer;"
+               title="Створити субальтернативу від початку цієї альтернативи"
+               @click.stop="$emit('add-sub-branch', br.id, null)">
+              <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+              <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
+            </g>
+
+            <template v-for="(bNode, bNIdx) in br.nodes || []" :key="'lbrn-c-' + bNode.id">
+              <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
+                <g :transform="'translate(' + (layout.leftX - getBranchDx(br)) + ', ' + getBranchNodeY(br, bNIdx, 0, false) + ')'"
+                   style="pointer-events:none;">
+                  <line x1="0" y1="0" x2="-32" y2="-32"
+                        :stroke="isNodeDisabled(bNode.id) ? 'url(#spur-fade-tl)' : color"
+                        :stroke-width="layout.RAIL_W" stroke-linecap="round"
+                        :style="{ opacity: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+                </g>
+                <circle :cx="layout.leftX - getBranchDx(br)"
+                        :cy="getBranchNodeY(br, bNIdx, 0, false)"
+                        r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"
+                        style="cursor:pointer;"
+                        @click.stop="$emit('edit-branch-node', br.id, bNIdx)"/>
+                <g :style="{ opacity: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0, transform: 'translate(' + (layout.leftX - getBranchDx(br) - 32) + 'px, ' + (getBranchNodeY(br, bNIdx, 0, false) - 32) + 'px) scale(' + ((localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 'auto' : 'none' }"
+                   style="cursor:pointer;"
+                   title="Створити субальтернативу від цієї контрольної точки"
+                   @click.stop="$emit('add-sub-branch', br.id, bNode.id)">
+                  <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+                  <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
+                </g>
               </template>
             </template>
           </template>
@@ -1220,17 +1260,19 @@
 
           <!-- 45-degree Branch Spur Line for Rail Control Nodes (RENDERED FIRST -> UNDER CIRCLES) -->
           <!-- Right side: 45 degrees down-right (+32, +32) -->
-          <line v-if="node.side === 'right'"
-                :x1="layout.rightX" y1="0"
-                :x2="layout.rightX + 32" y2="32"
-                :stroke="color" :stroke-width="layout.RAIL_W" stroke-linecap="round"
-                :style="{ opacity: (localBranchMode && !nodeHasBranch(node)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+          <g v-if="node.side === 'right'" :transform="'translate(' + layout.rightX + ', 0)'" style="pointer-events:none;">
+            <line x1="0" y1="0" x2="32" y2="32"
+                  :stroke="isNodeDisabled(node.id) ? 'url(#spur-fade-br)' : color"
+                  :stroke-width="layout.RAIL_W" stroke-linecap="round"
+                  :style="{ opacity: (localBranchMode && !nodeHasBranch(node)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+          </g>
           <!-- Left side: 45 degrees up-left (-32, -32) -->
-          <line v-if="node.side === 'left'"
-                :x1="layout.leftX" y1="0"
-                :x2="layout.leftX - 32" y2="-32"
-                :stroke="color" :stroke-width="layout.RAIL_W" stroke-linecap="round"
-                :style="{ opacity: (localBranchMode && !nodeHasBranch(node)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+          <g v-if="node.side === 'left'" :transform="'translate(' + layout.leftX + ', 0)'" style="pointer-events:none;">
+            <line x1="0" y1="0" x2="-32" y2="-32"
+                  :stroke="isNodeDisabled(node.id) ? 'url(#spur-fade-tl)' : color"
+                  :stroke-width="layout.RAIL_W" stroke-linecap="round"
+                  :style="{ opacity: (localBranchMode && !nodeHasBranch(node)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
+          </g>
 
           <!-- Horizontal light blue line extending INWARDS -->
           <line v-if="node.side === 'left'"
@@ -1464,8 +1506,10 @@ function handleAddNode(side, segIdx, posMode, pill = null) {
     effectiveMode = 'before_split';
   } else if (pill?.isAfterBottomArc) {
     effectiveMode = 'after_bottom_arc';
+  } else if (pill?.isAfterNodeMerge) {
+    effectiveMode = 'after_node_merge';
   }
-  emit('add-node', side, segIdx, effectiveMode, pill?.insertIdx);
+  emit('add-node', side, segIdx, effectiveMode, pill?.insertIdx, pill);
   activeExpandedPill.value = null;
 }
 function handleAddBranchNode(brId, sectionIdx, posMode) {
@@ -1473,8 +1517,27 @@ function handleAddBranchNode(brId, sectionIdx, posMode) {
   activeExpandedPill.value = null;
 }
 
+function hasTopSubBranch(br) {
+  if (!br) return false;
+  const hasDirectTopChild = (branches.value || []).some(
+    b => b && String(b.parentBranchId) === String(br.id) && !b.parentNodeId
+  );
+  if (hasDirectTopChild) return true;
+  if (!layout.value) return false;
+  // Also hide top-shoulder (+) when an outer sibling branch shares the exact same top horizontal bar
+  const isRight = br.side !== 'left';
+  const myStartY = layout.value.getBranchStartY(br, isRight);
+  const myDx = getBranchDx(br);
+  return (branches.value || []).some(other => {
+    if (!other || String(other.id) === String(br.id)) return false;
+    if ((other.side !== 'left') !== isRight) return false;
+    if (getBranchDx(other) <= myDx) return false;
+    return Math.abs(layout.value.getBranchStartY(other, isRight) - myStartY) < 2;
+  });
+}
+
 function hasSubBranch(pId, nId) {
-  return (branches.value || []).some(b => b && b.parentBranchId === pId && (b.parentNodeId === nId || (!b.parentNodeId && nId === 'endpoint')));
+  return (branches.value || []).some(b => b && String(b.parentBranchId) === String(pId) && String(b.parentNodeId) === String(nId));
 }
 
 function getBypassedMidY(br, i, isRight) {
@@ -1554,6 +1617,7 @@ function hasQuestionBranch(seg) {
   if (!seg || !branches.value) return false;
   const sIdx = segments.value.indexOf(seg);
   return branches.value.some(b => 
+    b && !b.parentBranchId &&
     b.finished && 
     (!b.bypassedMainState || b.bypassedMainState === 'question') && 
     (b.segIdx === sIdx || (b.targetStopId && seg.stops && seg.stops.some(st => String(st.id) === String(b.targetStopId))))
@@ -1594,21 +1658,45 @@ function shouldShowMainAddPill(side, segIndex) {
 
 function isBranchSecSinglePlus(br, secIdx) {
   if (!br) return true;
-  // All intermediate sections on the branch have options (← ↩).
-  // Only the last section before reconnecting/ending has a single plus (+).
-  const isLastSection = secIdx === (getBranchNodesLength(br) + 1);
-  return isLastSection;
+  // Last section before reconnecting/ending has a single plus (+).
+  const validNodes = (br.nodes || []).filter(n => n && n.name && n.name !== 'Контрольна (альтернатива)');
+  const isLastSection = secIdx === (validNodes.length + 1);
+  if (isLastSection) return true;
+  // If the control node ending this section is a sub-branch junction (start or merge), keep single plus (+).
+  const endNode = validNodes[secIdx - 1];
+  if (endNode) {
+    const isJunction = (branches.value || []).some(
+      sb => sb && String(sb.parentBranchId) === String(br.id) && (
+        String(sb.parentNodeId) === String(endNode.id) ||
+        (sb.finished && sb.targetType === 'node' && String(sb.targetNodeId) === String(endNode.id))
+      )
+    );
+    if (isJunction) return true;
+  }
+  return false;
 }
 
 function isPillSinglePlus(side, seg, i, pill) {
   if (!seg || !layout.value) return true;
-  if (pill?.isBeforeSplit || pill?.isAfterBottomArc) return true;
+  if (pill?.isBeforeSplit || pill?.isBeforeMerge || pill?.isAfterBottomArc || pill?.isAfterNodeMerge) return true;
   const isRight = side === 'right';
   const segs = isRight ? layout.value.rightSegments : layout.value.leftSegments;
   if (!segs || segs.length === 0) return true;
   
   // Only the last segment on this rail (before turnaround cap) is single plus
   if (isRight ? (i === segs.length - 1) : (i === 0)) return true;
+
+  // If the segment's end control node is a branch junction (takeoff or merge), disable second-arrow transfer
+  if (seg.nextNodeId !== undefined && seg.nextNodeId !== null) {
+    const endId = String(seg.nextNodeId);
+    const endIsJunction = (branches.value || []).some(b => {
+      if (!b) return false;
+      if (!b.parentBranchId && String(b.startNodeId) === endId) return true;
+      if (b.finished && (b.targetType === 'node' || b.targetType === 'main_node') && String(b.targetNodeId) === endId) return true;
+      return false;
+    });
+    if (endIsJunction) return true;
+  }
 
   return false;
 }
@@ -1638,6 +1726,8 @@ const busStripeWidth = 2.6;
 const nodes = computed(() => props.routeData.nodes || []);
 const segments = computed(() => props.routeData.segments || []);
 const branches = computed(() => props.routeData.branches || []);
+const allRightBranches = computed(() => (branches.value || []).filter(b => b && b.side !== 'left'));
+const allLeftBranches = computed(() => (branches.value || []).filter(b => b && b.side === 'left'));
 const localBranchMode = computed(() => props.isBranchMode || props.routeData.isBranchMode || false);
 const localChainToggleMode = computed(() => props.isChainToggleMode || false);
 const chainAnalysis = computed(() => props.routeData?.chainAnalysis || null);
@@ -1659,6 +1749,78 @@ function isBranchSectionDisabled(br, secIdx0) {
   const sec = br?.sections?.[secIdx0];
   if (!sec) return false;
   return isSubSegDisabled(sec.id);
+}
+
+function hasActiveTopShoulderDescendant(br, visited = new Set()) {
+  if (!br || visited.has(String(br.id))) return false;
+  visited.add(String(br.id));
+  const topChildren = (branches.value || []).filter(
+    sb => sb && String(sb.parentBranchId) === String(br.id) && !sb.parentNodeId
+  );
+  return topChildren.some(sb =>
+    !isBranchSectionDisabled(sb, 0) || hasActiveTopShoulderDescendant(sb, visited)
+  );
+}
+
+function hasActiveParentEndDescendant(br, visited = new Set()) {
+  if (!br || visited.has(String(br.id))) return false;
+  visited.add(String(br.id));
+  const pValidNodes = (br.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
+  const endChildren = (branches.value || []).filter(sb => {
+    if (!sb || !sb.finished || String(sb.parentBranchId) !== String(br.id)) return false;
+    if (sb.targetType === 'parent_end') return true;
+    if (sb.targetType === 'current' && !sb.targetStopId) {
+      const startSecIdx = sb.parentNodeId
+        ? (pValidNodes.findIndex(n => String(n.id) === String(sb.parentNodeId)) + 1)
+        : 0;
+      return startSecIdx >= pValidNodes.length;
+    }
+    return false;
+  });
+  return endChildren.some(sb => {
+    const lastSecIdx = Math.max(0, (sb.sections?.length || 1) - 1);
+    const lastSec = sb.sections?.[lastSecIdx];
+    const subEdges = (chainAnalysis.value?.allBranchSubSegs || []).filter(
+      e => String(e.branchId) === String(sb.id) && e.sectionIdx === lastSecIdx
+    );
+    const lastEdgeId = subEdges.length > 0 ? subEdges[subEdges.length - 1].id : lastSec?.id;
+    const lastDisabled = lastEdgeId ? isSubSegDisabled(lastEdgeId) : isBranchSectionDisabled(sb, lastSecIdx);
+    return !lastDisabled || hasActiveParentEndDescendant(sb, visited);
+  });
+}
+
+function isBranchTopArmDisabled(br, visited = new Set()) {
+  if (!br || visited.has(String(br.id))) return true;
+  visited.add(String(br.id));
+  if (!isBranchSectionDisabled(br, 0)) return false;
+  if (hasActiveTopShoulderDescendant(br)) return false;
+  // If an outer peer branch shares this exact top horizontal bar and is active, keep the shared top-bar arrow active
+  if (layout.value) {
+    const isRight = br.side !== 'left';
+    const myStartY = layout.value.getBranchStartY(br, isRight);
+    const myDx = getBranchDx(br);
+    const hasActiveOuterPeer = (branches.value || []).some(other => {
+      if (!other || String(other.id) === String(br.id) || visited.has(String(other.id))) return false;
+      if ((other.side !== 'left') !== isRight) return false;
+      if (getBranchDx(other) <= myDx) return false;
+      if (Math.abs(layout.value.getBranchStartY(other, isRight) - myStartY) >= 2) return false;
+      return !isBranchTopArmDisabled(other, visited);
+    });
+    if (hasActiveOuterPeer) return false;
+  }
+  return true;
+}
+
+function isBranchExitActive(br) {
+  if (!br || !br.sections?.length) return false;
+  const lastSecIdx = br.sections.length - 1;
+  const lastSec = br.sections[lastSecIdx];
+  const subEdges = (chainAnalysis.value?.allBranchSubSegs || []).filter(
+    e => String(e.branchId) === String(br.id) && e.sectionIdx === lastSecIdx
+  );
+  const lastEdgeId = subEdges.length > 0 ? subEdges[subEdges.length - 1].id : lastSec?.id;
+  const lastDisabled = lastEdgeId ? isSubSegDisabled(lastEdgeId) : isBranchSectionDisabled(br, lastSecIdx);
+  return !lastDisabled || hasActiveParentEndDescendant(br);
 }
 
 function isBranchDisabled(br) {
@@ -1745,20 +1907,16 @@ function getMainSegVisualParts(seg, i, isRight) {
         const slotMatch = toVertex.match(/_slot_(\d+)$/);
         const slotIdx = slotMatch ? Number(slotMatch[1]) : 0;
         const targetStop = seg.stops?.[slotIdx];
-        const mergingBr = (branches.value || []).find(b =>
+        const mergingBrs = (branches.value || []).filter(b =>
           b && b.finished && targetStop && String(b.targetStopId) === String(targetStop.id)
         );
-        if (mergingBr) {
-          const brSegIdx = mergingBr.segIdx ?? actualIdx;
-          const parentSeg = segments.value[brSegIdx] || seg;
-          const railIdx = isRight
-            ? l.rightSegments.findIndex(s => String(s.id) === String(parentSeg.id))
-            : l.leftSegments.findIndex(s => String(s.id) === String(parentSeg.id));
-          const safeIdx = Math.max(0, railIdx);
-          const pathInfo = isRight
-            ? getRightBranchFinishedPath(mergingBr, safeIdx)
-            : getLeftBranchFinishedPath(mergingBr, safeIdx);
-          mY = pathInfo.mergeY;
+        if (mergingBrs.length > 0) {
+          const activeMerging = mergingBrs.filter(b => isBranchExitActive(b));
+          const pool = activeMerging.length > 0 ? activeMerging : mergingBrs;
+          const mergeYs = pool.map(b => getBranchGeometry(b, isRight).mergeY);
+          mY = activeMerging.length > 0
+            ? (isRight ? Math.min(...mergeYs) : Math.max(...mergeYs))
+            : (isRight ? Math.max(...mergeYs) : Math.min(...mergeYs));
         }
       }
       points.push(mY);
@@ -1800,7 +1958,7 @@ function getMainSegVisualParts(seg, i, isRight) {
 
   // Keep shared leading pre-split stub and trailing post-bottom-arc stub active whenever either path is enabled
   if (needsLeadStub) {
-    const leadDisabled = (rawParts[0]?.disabled ?? false) && isBranchDisabled(slot0Br);
+    const leadDisabled = (rawParts[0]?.disabled ?? false) && isBranchTopArmDisabled(slot0Br);
     rawParts.unshift({
       id: `${seg.id}_lead_stub`,
       y1: Math.min(startY, slot0BrY),
@@ -1814,8 +1972,8 @@ function getMainSegVisualParts(seg, i, isRight) {
     const sideBottomBrs = (branches.value || []).filter(
       b => b && b.finished && b.targetType === 'bottom_arc' && (isRight ? b.side !== 'left' : b.side === 'left')
     );
-    const allBottomDisabled = sideBottomBrs.length > 0 && sideBottomBrs.every(b => isBranchDisabled(b));
-    const tailDisabled = (rawParts[rawParts.length - 1]?.disabled ?? false) && allBottomDisabled;
+    const anyBottomActive = sideBottomBrs.some(b => isBranchExitActive(b));
+    const tailDisabled = (rawParts[rawParts.length - 1]?.disabled ?? false) && !anyBottomActive;
     rawParts.push({
       id: `${seg.id}_tail_stub`,
       y1: Math.min(bottomArcMergeY, endY),
@@ -1824,6 +1982,38 @@ function getMainSegVisualParts(seg, i, isRight) {
       disabled: tailDisabled,
       isStub: true
     });
+  }
+
+  // Bridge any active end-of-segment branch merge (arriving at mergeY above nextNode) seamlessly into endY
+  const lastMainDisabled = rawParts[rawParts.length - 1]?.disabled ?? false;
+  if (lastMainDisabled) {
+    const endMergingActiveYs = [];
+    for (const br of (branches.value || [])) {
+      if (!br || !br.finished || br.targetType === 'bottom_arc') continue;
+      if (br.parentBranchId && br.targetType !== 'main_node') continue;
+      if ((br.side !== 'left') !== isRight) continue;
+      if (getBranchTargetSegIdx(br, segments.value) !== actualIdx) continue;
+      const hasValidMidStop = br.targetStopId && segStops.some(st => String(st.id) === String(br.targetStopId));
+      if (hasValidMidStop) continue;
+      if (!isBranchExitActive(br)) continue;
+      const g = getBranchGeometry(br, isRight);
+      if (isRight ? (g.mergeY < endY - 0.5) : (g.mergeY > endY + 0.5)) {
+        endMergingActiveYs.push(g.mergeY);
+      }
+    }
+    if (endMergingActiveYs.length > 0) {
+      const bridgeStartY = isRight
+        ? Math.min(...endMergingActiveYs)
+        : Math.max(...endMergingActiveYs);
+      rawParts.push({
+        id: `${seg.id}_end_merge_stub`,
+        y1: Math.min(bridgeStartY, endY),
+        y2: Math.max(bridgeStartY, endY),
+        toggleY: (bridgeStartY + endY) / 2,
+        disabled: false,
+        isStub: true
+      });
+    }
   }
 
   return rawParts;
@@ -2129,42 +2319,278 @@ function getBranchStartY(br, i, isRight) {
   return layout.value.getBranchStartY(br, isRight);
 }
 
-function getBranchNodeY(br, bNIdx, i, isRight) {
-  if (!layout.value) return 0;
-  const branchY = getBranchStartY(br, i, isRight);
-  const startY = isRight ? (branchY + 64) : (branchY - 64);
-  
-  let yOffset = 0;
-  const sections = br.sections || [];
-  for (let si = 0; si <= bNIdx; si++) {
-    const stops = sections[si]?.stops || [];
-    const stopsHeight = stops.reduce((acc, st) => acc + getStopHeight(st), 0);
-    yOffset += stopsHeight;
-    if (props.editable !== false && !localBranchMode.value) yOffset += 32;
+function getBranchStartX(br, isRight) {
+  if (!layout.value) return isRight ? 96 : -96;
+  return layout.value.getBranchStartX(br, isRight);
+}
+
+function getBranchX(br, isRight) {
+  if (!layout.value) return isRight ? (96 + getBranchDx(br)) : (-96 - getBranchDx(br));
+  return layout.value.getBranchX(br, isRight);
+}
+
+function getBranchMergeX(br, isRight) {
+  if (!layout.value) return isRight ? 96 : -96;
+  return layout.value.getBranchMergeX(br, isRight);
+}
+
+function isBranchFlushTop(br) {
+  return Boolean(br && br.parentBranchId && !br.parentNodeId);
+}
+
+function isBranchFlushBottom(br) {
+  if (!br || !br.parentBranchId) return false;
+  if (br.targetType === 'parent_end') return true;
+  if (br.targetType === 'current' && !br.targetStopId) {
+    const parentBr = (branches.value || []).find(b => b && String(b.id) === String(br.parentBranchId));
+    if (!parentBr) return true;
+    const pValidNodes = (parentBr.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
+    const startSecIdx = br.parentNodeId
+      ? (pValidNodes.findIndex(n => String(n.id) === String(br.parentNodeId)) + 1)
+      : 0;
+    return startSecIdx >= pValidNodes.length;
   }
-  yOffset += bNIdx * 32;
-  return isRight ? (startY + yOffset) : (startY - yOffset);
+  return false;
+}
+
+function getBranchArrowX(br, isRight) {
+  const dir = isRight ? 1 : -1;
+  const startX = getBranchStartX(br, isRight);
+  const brX = getBranchX(br, isRight);
+  if (isBranchFlushTop(br)) {
+    return (startX + brX - dir * 16) / 2;
+  }
+  // If an inner peer branch shares the exact same top horizontal bar, center the arrow between the inner branch and this branch
+  if (layout.value && br) {
+    const myStartY = layout.value.getBranchStartY(br, isRight);
+    const myDx = getBranchDx(br);
+    let innerMaxDx = -1;
+    let innerX = null;
+    for (const other of (branches.value || [])) {
+      if (!other || String(other.id) === String(br.id)) continue;
+      if ((other.side !== 'left') !== isRight) continue;
+      const oDx = getBranchDx(other);
+      if (oDx >= myDx || oDx <= innerMaxDx) continue;
+      if (Math.abs(layout.value.getBranchStartY(other, isRight) - myStartY) < 2) {
+        innerMaxDx = oDx;
+        innerX = getBranchX(other, isRight);
+      }
+    }
+    if (innerX !== null) {
+      return (innerX + brX - dir * 16) / 2;
+    }
+  }
+  return (startX + brX + dir * 22.62) / 2;
+}
+
+function getBranchGeometry(br, isRight, visited = new Set()) {
+  if (!layout.value || !br) {
+    return {
+      startX: 0, startY: 0, brX: 0, mergeX: 0, mergeY: 0,
+      turnY: 0, endpointY: 0, dir: isRight ? 1 : -1, internal: null
+    };
+  }
+  const l = layout.value;
+  const dir = isRight ? 1 : -1;
+  const startX = l.getBranchStartX(br, isRight);
+  const startY = l.getBranchStartY(br, isRight);
+  const brX = l.getBranchX(br, isRight);
+  const mergeX = l.getBranchMergeX(br, isRight);
+  const internal = l.getBranchInternalLayout(br, isRight);
+  const trunkEndRelY = Math.max(internal.endpointRelY, internal.requiredHeight - 32);
+  const endpointY = startY + dir * trunkEndRelY;
+
+  let mergeY = l.getBranchMergeY(br, isRight);
+  if (br.targetType === 'bottom_arc') {
+    mergeY = l.getBottomArcMergeY(isRight);
+  } else if (isBranchFlushBottom(br) && !visited.has(String(br.id))) {
+    const parentBr = (branches.value || []).find(b => b && String(b.id) === String(br.parentBranchId));
+    if (parentBr) {
+      const nextVisited = new Set(visited);
+      nextVisited.add(String(br.id));
+      const pGeom = getBranchGeometry(parentBr, isRight, nextVisited);
+      mergeY = parentBr.finished ? pGeom.mergeY : (pGeom.endpointY + 32 * dir);
+    }
+  } else if (isRight) {
+    mergeY = Math.max(mergeY, startY + internal.requiredHeight);
+  } else {
+    mergeY = Math.min(mergeY, startY - internal.requiredHeight);
+  }
+  const turnY = mergeY - 32 * dir;
+  return { startX, startY, brX, mergeX, mergeY, turnY, endpointY, dir, internal };
+}
+
+function getBranchVisualSectionPaths(br, isRight) {
+  if (!layout.value || !br) return [];
+  const g = getBranchGeometry(br, isRight);
+  const { startX, startY, brX, mergeX, mergeY, endpointY, dir, internal } = g;
+  const nodesLen = internal ? internal.validNodes.length : 0;
+  const r = 16;
+  const rMerge = Math.min(32, Math.max(16, Math.abs(brX - mergeX) - r));
+  const flushTop = isBranchFlushTop(br);
+  const flushBottom = isBranchFlushBottom(br);
+
+  const topArmLead = br.finished
+    ? ('M ' + startX + ' ' + startY + ' ')
+    : ('M ' + startX + ' ' + (startY - 4 * dir) + ' L ' + startX + ' ' + startY + ' ');
+  const topArmBarOnly = flushTop
+    ? ('M ' + (startX - r * dir) + ' ' + (startY + 32 * dir) + ' L ' + (brX - r * dir) + ' ' + (startY + 32 * dir))
+    : (topArmLead
+        + 'L ' + (startX + 27.32 * dir) + ' ' + (startY + 27.32 * dir) + ' '
+        + 'A ' + r + ' ' + r + ' 0 0 0 ' + (startX + 38.62 * dir) + ' ' + (startY + 32 * dir) + ' '
+        + 'L ' + (brX - r * dir) + ' ' + (startY + 32 * dir));
+  const topArmCorner = 'A ' + r + ' ' + r + ' 0 0 1 ' + brX + ' ' + (startY + (32 + r) * dir);
+  const topArmD = topArmBarOnly + ' ' + topArmCorner;
+
+  const botCornerSeg = 'A ' + r + ' ' + r + ' 0 0 1 ' + (brX - r * dir) + ' ' + (mergeY - 32 * dir);
+  const botTailSeg = flushBottom
+    ? ('L ' + (mergeX - r * dir) + ' ' + (mergeY - 32 * dir))
+    : ('L ' + (mergeX + rMerge * dir) + ' ' + (mergeY - 32 * dir) + ' '
+        + 'A ' + rMerge + ' ' + rMerge + ' 0 0 0 ' + mergeX + ' ' + mergeY);
+  const botArmSeg = botCornerSeg + ' ' + botTailSeg;
+
+  const childBranches = (branches.value || []).filter(
+    sb => sb && sb.finished && String(sb.parentBranchId) === String(br.id)
+  );
+  const allBrEdges = (chainAnalysis.value?.allBranchSubSegs || []).filter(
+    e => String(e.branchId) === String(br.id)
+  );
+
+  const parts = [];
+  const topArmDisabled = isBranchTopArmDisabled(br);
+  const sec0Disabled = isBranchSectionDisabled(br, 0);
+  const needSeparateActiveTopArm = sec0Disabled && !topArmDisabled;
+
+  if (needSeparateActiveTopArm) {
+    parts.push({
+      key: `${br.id}_top_arm`,
+      secIdx0: 0,
+      d: topArmBarOnly,
+      disabled: false
+    });
+  }
+
+  for (let s = 0; s <= nodesLen; s++) {
+    const sec = br.sections?.[s];
+    const secStartY = s === 0
+      ? (startY + 48 * dir)
+      : (startY + dir * (internal.nodeRelYs[s - 1] ?? 64));
+    const secEndY = s < nodesLen
+      ? (startY + dir * (internal.nodeRelYs[s] ?? internal.endpointRelY))
+      : (br.finished ? (mergeY - 48 * dir) : endpointY);
+
+    const secEdges = allBrEdges.filter(e => e.sectionIdx === s);
+    const secStops = sec?.stops || [];
+    const subParts = [];
+
+    if (secEdges.length > 1) {
+      const pts = [secStartY];
+      for (let k = 0; k < secEdges.length - 1; k++) {
+        const mMatch = String(secEdges[k].toVertex || '').match(/_slot_(\d+)$/);
+        const slotIdx = mMatch ? Number(mMatch[1]) : 0;
+        const targetStop = secStops[slotIdx];
+        const mergingSb = targetStop
+          ? childBranches.find(sb => sb.targetStopId && String(sb.targetStopId) === String(targetStop.id))
+          : null;
+        const mRel = mergingSb ? internal.subMergesRelY.get(String(mergingSb.id)) : undefined;
+        const mY = mRel !== undefined ? (startY + dir * mRel) : ((secStartY + secEndY) / 2);
+        pts.push(mY);
+      }
+      pts.push(secEndY);
+      for (let k = 0; k < secEdges.length; k++) {
+        subParts.push({
+          key: `${br.id}_s${s}_p${k}`,
+          yA: pts[k],
+          yB: pts[k + 1],
+          disabled: isSubSegDisabled(secEdges[k].id),
+          isFirstOfBranch: s === 0 && k === 0,
+          isLastOfBranch: s === nodesLen && k === secEdges.length - 1
+        });
+      }
+    } else {
+      subParts.push({
+        key: `${br.id}_s${s}`,
+        yA: secStartY,
+        yB: secEndY,
+        disabled: isBranchSectionDisabled(br, s),
+        isFirstOfBranch: s === 0,
+        isLastOfBranch: s === nodesLen
+      });
+    }
+
+    for (const sp of subParts) {
+      const attachFullTopArm = sp.isFirstOfBranch && !needSeparateActiveTopArm;
+      const attachTopCornerOnly = sp.isFirstOfBranch && needSeparateActiveTopArm;
+      const needSeparateActiveBotArm = br.finished && sp.isLastOfBranch && sp.disabled && hasActiveParentEndDescendant(br);
+      const attachFullBotArm = br.finished && sp.isLastOfBranch && !needSeparateActiveBotArm;
+
+      let d;
+      if (attachFullTopArm) {
+        d = topArmD + ' L ' + brX + ' ' + sp.yB;
+      } else if (attachTopCornerOnly) {
+        d = 'M ' + (brX - r * dir) + ' ' + (startY + 32 * dir) + ' ' + topArmCorner + ' L ' + brX + ' ' + sp.yB;
+      } else {
+        d = 'M ' + brX + ' ' + sp.yA + ' L ' + brX + ' ' + sp.yB;
+      }
+
+      if (attachFullBotArm) {
+        d += ' ' + botArmSeg;
+      } else if (needSeparateActiveBotArm) {
+        d += ' ' + botCornerSeg;
+      }
+
+      parts.push({
+        key: sp.key,
+        secIdx0: s,
+        d,
+        disabled: sp.disabled
+      });
+
+      if (needSeparateActiveBotArm) {
+        parts.push({
+          key: `${br.id}_bot_arm`,
+          secIdx0: nodesLen,
+          d: 'M ' + (brX - r * dir) + ' ' + (mergeY - 32 * dir) + ' ' + botTailSeg,
+          disabled: false
+        });
+      }
+    }
+  }
+
+  return parts;
+}
+
+function getValidBranchNodeY(br, validIdx, isRight) {
+  if (!layout.value || !br) return 0;
+  const l = layout.value;
+  const startY = l.getBranchStartY(br, isRight);
+  const internal = l.getBranchInternalLayout(br, isRight);
+  const dir = isRight ? 1 : -1;
+  const relY = internal.nodeRelYs[validIdx] ?? internal.endpointRelY;
+  return startY + dir * relY;
+}
+
+function getBranchNodeY(br, bNIdx, i, isRight) {
+  if (!layout.value || !br) return 0;
+  const l = layout.value;
+  const internal = l.getBranchInternalLayout(br, isRight);
+  const rawNode = br.nodes?.[bNIdx];
+  let validIdx = bNIdx;
+  if (rawNode && rawNode.name && rawNode.name !== 'Контрольна (альтернатива)') {
+    const foundIdx = internal.validNodes.findIndex(n => String(n.id) === String(rawNode.id));
+    if (foundIdx !== -1) validIdx = foundIdx;
+  }
+  return getValidBranchNodeY(br, validIdx, isRight);
 }
 
 function getBranchStopY(br, secIdx, bStIdx, i, isRight) {
-  if (!layout.value) return 0;
-  const branchY = getBranchStartY(br, i, isRight);
-  const startY = isRight ? (branchY + 64) : (branchY - 64);
-  
-  let yOffset = 0;
-  const sections = br.sections || [];
-  for (let si = 0; si < secIdx - 1; si++) {
-    const stops = sections[si]?.stops || [];
-    const stopsHeight = stops.reduce((acc, st) => acc + getStopHeight(st), 0);
-    yOffset += stopsHeight;
-    if (props.editable !== false && !localBranchMode.value) yOffset += 32;
-    yOffset += 32;
-  }
-  const currentSecStops = sections[secIdx - 1]?.stops || [];
-  const currentStopsHeightBefore = currentSecStops.slice(0, bStIdx).reduce((acc, st) => acc + getStopHeight(st), 0);
-  const currentStopExtra = !isRight && currentSecStops[bStIdx] ? (getStopHeight(currentSecStops[bStIdx]) - 32) : 0;
-  yOffset += currentStopsHeightBefore + currentStopExtra;
-  return isRight ? (startY + yOffset) : (startY - yOffset);
+  if (!layout.value || !br) return 0;
+  const l = layout.value;
+  const startY = l.getBranchStartY(br, isRight);
+  const internal = l.getBranchInternalLayout(br, isRight);
+  const dir = isRight ? 1 : -1;
+  const relY = internal.stopRelYs[secIdx - 1]?.[bStIdx] ?? internal.endpointRelY;
+  return startY + dir * relY;
 }
 
 function selectBranchSection(br, secIdx = 0, segIndex = 0, isRight = true) {
@@ -2194,8 +2620,7 @@ function selectBranchSection(br, secIdx = 0, segIndex = 0, isRight = true) {
 
   // Camera zoom to branch section
   if (!layout.value) return;
-  const l = layout.value;
-  const cx = isRight ? (l.rightX + getBranchDx(br)) : (l.leftX - getBranchDx(br));
+  const cx = getBranchX(br, isRight);
   const sY = getBranchSectionStartY(br, secIdx + 1, segIndex, isRight);
   const eY = getBranchSectionEndY(br, secIdx + 1, segIndex, isRight);
   const cy = (sY + eY) / 2;
@@ -2240,19 +2665,19 @@ function selectBranchSection(br, secIdx = 0, segIndex = 0, isRight = true) {
 function getBranchSectionStartY(br, secIdx, i, isRight) {
   if (!layout.value) return 0;
   const branchY = getBranchStartY(br, i, isRight);
-  const baseStartY = isRight ? (branchY + 64) : (branchY - 64);
+  const baseStartY = isRight ? (branchY + 48) : (branchY - 48);
   if (secIdx <= 1) return baseStartY;
-  return getBranchNodeY(br, secIdx - 2, i, isRight);
+  return getValidBranchNodeY(br, secIdx - 2, isRight);
 }
 
 function getBranchSectionEndY(br, secIdx, i, isRight) {
   if (!layout.value) return 0;
   const nodesLen = getBranchNodesLength(br);
   if (secIdx <= nodesLen) {
-    return getBranchNodeY(br, secIdx - 1, i, isRight);
+    return getValidBranchNodeY(br, secIdx - 1, isRight);
   }
   if (br.finished) {
-    return isRight ? getRightBranchFinishedPath(br, i).turnY : getLeftBranchFinishedPath(br, i).turnY;
+    return getBranchGeometry(br, isRight).turnY;
   }
   return getBranchEndpointY(br, i, isRight);
 }
@@ -2263,14 +2688,14 @@ function getBranchValidationLineY1(br, secIdx, i, isRight) {
   if (isRight) {
     const topY = secIdx <= 1
       ? (getBranchStartY(br, i, true) + 48)
-      : (getBranchNodeY(br, secIdx - 2, i, true) + 14);
+      : (getValidBranchNodeY(br, secIdx - 2, true) + 14);
     return topY;
   } else {
     let topY;
     if (secIdx <= nodesLen) {
-      topY = getBranchNodeY(br, secIdx - 1, i, false) + 14;
+      topY = getValidBranchNodeY(br, secIdx - 1, false) + 14;
     } else if (br.finished) {
-      topY = getLeftBranchFinishedPath(br, i).turnY + 18;
+      topY = getBranchGeometry(br, false).turnY + 18;
     } else {
       topY = getBranchEndpointY(br, i, false) + 4;
     }
@@ -2285,9 +2710,9 @@ function getBranchValidationLineY2(br, secIdx, i, isRight) {
   if (isRight) {
     let botY;
     if (secIdx <= nodesLen) {
-      botY = getBranchNodeY(br, secIdx - 1, i, true) - 14;
+      botY = getValidBranchNodeY(br, secIdx - 1, true) - 14;
     } else if (br.finished) {
-      botY = getRightBranchFinishedPath(br, i).turnY - 18;
+      botY = getBranchGeometry(br, true).turnY - 18;
     } else {
       botY = getBranchEndpointY(br, i, true) - 4;
     }
@@ -2295,31 +2720,19 @@ function getBranchValidationLineY2(br, secIdx, i, isRight) {
   } else {
     const botY = secIdx <= 1
       ? (getBranchStartY(br, i, false) - 48)
-      : (getBranchNodeY(br, secIdx - 2, i, false) - 14);
+      : (getValidBranchNodeY(br, secIdx - 2, false) - 14);
     return Math.max(y1 + 4, botY);
   }
 }
 
 function getBranchAddStopY(br, secIdx, i, isRight) {
-  if (!layout.value) return 0;
-  const branchY = getBranchStartY(br, i, isRight);
-  const startY = isRight ? (branchY + 64) : (branchY - 64);
-  
-  let yOffset = 0;
-  const sections = br.sections || [];
-  for (let si = 0; si < secIdx - 1; si++) {
-    const stops = sections[si]?.stops || [];
-    const stopsHeight = stops.reduce((acc, st) => acc + getStopHeight(st), 0);
-    yOffset += stopsHeight;
-    if (props.editable !== false && !localBranchMode.value) yOffset += 32;
-    yOffset += 32; // for the control node between sections
-  }
-  
-  const currentSecStops = sections[secIdx - 1]?.stops || [];
-  const currentStopsHeight = currentSecStops.reduce((acc, st) => acc + getStopHeight(st), 0);
-  yOffset += currentStopsHeight;
-  
-  return isRight ? (startY + yOffset) : (startY - yOffset);
+  if (!layout.value || !br) return 0;
+  const l = layout.value;
+  const startY = l.getBranchStartY(br, isRight);
+  const internal = l.getBranchInternalLayout(br, isRight);
+  const dir = isRight ? 1 : -1;
+  const relY = internal.pillRelYs[secIdx - 1] ?? internal.endpointRelY;
+  return startY + dir * relY;
 }
 
 function getBranchAddNodeY(br, secIdx, i, isRight) {
@@ -2327,28 +2740,16 @@ function getBranchAddNodeY(br, secIdx, i, isRight) {
 }
 
 function getBranchEndpointY(br, i, isRight) {
-  if (!layout.value) return 0;
-  const branchY = getBranchStartY(br, i, isRight);
-  const baseY = isRight ? (branchY + 64) : (branchY - 64);
-  
-  let yOffset = 0;
-  const sections = br.sections || [];
-  const nodesLen = getBranchNodesLength(br);
-  for (let si = 0; si <= nodesLen; si++) {
-    const stops = sections[si]?.stops || [];
-    const stopsHeight = stops.reduce((acc, st) => acc + getStopHeight(st), 0);
-    yOffset += stopsHeight;
-    if (props.editable !== false && !localBranchMode.value) yOffset += 32;
-  }
-  yOffset += nodesLen * 32;
-  
-  return isRight ? (baseY + yOffset) : (baseY - yOffset);
+  if (!layout.value || !br) return 0;
+  return getBranchGeometry(br, isRight).endpointY;
 }
 
 function shouldShowBranchSectionInterval(br, secIdx) {
   const stops = getBranchSectionStops(br, secIdx);
   if (stops && stops.length > 0) return true;
-  return getBranchDx(br) > 112;
+  const isRight = br?.side !== 'left';
+  const localDx = Math.abs(getBranchX(br, isRight) - getBranchStartX(br, isRight));
+  return localDx > 128;
 }
 
 function getBranchSectionIntervalText(br, secIdx) {
@@ -2360,47 +2761,37 @@ function getBranchSectionIntervalText(br, secIdx) {
 
 function getBranchSectionBounds(br, secIdx, i, isRight) {
   if (!layout.value) return { y1: 0, y2: 0, height: 24, midY: 0 };
-  const l = layout.value;
   const nodesLen = getBranchNodesLength(br);
   const isFirst = (secIdx === 1);
   const isLast = (secIdx === nodesLen + 1);
+  const g = getBranchGeometry(br, isRight);
 
   let topY = 0;
   let botY = 0;
 
   if (isRight) {
     if (isFirst) {
-      const startY = getBranchStartY(br, i, true);
-      topY = startY + 32;
+      topY = g.startY + 32;
     } else {
-      topY = getBranchNodeY(br, secIdx - 2, i, true);
+      topY = getValidBranchNodeY(br, secIdx - 2, true);
     }
 
     if (isLast) {
-      if (br.finished) {
-        botY = getRightBranchFinishedPath(br, i).mergeY - 32;
-      } else {
-        botY = getBranchEndpointY(br, i, true);
-      }
+      botY = br.finished ? (g.mergeY - 32) : g.endpointY;
     } else {
-      botY = getBranchNodeY(br, secIdx - 1, i, true);
+      botY = getValidBranchNodeY(br, secIdx - 1, true);
     }
   } else {
     if (isFirst) {
-      const startY = getBranchStartY(br, i, false);
-      botY = startY - 32;
+      botY = g.startY - 32;
     } else {
-      botY = getBranchNodeY(br, secIdx - 2, i, false);
+      botY = getValidBranchNodeY(br, secIdx - 2, false);
     }
 
     if (isLast) {
-      if (br.finished) {
-        topY = getLeftBranchFinishedPath(br, i).mergeY + 32;
-      } else {
-        topY = getBranchEndpointY(br, i, false);
-      }
+      topY = br.finished ? (g.mergeY + 32) : g.endpointY;
     } else {
-      topY = getBranchNodeY(br, secIdx - 1, i, false);
+      topY = getValidBranchNodeY(br, secIdx - 1, false);
     }
   }
 
@@ -2436,80 +2827,26 @@ function getBranchDx(br) {
 }
 
 function getRightBranchFinishedPath(br, i) {
-  if (!layout.value) return { d: '', arrowY: 0, turnY: 0, mergeY: 0 };
-  const l = layout.value;
-  const parentSeg = br.segIdx !== undefined ? props.routeData.segments[br.segIdx] : null;
-  const rSegIdx = parentSeg ? l.rightSegments.findIndex(s => String(s.id) === String(parentSeg.id)) : (br.segIdx ?? i);
-  const startY = getBranchStartY(br, i, true);
-  const dx = getBranchDx(br);
-
-  const minTurnY = getBranchEndpointY(br, (rSegIdx !== -1 ? rSegIdx : i), true);
-  let mergeY = l.getBranchMergeY(br, true);
-  if (br.targetType === 'bottom_arc') {
-    mergeY = l.getBottomArcMergeY(true);
-  } else {
-    mergeY = Math.max(mergeY, minTurnY + 48);
-  }
-
-  const turnY = mergeY - 32;
-  const r = 16;
-  const rMerge = 32;
-  const absDx = Math.abs(dx);
-  
-  let dPath = 'M ' + l.rightX + ' ' + startY + ' '
-     + 'L ' + (l.rightX + 27.32) + ' ' + (startY + 27.32) + ' '
-     + 'A ' + r + ' ' + r + ' 0 0 0 ' + (l.rightX + 38.62) + ' ' + (startY + 32) + ' '
-     + 'L ' + (l.rightX + absDx - r) + ' ' + (startY + 32) + ' '
-     + 'A ' + r + ' ' + r + ' 0 0 1 ' + (l.rightX + absDx) + ' ' + (startY + 48) + ' '
-     + 'L ' + (l.rightX + absDx) + ' ' + (mergeY - 32 - r) + ' '
-     + 'A ' + r + ' ' + r + ' 0 0 1 ' + (l.rightX + absDx - r) + ' ' + (mergeY - 32) + ' '
-     + 'L ' + (l.rightX + rMerge) + ' ' + (mergeY - 32) + ' '
-     + 'A ' + rMerge + ' ' + rMerge + ' 0 0 0 ' + l.rightX + ' ' + mergeY;
-     
+  if (!layout.value || !br) return { d: '', arrowY: 0, turnY: 0, mergeY: 0 };
+  const g = getBranchGeometry(br, true);
+  const fullParts = getBranchVisualSectionPaths(br, true);
   return {
-    d: dPath,
-    arrowY: mergeY - 31,
-    turnY: turnY,
-    mergeY: mergeY
+    d: fullParts.map(p => p.d).join(' '),
+    arrowY: g.mergeY - 31,
+    turnY: g.turnY,
+    mergeY: g.mergeY
   };
 }
 
 function getLeftBranchFinishedPath(br, i) {
-  if (!layout.value) return { d: '', arrowY: 0, turnY: 0, mergeY: 0 };
-  const l = layout.value;
-  const parentSeg = br.segIdx !== undefined ? props.routeData.segments[br.segIdx] : null;
-  const lSegIdx = parentSeg ? l.leftSegments.findIndex(s => String(s.id) === String(parentSeg.id)) : (br.segIdx ?? i);
-  const startY = getBranchStartY(br, i, false);
-  
-  const dx = getBranchDx(br);
-  const minTurnY = getBranchEndpointY(br, (lSegIdx !== -1 ? lSegIdx : i), false);
-  let mergeY = l.getBranchMergeY(br, false);
-  if (br.targetType === 'bottom_arc') {
-    mergeY = l.getBottomArcMergeY(false);
-  } else {
-    mergeY = Math.min(mergeY, minTurnY - 48);
-  }
-
-  const turnY = mergeY + 32;
-  const r = 16;
-  const rMerge = 32;
-  const absDx = Math.abs(dx);
-  
-  let dPath = 'M ' + l.leftX + ' ' + startY + ' '
-     + 'L ' + (l.leftX - 27.32) + ' ' + (startY - 27.32) + ' '
-     + 'A ' + r + ' ' + r + ' 0 0 0 ' + (l.leftX - 38.62) + ' ' + (startY - 32) + ' '
-     + 'L ' + (l.leftX - absDx + r) + ' ' + (startY - 32) + ' '
-     + 'A ' + r + ' ' + r + ' 0 0 1 ' + (l.leftX - absDx) + ' ' + (startY - 48) + ' '
-     + 'L ' + (l.leftX - absDx) + ' ' + (mergeY + 32 + r) + ' '
-     + 'A ' + r + ' ' + r + ' 0 0 1 ' + (l.leftX - absDx + r) + ' ' + (mergeY + 32) + ' '
-     + 'L ' + (l.leftX - rMerge) + ' ' + (mergeY + 32) + ' '
-     + 'A ' + rMerge + ' ' + rMerge + ' 0 0 0 ' + l.leftX + ' ' + mergeY;
-
+  if (!layout.value || !br) return { d: '', arrowY: 0, turnY: 0, mergeY: 0 };
+  const g = getBranchGeometry(br, false);
+  const fullParts = getBranchVisualSectionPaths(br, false);
   return {
-    d: dPath,
-    arrowY: mergeY + 31,
-    turnY: turnY,
-    mergeY: mergeY
+    d: fullParts.map(p => p.d).join(' '),
+    arrowY: g.mergeY + 31,
+    turnY: g.turnY,
+    mergeY: g.mergeY
   };
 }
 
@@ -2643,14 +2980,14 @@ function focusSegment(segId) {
     const secIdx = (br.sections || []).findIndex(sec => String(sec.id) === String(segId));
     if (secIdx !== -1) {
       const parentSeg = br.segIdx !== undefined ? segments.value[br.segIdx] : null;
-      const isRight = parentSeg ? (parentSeg.side !== 'left') : true;
+      const isRight = br.side ? (br.side !== 'left') : (parentSeg ? (parentSeg.side !== 'left') : true);
       const railSegIdx = parentSeg
         ? (isRight
             ? l.rightSegments.findIndex(s => String(s.id) === String(parentSeg.id))
             : l.leftSegments.findIndex(s => String(s.id) === String(parentSeg.id)))
         : 0;
       const safeIdx = Math.max(0, railSegIdx);
-      const cx = isRight ? (l.rightX + getBranchDx(br)) : (l.leftX - getBranchDx(br));
+      const cx = getBranchX(br, isRight);
       const sY = getBranchSectionStartY(br, secIdx + 1, safeIdx, isRight);
       const eY = getBranchSectionEndY(br, secIdx + 1, safeIdx, isRight);
       const cy = (sY + eY) / 2;
@@ -2801,9 +3138,11 @@ function focusNode(nodeId) {
 
 function resetView(animated = false) {
   if (zoomAnimFrame) cancelAnimationFrame(zoomAnimFrame);
-  const { maxRight, maxLeft } = getMaxBranchLevel(branches.value, layout.value?.branchLevels);
-  const rightExtra = Math.max(0, (maxRight - 1) * 224);
-  const leftExtra = Math.max(0, (maxLeft - 1) * 224);
+  const { maxRightDx, maxLeftDx } = layout.value
+    ? layout.value.getMaxBranchDx()
+    : { maxRightDx: 0, maxLeftDx: 0 };
+  const rightExtra = Math.max(0, maxRightDx - 120);
+  const leftExtra = Math.max(0, maxLeftDx - 120);
 
   const l = layout.value;
   const topExtent = (l ? (l.topY - l.CAP_R) : -96) - 50;
