@@ -1,0 +1,92 @@
+[
+  {
+    "constraintCode": "MIN_TERMINUS_REST_MIN",
+    "value": 3,
+    "unit": "min",
+    "description": "Мінімальний час відпочинку на кінцевій зупинці"
+  },
+  {
+    "constraintCode": "MAX_TERMINUS_REST_MIN",
+    "value": 10,
+    "unit": "min",
+    "description": "Максимальний час відпочинку на кінцевій зупинці"
+  },
+  {
+    "constraintCode": "MIN_WORK_TIME_HOURS",
+    "value": 6,
+    "unit": "hours",
+    "description": "Мінімальний загальний робочий час водія"
+  },
+  {
+    "constraintCode": "MAX_WORK_TIME_HOURS",
+    "value": 10,
+    "unit": "hours",
+    "description": "Максимальний загальний робочий час водія"
+  },
+  {
+    "constraintCode": "PREP_FINISH_TIME_MIN",
+    "value": 20,
+    "unit": "min",
+    "description": "Підготовчо-заключний час (ПЗЧ)"
+  },
+  {
+    "constraintCode": "MAX_TIME_BEFORE_LUNCH_HOURS",
+    "value": 4,
+    "unit": "hours",
+    "description": "Максимальний час роботи до призначення обідньої перерви"
+  },
+  {
+    "constraintCode": "MIN_SINGLE_LUNCH_MIN",
+    "value": 45,
+    "unit": "min",
+    "description": "Мінімальна тривалість єдиної обідньої перерви"
+  },
+  {
+    "constraintCode": "MIN_MULTI_LUNCH_MIN",
+    "value": 15,
+    "unit": "min",
+    "description": "Мінімальна тривалість однієї з кількох обідніх перерв"
+  },
+  {
+    "constraintCode": "MAX_TOTAL_LUNCH_MIN",
+    "value": 120,
+    "unit": "min",
+    "description": "Максимальна сумарна тривалість обідніх перерв"
+  },
+  {
+    "constraintCode": "MAX_LUNCH_COUNT",
+    "value": 3,
+    "unit": "count",
+    "description": "Максимальна кількість обідніх перерв за зміну"
+  },
+  {
+    "constraintCode": "SYNC_INTERVAL_SHORT_MIN",
+    "value": 2,
+    "unit": "min",
+    "description": "Мінімальний інтервал для спільних ділянок 5-9 зупинок"
+  },
+  {
+    "constraintCode": "SYNC_INTERVAL_MEDIUM_MIN",
+    "value": 3,
+    "unit": "min",
+    "description": "Мінімальний інтервал для спільних ділянок 9-15 зупинок"
+  },
+  {
+    "constraintCode": "SYNC_INTERVAL_LONG_MIN",
+    "value": 5,
+    "unit": "min",
+    "description": "Мінімальний інтервал для спільних ділянок 16-20 зупинок"
+  },
+  {
+    "constraintCode": "SYNC_DEVIATION_MINUS_MIN",
+    "value": 1,
+    "unit": "min",
+    "description": "Допустиме зменшення нормативного часу ділянки при узгодженні"
+  },
+  {
+    "constraintCode": "SYNC_DEVIATION_PLUS_MIN",
+    "value": 3,
+    "unit": "min",
+    "description": "Допустиме збільшення нормативного часу ділянки при узгодженні"
+  }
+]

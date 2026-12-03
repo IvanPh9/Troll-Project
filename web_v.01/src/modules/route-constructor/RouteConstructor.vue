@@ -7,6 +7,7 @@ import StopSelector from './components/StopSelector.vue';
 import RouteCreateWizard from './components/RouteCreateWizard.vue';
 import SvgIcon from '@/components/ui/SvgIcon.vue';
 import { useRoutesStore } from '@/stores/routes';
+import { useWorkModesStore } from '@/stores/workModes';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -45,6 +46,7 @@ const router = useRouter();
 const route = useRoute();
 const stopsStore = useStopsStore();
 const routesStore = useRoutesStore();
+const workModesStore = useWorkModesStore();
 const canvasRef = ref(null);
 
 const props = defineProps({
@@ -115,11 +117,7 @@ const routeColor         = ref('#1D43EF');
 const routeTransportType = ref('trolleybus'); // 'trolleybus' | 'bus'
 const showCreateWizard   = ref(isCreatingNew.value);
 const selectedWorkMode   = ref(1);
-const workModes = [
-  { id: 1, name: 'Змінний',          value: '1' },
-  { id: 2, name: 'Одинарний "Пік"',  value: '2' },
-  { id: 3, name: '10 Годинний',      value: '5' },
-];
+const workModes = computed(() => workModesStore.workModes);
 
 /* ─────────── Time Periods & Per-Period Scrubber Slider ─────────── */
 const timeStart = ref(360);   // 06:00
@@ -1039,11 +1037,11 @@ function enterEditMode() {
   }
 }
 
-function deleteCurrentRoute() {
+async function deleteCurrentRoute() {
   const fullBadge = `${routeNumber.value}${routeLetter.value}`;
   if (!confirm(`Ви дійсно бажаєте видалити маршрут ${fullBadge}?`)) return;
   if (editingRouteId.value) {
-    routesStore.deleteRoute(editingRouteId.value);
+    await routesStore.deleteRoute(editingRouteId.value);
   }
   if (routesStore.routes.length > 0) {
     switchRoute(routesStore.routes[0].id);
@@ -1052,7 +1050,7 @@ function deleteCurrentRoute() {
   }
 }
 
-function saveCurrentRoute() {
+async function saveCurrentRoute() {
   if (hasBlockingValidationIssues.value) {
     isErrorDetailsOpen.value = true;
     showIssuesOnCanvas.value = true;
@@ -1077,7 +1075,7 @@ function saveCurrentRoute() {
   }));
 
   if (editingRouteId.value && routesStore.routes.some(r => r.id === editingRouteId.value)) {
-    routesStore.updateRoute(editingRouteId.value, {
+    await routesStore.updateRoute(editingRouteId.value, {
       number: fullNumber,
       routeNumberRaw: routeNumber.value,
       routeLetterRaw: routeLetter.value,
@@ -1097,7 +1095,7 @@ function saveCurrentRoute() {
   } else {
     const maxId = routesStore.routes.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0);
     const newId = maxId + 1;
-    routesStore.addRoute({
+    const created = await routesStore.addRoute({
       id: newId,
       number: fullNumber,
       routeNumberRaw: routeNumber.value,
@@ -1115,7 +1113,7 @@ function saveCurrentRoute() {
       graph: clonedGraph
     });
     isViewMode.value = true;
-    router.push({ name: 'route-detail', params: { id: newId } });
+    router.push({ name: 'route-detail', params: { id: created?.id || newId } });
   }
 }
 
