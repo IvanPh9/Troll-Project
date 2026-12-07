@@ -116,7 +116,7 @@ export function getAllowedMainNodeTargetsForSubBranch(br, nodes = [], segments =
   if (!br || !br.parentBranchId) return [];
   const byId = new Map((branches || []).filter(Boolean).map(b => [String(b.id), b]));
   const nodeById = new Map((nodes || []).filter(Boolean).map(n => [String(n.id), n]));
-  const checkTurnaround = isTurnaroundFn || (n => !n || n.side === 'top' || n.side === 'bottom' || (!n.side && n.isTerminus));
+  const checkTurnaround = isTurnaroundFn || (n => !n || n.side === 'top' || n.side === 'bottom' || (!n.side && !n.isBranchNode && n.isTerminus));
 
   const ancestors = [];
   let curr = br;
@@ -1151,7 +1151,7 @@ export function removeStopGraph(graph, segId, stopId) {
 }
 
 function isTurnaroundNode(graph, node) {
-  if (!node) return false;
+  if (!node || node.isBranchNode) return false;
   if (node.side === 'top' || node.side === 'bottom') return true;
   if (!node.side && (String(node.id) === String(graph.startNodeId) || node.isTerminus)) return true;
   return false;

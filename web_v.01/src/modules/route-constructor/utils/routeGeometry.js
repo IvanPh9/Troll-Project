@@ -13,7 +13,8 @@
  *   DOWN the right rail → around bottom cap (LEFT) → UP the left rail → around top cap (RIGHT)
  */
 
-import { calculateBranchLevels, calculateBranchDxMap, getBranchDxForLevel, getMaxBranchLevel, getMaxBranchDx } from './branchLevelModel.js';
+import { calculateBranchLevels, calculateBranchDxMap, getBranchDxForLevel, getMaxBranchLevel, getMaxBranchDx, splitStopName } from './branchLevelModel.js';
+export { splitStopName };
 
 export const OVAL_DEFAULTS = {
   RAIL_HALF : 96,   // half-width between rail centers (3 * 32px grid)
@@ -24,35 +25,6 @@ export const OVAL_DEFAULTS = {
   END_R     :  15,  // radius of terminus node circle
   CTRL_R    :  10,  // radius of control node circle
 };
-
-export function splitStopName(name, maxLength = 20) {
-  if (!name || typeof name !== 'string') return [name || ''];
-  const trimmed = name.trim();
-  if (trimmed.length <= maxLength) return [trimmed];
-  
-  const words = trimmed.split(/\s+/);
-  if (words.length <= 1) return [trimmed];
-
-  let bestIdx = 1;
-  let minScore = Infinity;
-
-  for (let i = 1; i < words.length; i++) {
-    const l1 = words.slice(0, i).join(' ');
-    const l2 = words.slice(i).join(' ');
-    const overPenalty = l1.length > maxLength ? (l1.length - maxLength) * 3 : 0;
-    const balanceDiff = Math.abs(l1.length - l2.length);
-    const score = overPenalty + balanceDiff;
-
-    if (score < minScore) {
-      minScore = score;
-      bestIdx = i;
-    }
-  }
-
-  const line1 = words.slice(0, bestIdx).join(' ');
-  const line2 = words.slice(bestIdx).join(' ');
-  return [line1, line2];
-}
 
 export function isStopMultiline(stopOrName) {
   const name = typeof stopOrName === 'string' ? stopOrName : (stopOrName?.name || '');
@@ -147,7 +119,7 @@ export class OvalLayout {
     if (b && b.id && this._branchDxMap && this._branchDxMap[b.id] !== undefined) {
       return this._branchDxMap[b.id];
     }
-    return getBranchDxForLevel(b, this._branchLevels, this.segments);
+    return getBranchDxForLevel(b, this._branchLevels, this.segments, this.nodes);
   }
 
   getBranchPreSplitOffset(br, isRight = true) {
@@ -319,12 +291,17 @@ export class OvalLayout {
         const mergingHere = childBranches.filter(
           sb => sb.finished && sb.targetStopId && String(sb.targetStopId) === String(st.id)
         );
-        for (const sb of mergingHere) {
-          const sbStart = childStartRelY.get(String(sb.id)) ?? 0;
-          const sbH = this.getBranchRequiredHeight(sb, visited);
-          const mRel = Math.max(relY + 32, sbStart + sbH);
-          subMergesRelY.set(String(sb.id), mRel);
-          relY = mRel + 32;
+        if (mergingHere.length > 0) {
+          let sharedMRel = relY + 32;
+          for (const sb of mergingHere) {
+            const sbStart = childStartRelY.get(String(sb.id)) ?? 0;
+            const sbH = this.getBranchRequiredHeight(sb, visited);
+            sharedMRel = Math.max(sharedMRel, sbStart + sbH);
+          }
+          for (const sb of mergingHere) {
+            subMergesRelY.set(String(sb.id), sharedMRel);
+          }
+          relY = sharedMRel + 32;
         }
 
         const stH = getStopHeight(st);
@@ -486,6 +463,30 @@ export class OvalLayout {
     return matches;
   }
 
+  _applySharedSlotMerges(brs, currentY, layoutResult, isRight) {
+    const dir = isRight ? 1 : -1;
+    let sharedMergeY = currentY + 32 * dir;
+    for (const br of brs) {
+      const brH = this.getBranchRequiredHeight(br);
+      // Root branches on this segment use live startYs; sub-branches & earlier-seg branches use getBranchStartY
+      const brStartY = (!br.parentBranchId && layoutResult.branchStartYs.has(br.id))
+        ? layoutResult.branchStartYs.get(br.id)
+        : this.getBranchStartY(br, isRight);
+      const candidateY = brStartY + brH * dir;
+      sharedMergeY = isRight
+        ? Math.max(sharedMergeY, candidateY)
+        : Math.min(sharedMergeY, candidateY);
+    }
+    for (const br of brs) {
+      layoutResult.merges.set(br.id, {
+        mergeY: sharedMergeY,
+        turnY: sharedMergeY,
+        arrowY: sharedMergeY + 15 * dir
+      });
+    }
+    return sharedMergeY + 32 * dir;
+  }
+
   getSegmentLayout(seg, segIdx, isRight = true) {
     const globalSegIdx = seg
       ? this.segments.findIndex(s => String(s.id) === String(seg.id))
@@ -619,38 +620,7 @@ export class OvalLayout {
 
         // C. Merges at this slot
         if (brs.length > 0) {
-          for (let k = 0; k < brs.length; k++) {
-            const br = brs[k];
-            const brH = this.getBranchRequiredHeight(br);
-            const isSameSeg = (br.segIdx === globalSegIdx);
-            const brStartY = isSameSeg
-              ? (layoutResult.branchStartYs.get(br.id) ?? topY)
-              : this.getBranchStartY(br, true);
-
-            const mergeY = Math.max(currentY + 32, brStartY + brH);
-            layoutResult.merges.set(br.id, {
-              mergeY: mergeY,
-              turnY: mergeY,
-              arrowY: mergeY + 15
-            });
-            currentY = mergeY + 32;
-
-            // If another finished branch merges at the same slot below this one, place a pill between the merges
-            if (isEditable && br.finished && brs.slice(k + 1).some(b => b.finished)) {
-              const mergedBranchIds = brs.slice(0, k + 1).filter(b => b.finished).map(b => b.id);
-              layoutResult.pills.push({
-                id: `pill-${globalSegIdx}-${slot}-between-${k}`,
-                y: currentY,
-                insertIdx: slot,
-                isAfterMerge: true,
-                isBetweenMerges: true,
-                isAfterNodeMerge: true,
-                mergedBranchIds,
-                title: 'Додати зупинку (після злиття)'
-              });
-              currentY += 32;
-            }
-          }
+          currentY = this._applySharedSlotMerges(brs, currentY, layoutResult, true);
         }
 
         // D. Stop at this slot
@@ -756,38 +726,7 @@ export class OvalLayout {
 
         // C. Merges at this slot
         if (brs.length > 0) {
-          for (let k = 0; k < brs.length; k++) {
-            const br = brs[k];
-            const brH = this.getBranchRequiredHeight(br);
-            const isSameSeg = (br.segIdx === globalSegIdx);
-            const brStartY = isSameSeg
-              ? (layoutResult.branchStartYs.get(br.id) ?? botY)
-              : this.getBranchStartY(br, false);
-
-            const mergeY = Math.min(currentY - 32, brStartY - brH);
-            layoutResult.merges.set(br.id, {
-              mergeY: mergeY,
-              turnY: mergeY,
-              arrowY: mergeY - 15
-            });
-            currentY = mergeY - 32;
-
-            // If another finished branch merges at the same slot above this one (traveling up), place a pill between the merges
-            if (isEditable && br.finished && brs.slice(k + 1).some(b => b.finished)) {
-              const mergedBranchIds = brs.slice(0, k + 1).filter(b => b.finished).map(b => b.id);
-              layoutResult.pills.push({
-                id: `pill-${globalSegIdx}-${slot}-between-${k}`,
-                y: currentY,
-                insertIdx: slot,
-                isAfterMerge: true,
-                isBetweenMerges: true,
-                isAfterNodeMerge: true,
-                mergedBranchIds,
-                title: 'Додати зупинку (після злиття)'
-              });
-              currentY -= 32;
-            }
-          }
+          currentY = this._applySharedSlotMerges(brs, currentY, layoutResult, false);
         }
 
         // D. Stop at this slot

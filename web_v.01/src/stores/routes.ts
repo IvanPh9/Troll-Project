@@ -9,7 +9,9 @@ export interface RoutePeriodTime {
   interval?: string    // наприклад "14"
   intervalMax?: string // наприклад "18"
   segmentsData?: Record<string, { travelTime: number; interval: string; intervalMax: string }>
+  nodeWaits?: Record<string, { waitMin: number; waitMax: number }>
   disabledIds?: string[]
+  allowedDepotNodeIds?: string[]
 }
 
 export interface RouteItem {
@@ -17,13 +19,18 @@ export interface RouteItem {
   number: string
   routeNumberRaw?: string
   routeLetterRaw?: string
+  transportType?: 'trolleybus' | 'bus'
   name: string
   status: 'Активний' | 'Неактивний' | 'В розробці'
   pointsCount: number
   color: string        // колір бейджа
   length?: string      // середній/базовий час
   periodTimes: RoutePeriodTime[] // час обороту за періодами доби
+  isSeparateSchedules?: boolean
+  intervalPeriods?: any[]
+  travelPeriods?: any[]
   selectedWorkMode?: number
+  workModeCounts?: Record<number, number>
   timeStart?: number
   timeEnd?: number
   graph?: any

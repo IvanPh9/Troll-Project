@@ -727,7 +727,7 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
     if (!String(e.toVertex).startsWith('J_seg_')) activeLoopNodeIds.add(String(e.toVertex));
   });
 
-  const activeTerminusNodes = nodes.filter(n => n.isTerminus && activeLoopNodeIds.has(String(n.id)));
+  const activeTerminusNodes = [...nodeMap.values()].filter(n => n && n.isTerminus && activeLoopNodeIds.has(String(n.id)));
   const startTerminus = (originNodeId && activeTerminusNodes.find(n => String(n.id) === String(originNodeId)))
     || activeTerminusNodes[0]
     || firstNode;

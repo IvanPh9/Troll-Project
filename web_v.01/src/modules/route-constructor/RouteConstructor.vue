@@ -5,6 +5,7 @@ import { useStopsStore } from '@/stores/stops';
 import RouteCanvas from './components/RouteCanvas.vue';
 import StopSelector from './components/StopSelector.vue';
 import RouteCreateWizard from './components/RouteCreateWizard.vue';
+import RouteTableView from './components/RouteTableView.vue';
 import SvgIcon from '@/components/ui/SvgIcon.vue';
 import { useRoutesStore } from '@/stores/routes';
 import L from 'leaflet';
@@ -39,6 +40,23 @@ import {
 import { useGraphHistory } from './utils/graphHistory.js';
 import { calculateBranchLevels } from './utils/branchLevelModel.js';
 import { analyzeRouteChains, toggleChainInList } from './utils/routeChains.js';
+import {
+  parsePeriodRange,
+  analyzeGraphForPeriod,
+  extractSplitSchedulesFromUnified,
+  mergeSplitSchedules,
+  syncSplitSchedulesWithGraph,
+  snapshotGraphNodeWaits,
+  updatePeriodListBoundary,
+  splitPeriodInList,
+  addPeriodToList,
+  removePeriodFromList,
+  syncScheduleOuterBounds,
+  coalesceIntervalPeriods,
+  coalesceTravelPeriods,
+  mergePeriodWithNextInList,
+  ensureExactSliceBoundaryInList
+} from './utils/schedulePeriods.js';
 import { getContrastRatioOnWhite, isColorUnreadableOnWhite } from './utils/colorContrast.js';
 
 const router = useRouter();
@@ -51,6 +69,27 @@ const props = defineProps({
   id: { type: [String, Number], default: null },
   isViewMode: { type: Boolean, default: null }
 });
+
+const availableStops = computed(() => {
+  return stopsStore.stopsList.map(s => ({
+    id: s.stopId,
+    name: s.name,
+    direction: s.directionComment,
+    type: s.type
+  }));
+});
+
+function getStopDirection(realId) {
+  if (!realId) return '';
+  const realStop = availableStops.value.find(s => String(s.id) === String(realId));
+  return realStop ? realStop.direction : '';
+}
+
+function getStopType(realId) {
+  if (!realId) return 'normal';
+  const realStop = availableStops.value.find(s => String(s.id) === String(realId));
+  return realStop ? realStop.type : 'normal';
+}
 
 /* ─────────── Mode Detection (Create / Edit / View) ─────────── */
 const isViewMode = ref(
@@ -120,6 +159,61 @@ const workModes = [
   { id: 2, name: 'Одинарний "Пік"',  value: '2' },
   { id: 3, name: '10 Годинний',      value: '5' },
 ];
+const workModeCounts = ref({ 1: 1, 2: 0, 3: 0 });
+const workModeRawInputs = ref({});
+
+function isValidWorkModeCountValue(rawVal) {
+  if (rawVal === null || rawVal === undefined) return false;
+  const s = String(rawVal).trim();
+  if (!/^\d+$/.test(s)) return false;
+  const n = Number(s);
+  return Number.isSafeInteger(n) && n >= 0;
+}
+
+function getWorkModeIssue(modeId) {
+  const hasRaw = Object.prototype.hasOwnProperty.call(workModeRawInputs.value, modeId);
+  const valToCheck = hasRaw ? workModeRawInputs.value[modeId] : workModeCounts.value[modeId];
+  if (!isValidWorkModeCountValue(valToCheck)) {
+    return 'Вкажіть ціле число ≥ 0';
+  }
+  return null;
+}
+
+function onWorkModeCountInput(modeId, rawVal) {
+  const str = String(rawVal ?? '');
+  workModeRawInputs.value = { ...workModeRawInputs.value, [modeId]: str };
+  if (isValidWorkModeCountValue(str)) {
+    const parsed = Number(str.trim());
+    workModeCounts.value = { ...workModeCounts.value, [modeId]: parsed };
+    if (parsed > 0) selectedWorkMode.value = modeId;
+  }
+}
+
+function onWorkModeCountBlur(modeId) {
+  if (!Object.prototype.hasOwnProperty.call(workModeRawInputs.value, modeId)) return;
+  const raw = workModeRawInputs.value[modeId];
+  if (isValidWorkModeCountValue(raw)) {
+    const parsed = Number(String(raw).trim());
+    workModeCounts.value = { ...workModeCounts.value, [modeId]: parsed };
+    const nextRaw = { ...workModeRawInputs.value };
+    delete nextRaw[modeId];
+    workModeRawInputs.value = nextRaw;
+  }
+}
+
+function stepWorkModeCount(modeId, delta) {
+  const nextRaw = { ...workModeRawInputs.value };
+  delete nextRaw[modeId];
+  workModeRawInputs.value = nextRaw;
+  const cur = Number(workModeCounts.value[modeId]) || 0;
+  const nextVal = Math.max(0, cur + delta);
+  workModeCounts.value = { ...workModeCounts.value, [modeId]: nextVal };
+  if (nextVal > 0) selectedWorkMode.value = modeId;
+}
+
+const totalWorkModeReleases = computed(() => {
+  return workModes.reduce((sum, m) => sum + Math.max(0, Number(workModeCounts.value[m.id]) || 0), 0);
+});
 
 /* ─────────── Time Periods & Per-Period Scrubber Slider ─────────── */
 const timeStart = ref(360);   // 06:00
@@ -130,6 +224,9 @@ const routePeriods = ref([
   { period: '16:00 - 22:00', travelTime: 44, interval: '17', intervalMax: '22', segmentsData: {} }
 ]);
 const selectedPeriodIdx = ref(0);
+const isSeparateSchedules = ref(true);
+const intervalPeriods = ref([]);
+const travelPeriods = ref([]);
 
 function fmtTime(min) {
   const clamped = Math.max(0, Math.min(1439, Math.round(Number(min) || 0)));
@@ -183,6 +280,22 @@ function updateActivePeriodTimeString() {
   }
 }
 
+function syncSplitBoundaryEdge(oldMin, newMin) {
+  [intervalPeriods.value, travelPeriods.value].forEach((list) => {
+    for (let k = 0; k < list.length; k++) {
+      const b = parsePeriodRange(list[k].period);
+      if (b.start === oldMin) {
+        updatePeriodListBoundary(list, k, 'start', newMin);
+        break;
+      }
+      if (b.end === oldMin) {
+        updatePeriodListBoundary(list, k, 'end', newMin);
+        break;
+      }
+    }
+  });
+}
+
 function onTimeStartChange(rawVal, inputEl) {
   const parsed = parseTimeStrToMinutes(rawVal, timeStart.value);
   const idx = selectedPeriodIdx.value;
@@ -206,6 +319,8 @@ function onTimeStartChange(rawVal, inputEl) {
       prevP.period = `${fmtTime(prevBounds.start)} - ${fmtTime(clamped)}`;
     }
   }
+  syncSplitBoundaryEdge(oldStart, clamped);
+  rebuildUnifiedFromSplitSchedules();
 }
 
 function onTimeEndChange(rawVal, inputEl) {
@@ -231,6 +346,8 @@ function onTimeEndChange(rawVal, inputEl) {
       nextP.period = `${fmtTime(clamped)} - ${fmtTime(nextBounds.end)}`;
     }
   }
+  syncSplitBoundaryEdge(oldEnd, clamped);
+  rebuildUnifiedFromSplitSchedules();
 }
 
 function shiftTime(delta) {
@@ -250,6 +367,8 @@ function shiftTime(delta) {
       nextP.period = `${fmtTime(nextEnd)} - ${fmtTime(nextBounds.end)}`;
     }
   }
+  syncSplitBoundaryEdge(oldEnd, nextEnd);
+  rebuildUnifiedFromSplitSchedules();
 }
 
 const isSplitPeriodOpen = ref(false);
@@ -277,26 +396,35 @@ function splitTimePeriod() {
   const splitM = Math.max(startM + 1, Math.min(endM - 1, splitTimeMinutes.value));
   if (splitM <= startM || splitM >= endM) return;
 
-  timeEnd.value = splitM;
-  activeP.period = `${fmtTime(startM)} - ${fmtTime(splitM)}`;
-
-  const clonedSegs = activeP.segmentsData ? JSON.parse(JSON.stringify(activeP.segmentsData)) : {};
-  const secondHalf = {
-    period: `${fmtTime(splitM)} - ${fmtTime(endM)}`,
-    travelTime: activeP.travelTime || totalTime.value || 90,
-    interval: activeP.interval || '18',
-    intervalMax: activeP.intervalMax || '22',
-    segmentsData: clonedSegs,
-    disabledIds: activeP.disabledIds ? [...activeP.disabledIds] : []
-  };
-  routePeriods.value.splice(selectedPeriodIdx.value + 1, 0, secondHalf);
+  let splitInIntervals = false;
+  if (activeP.__intervalIdx !== undefined && intervalPeriods.value[activeP.__intervalIdx]) {
+    const ipB = parsePeriodRange(intervalPeriods.value[activeP.__intervalIdx].period);
+    if (ipB.start < splitM && splitM < ipB.end) {
+      splitInIntervals = splitPeriodInList(intervalPeriods.value, activeP.__intervalIdx, splitM);
+    }
+  }
+  // Copy-on-write: only split travelPeriods directly if intervalPeriods already bounded splitM
+  if (!splitInIntervals && activeP.__travelIdx !== undefined && travelPeriods.value[activeP.__travelIdx]) {
+    splitPeriodInList(travelPeriods.value, activeP.__travelIdx, splitM);
+  }
+  rebuildUnifiedFromSplitSchedules();
   isSplitPeriodOpen.value = false;
+}
+
+function getDefaultDepotNodeIds(graphObj) {
+  return Object.values(graphObj?.nodes || {})
+    .filter(n => n && n.isTerminus && (n.isDepot || getStopType(n.realId) === 'depo'))
+    .map(n => String(n.id));
 }
 
 function buildPeriodSegmentsMap(graphObj, periodList) {
   const baseSegs = Object.values(graphObj?.segments || {});
   const baseSum = baseSegs.reduce((acc, s) => acc + Number(s.travelTime || 6), 0) || 1;
   const firstPeriodTime = periodList[0]?.travelTime || baseSum;
+  const fallbackDepotIds = getDefaultDepotNodeIds(graphObj);
+  const baseWaits = snapshotGraphNodeWaits(graphObj);
+  const { nodes: gNodes, segments: gSegs, branches: gBranches } = traverseGraph(graphObj || { nodes: {}, segments: {}, stops: {} });
+  const gOriginId = graphObj?.originNodeId || graphObj?.startNodeId;
 
   return periodList.map((pt, idx) => {
     const segData = pt.segmentsData ? JSON.parse(JSON.stringify(pt.segmentsData)) : {};
@@ -314,13 +442,30 @@ function buildPeriodSegmentsMap(graphObj, periodList) {
       }
     });
 
+    const nodeWaits = {};
+    Object.keys(baseWaits).forEach(nId => {
+      const pw = pt.nodeWaits?.[nId];
+      nodeWaits[nId] = pw
+        ? { waitMin: Number(pw.waitMin ?? baseWaits[nId].waitMin), waitMax: Number(pw.waitMax ?? baseWaits[nId].waitMax) }
+        : { ...baseWaits[nId] };
+    });
+
+    const pDisabledIds = pt.disabledIds ? [...pt.disabledIds] : [];
+    const pAnalysis = analyzeRouteChains(gNodes, gSegs, gBranches, pDisabledIds, gOriginId);
+    const disabledNodes = pAnalysis?.disabledNodeIds || new Set();
+    const rawDepotIds = Array.isArray(pt.allowedDepotNodeIds)
+      ? pt.allowedDepotNodeIds.map(String)
+      : [...fallbackDepotIds];
+
     return {
       period: pt.period,
       travelTime: pt.travelTime,
       interval: defInt,
       intervalMax: defIntMax,
       segmentsData: segData,
-      disabledIds: pt.disabledIds ? [...pt.disabledIds] : []
+      nodeWaits,
+      disabledIds: pDisabledIds,
+      allowedDepotNodeIds: rawDepotIds.filter(id => !disabledNodes.has(String(id)))
     };
   });
 }
@@ -336,7 +481,139 @@ function saveActivePeriodSegments() {
       intervalMax: String(s.intervalMax || '22')
     };
   });
+  activeP.nodeWaits = snapshotGraphNodeWaits(routeGraph.value);
   activeP.travelTime = totalTime.value;
+
+  if (isSeparateSchedules.value) {
+    let iIdx = activeP.__intervalIdx;
+    let tIdx = activeP.__travelIdx;
+    const activeBounds = parsePeriodRange(activeP.period);
+    let touched = false;
+    let splitByCopyOnWrite = false;
+
+    if (iIdx !== undefined && intervalPeriods.value[iIdx]) {
+      let ip = intervalPeriods.value[iIdx];
+      const segsList = Object.values(routeGraph.value.segments);
+      const sortedDisabled = [...(activeP.disabledIds || []).map(String)].sort();
+      const sortedIpDisabled = [...(ip.disabledIds || []).map(String)].sort();
+      const disabledDiffer = sortedDisabled.length !== sortedIpDisabled.length || sortedDisabled.some((v, idx) => v !== sortedIpDisabled[idx]);
+      const segIntervalDiffers = segsList.some(s => {
+        const saved = ip.segmentsIntervalData?.[s.id];
+        if (!saved) return false;
+        return String(s.interval || '18') !== String(saved.interval ?? '18') ||
+          String(s.intervalMax || '22') !== String(saved.intervalMax ?? '22');
+      });
+      const depotDiffers = Array.isArray(activeP.allowedDepotNodeIds) && Array.isArray(ip.allowedDepotNodeIds) &&
+        ([...activeP.allowedDepotNodeIds].map(String).sort().join(',') !== [...ip.allowedDepotNodeIds].map(String).sort().join(','));
+
+      if (disabledDiffer || segIntervalDiffers || depotDiffers) {
+        const ipB = parsePeriodRange(ip.period);
+        if (ipB.start < activeBounds.start || activeBounds.end < ipB.end) {
+          iIdx = ensureExactSliceBoundaryInList(intervalPeriods.value, iIdx, activeBounds.start, activeBounds.end);
+          ip = intervalPeriods.value[iIdx];
+          splitByCopyOnWrite = true;
+        }
+        if (!ip.segmentsIntervalData) ip.segmentsIntervalData = {};
+        segsList.forEach(s => {
+          ip.segmentsIntervalData[s.id] = {
+            interval: String(s.interval || '18'),
+            intervalMax: String(s.intervalMax || '22')
+          };
+        });
+        ip.disabledIds = activeP.disabledIds ? [...activeP.disabledIds] : [];
+        if (Array.isArray(activeP.allowedDepotNodeIds)) {
+          ip.allowedDepotNodeIds = [...activeP.allowedDepotNodeIds];
+        }
+        touched = true;
+      }
+    }
+
+    if (tIdx !== undefined && travelPeriods.value[tIdx]) {
+      let tp = travelPeriods.value[tIdx];
+      const segsList = Object.values(routeGraph.value.segments);
+      const currentWaits = snapshotGraphNodeWaits(routeGraph.value);
+      const segTravelDiffers = segsList.some(s => {
+        const saved = tp.segmentsTravelData?.[s.id];
+        if (!saved) return false;
+        return Number(s.travelTime || 6) !== Number(saved.travelTime ?? 6);
+      });
+      const waitDiffers = Object.keys(currentWaits).some(nid => {
+        const savedW = tp.nodeWaits?.[nid];
+        if (!savedW) return false;
+        return Number(currentWaits[nid].waitMin) !== Number(savedW.waitMin) ||
+          Number(currentWaits[nid].waitMax) !== Number(savedW.waitMax);
+      });
+
+      if (segTravelDiffers || waitDiffers) {
+        const tpB = parsePeriodRange(tp.period);
+        if (tpB.start < activeBounds.start || activeBounds.end < tpB.end) {
+          tIdx = ensureExactSliceBoundaryInList(travelPeriods.value, tIdx, activeBounds.start, activeBounds.end);
+          tp = travelPeriods.value[tIdx];
+          splitByCopyOnWrite = true;
+        }
+        if (!tp.segmentsTravelData) tp.segmentsTravelData = {};
+        segsList.forEach(s => {
+          tp.segmentsTravelData[s.id] = {
+            travelTime: Number(s.travelTime || 6)
+          };
+        });
+        tp.nodeWaits = currentWaits;
+        touched = true;
+      }
+    }
+
+    if (splitByCopyOnWrite) {
+      rebuildUnifiedFromSplitSchedules();
+      return;
+    }
+
+    if (touched) {
+      routePeriods.value.forEach((rp) => {
+        if (!rp || rp === activeP) return;
+        let siblingChanged = false;
+        if (iIdx !== undefined && rp.__intervalIdx === iIdx && intervalPeriods.value[iIdx]) {
+          const ip = intervalPeriods.value[iIdx];
+          Object.entries(ip.segmentsIntervalData || {}).forEach(([sid, iv]) => {
+            if (!rp.segmentsData) rp.segmentsData = {};
+            const prev = rp.segmentsData[sid] || {};
+            rp.segmentsData[sid] = {
+              travelTime: Number(prev.travelTime ?? 6),
+              interval: iv.interval,
+              intervalMax: iv.intervalMax
+            };
+          });
+          rp.disabledIds = ip.disabledIds ? [...ip.disabledIds] : [];
+          if (Array.isArray(ip.allowedDepotNodeIds)) {
+            rp.allowedDepotNodeIds = [...ip.allowedDepotNodeIds];
+          }
+          siblingChanged = true;
+        }
+        if (tIdx !== undefined && rp.__travelIdx === tIdx && travelPeriods.value[tIdx]) {
+          const tp = travelPeriods.value[tIdx];
+          Object.entries(tp.segmentsTravelData || {}).forEach(([sid, tv]) => {
+            if (!rp.segmentsData) rp.segmentsData = {};
+            const prev = rp.segmentsData[sid] || {};
+            rp.segmentsData[sid] = {
+              travelTime: Number(tv.travelTime ?? 6),
+              interval: String(prev.interval ?? '18'),
+              intervalMax: String(prev.intervalMax ?? '22')
+            };
+          });
+          rp.nodeWaits = JSON.parse(JSON.stringify(tp.nodeWaits || {}));
+          siblingChanged = true;
+        }
+        if (siblingChanged) {
+          const a = analyzeGraphForPeriod(routeGraph.value, rp);
+          if (a) {
+            rp.travelTime = a.dynamicTotalTime;
+            if (Array.isArray(rp.allowedDepotNodeIds) && a.disabledNodeIds?.size > 0) {
+              rp.allowedDepotNodeIds = rp.allowedDepotNodeIds.filter(id => !a.disabledNodeIds.has(String(id)));
+            }
+          }
+        }
+      });
+    }
+  }
 }
 
 function applyPeriodToGraph(idx) {
@@ -354,6 +631,16 @@ function applyPeriodToGraph(idx) {
       s.intervalMax = p.intervalMax;
     }
   });
+  if (p.nodeWaits && routeGraph.value?.nodes) {
+    Object.values(routeGraph.value.nodes).forEach(n => {
+      if (!n || !n.isTerminus) return;
+      const nw = p.nodeWaits[String(n.id)];
+      if (nw) {
+        n.waitMin = Number(nw.waitMin ?? n.waitMin ?? 5);
+        n.waitMax = Number(nw.waitMax ?? n.waitMax ?? 9);
+      }
+    });
+  }
 }
 
 function selectPeriodByIndex(newIdx) {
@@ -376,40 +663,47 @@ function stepPeriod(delta) {
 
 function addTimePeriod() {
   saveActivePeriodSegments();
-  const lastP = routePeriods.value[routePeriods.value.length - 1];
-  const lastParts = String(lastP?.period || '16:00 - 20:00').split('-');
-  const lastStart = parseTimeStrToMinutes(lastParts[0], 960);
-  let startMin = parseTimeStrToMinutes(lastParts[1], 1080);
-
-  // Все в межах 24 годин (до 23:59 = 1439 хв)
-  if (startMin >= 1439) {
-    if (1439 - lastStart < 2) return;
-    startMin = Math.max(lastStart + 1, Math.min(1438, Math.floor((lastStart + 1439) / 2)));
-    if (lastP) {
-      lastP.period = `${fmtTime(lastStart)} - ${fmtTime(startMin)}`;
-    }
+  if (addPeriodToList(intervalPeriods.value)) {
+    // Extend travelPeriods outer span without cloning an unnecessary duplicate travel column
+    syncScheduleOuterBounds(intervalPeriods.value, travelPeriods.value);
   }
-
-  const endMin = Math.min(1439, Math.max(startMin + 1, startMin + 120));
-  const newPeriodStr = `${fmtTime(startMin)} - ${fmtTime(endMin)}`;
-  const clonedSegs = lastP?.segmentsData ? JSON.parse(JSON.stringify(lastP.segmentsData)) : {};
-  routePeriods.value.push({
-    period: newPeriodStr,
-    travelTime: totalTime.value || 90,
-    interval: '20',
-    intervalMax: '25',
-    segmentsData: clonedSegs,
-    disabledIds: lastP?.disabledIds ? [...lastP.disabledIds] : []
-  });
+  rebuildUnifiedFromSplitSchedules();
   selectPeriodByIndex(routePeriods.value.length - 1);
 }
 
 function removeTimePeriod(idx) {
   if (routePeriods.value.length <= 1) return;
-  routePeriods.value.splice(idx, 1);
-  const nextIdx = Math.min(selectedPeriodIdx.value, routePeriods.value.length - 1);
-  selectedPeriodIdx.value = nextIdx;
-  applyPeriodToGraph(nextIdx);
+  const target = routePeriods.value[idx];
+  if (!target) return;
+  const { start: ps, end: pe } = parsePeriodRange(target.period);
+  const iIdx = target.__intervalIdx;
+  const tIdx = target.__travelIdx;
+  let updated = false;
+
+  if (iIdx !== undefined && intervalPeriods.value[iIdx]) {
+    const ib = parsePeriodRange(intervalPeriods.value[iIdx].period);
+    if (ib.start === ps && ib.end === pe && removePeriodFromList(intervalPeriods.value, iIdx)) {
+      updated = true;
+    }
+  }
+  if (tIdx !== undefined && travelPeriods.value[tIdx]) {
+    const tb = parsePeriodRange(travelPeriods.value[tIdx].period);
+    if (tb.start === ps && tb.end === pe && removePeriodFromList(travelPeriods.value, tIdx)) {
+      updated = true;
+    }
+  }
+  if (!updated) {
+    if (tIdx !== undefined && travelPeriods.value[tIdx] && parsePeriodRange(travelPeriods.value[tIdx].period).end === pe && travelPeriods.value.length > 1) {
+      updatePeriodListBoundary(travelPeriods.value, tIdx, 'end', ps);
+    } else if (iIdx !== undefined && intervalPeriods.value[iIdx] && parsePeriodRange(intervalPeriods.value[iIdx].period).end === pe && intervalPeriods.value.length > 1) {
+      updatePeriodListBoundary(intervalPeriods.value, iIdx, 'end', ps);
+    } else if (tIdx !== undefined && travelPeriods.value[tIdx] && travelPeriods.value.length > 1) {
+      removePeriodFromList(travelPeriods.value, tIdx);
+    } else if (iIdx !== undefined && intervalPeriods.value[iIdx] && intervalPeriods.value.length > 1) {
+      removePeriodFromList(intervalPeriods.value, iIdx);
+    }
+  }
+  rebuildUnifiedFromSplitSchedules();
 }
 
 /* ─────────── Default Creation Mode Data (Clean Empty Scheme) ─────────── */
@@ -424,7 +718,13 @@ const initialSegmentsCreation = [
 ];
 
 const routeGraph = ref(migrateToGraph(initialNodesCreation, initialSegmentsCreation, []));
-const { undoStack, redoStack, actionLogs, takeSnapshot, undo, redo, clearHistory, canUndo, canRedo } = useGraphHistory(routeGraph, { routePeriods, selectedPeriodIdx });
+const { undoStack, redoStack, actionLogs, takeSnapshot, undo, redo, clearHistory, canUndo, canRedo } = useGraphHistory(routeGraph, {
+  routePeriods,
+  selectedPeriodIdx,
+  isSeparateSchedules,
+  intervalPeriods,
+  travelPeriods
+});
 
 function parseNumberAndLetter(numStr, rawNum, rawLet) {
   if (rawNum !== undefined) {
@@ -477,18 +777,33 @@ function handleWizardCreate(wizardData) {
   }
 
   routeGraph.value = migrateToGraph(emptyNodes, emptySegments, []);
-  routePeriods.value = [
+  workModeCounts.value = { 1: 1, 2: 0, 3: 0 };
+  workModeRawInputs.value = {};
+  selectedWorkMode.value = 1;
+  const wizardSeedPeriods = buildPeriodSegmentsMap(routeGraph.value, [
     {
       period: pStr,
       travelTime: travelTime,
       interval: intMin,
       intervalMax: intMax,
       segmentsData: {},
-      disabledIds: []
+      nodeWaits: snapshotGraphNodeWaits(routeGraph.value),
+      disabledIds: [],
+      allowedDepotNodeIds: []
     }
-  ];
+  ]);
+  const { intervalPeriods: nextI, travelPeriods: nextT } = extractSplitSchedulesFromUnified(
+    wizardSeedPeriods,
+    routeGraph.value,
+    getDefaultDepotNodeIds(routeGraph.value)
+  );
+  intervalPeriods.value = nextI;
+  travelPeriods.value = nextT;
+  isSeparateSchedules.value = true;
+  intervalPeriods.value = coalesceIntervalPeriods(intervalPeriods.value);
+  travelPeriods.value = coalesceTravelPeriods(travelPeriods.value);
   selectedPeriodIdx.value = 0;
-  applyPeriodToGraph(0);
+  rebuildUnifiedFromSplitSchedules();
   clearHistory();
 
   showCreateWizard.value = false;
@@ -511,13 +826,22 @@ function initStateForCurrentRoute() {
     routeLetter.value = 'А';
     routeColor.value = '#1D43EF';
     selectedWorkMode.value = 1;
+    workModeCounts.value = { 1: 1, 2: 0, 3: 0 };
+    workModeRawInputs.value = {};
     routeGraph.value = migrateToGraph(initialNodesCreation, initialSegmentsCreation, []);
-    const defaultCreationPeriods = [
+    const defaultCreationPeriods = buildPeriodSegmentsMap(routeGraph.value, [
       { period: '06:00 - 09:00', travelTime: 40, interval: '15', intervalMax: '20' }
-    ];
-    routePeriods.value = buildPeriodSegmentsMap(routeGraph.value, defaultCreationPeriods);
+    ]);
+    const { intervalPeriods: nextI, travelPeriods: nextT } = extractSplitSchedulesFromUnified(
+      defaultCreationPeriods,
+      routeGraph.value,
+      getDefaultDepotNodeIds(routeGraph.value)
+    );
+    intervalPeriods.value = nextI;
+    travelPeriods.value = nextT;
+    isSeparateSchedules.value = true;
     selectedPeriodIdx.value = 0;
-    applyPeriodToGraph(0);
+    rebuildUnifiedFromSplitSchedules();
     clearHistory();
     return;
   }
@@ -532,6 +856,14 @@ function initStateForCurrentRoute() {
   routeLetter.value = letStr;
   routeColor.value = r.color || '#1D43EF';
   selectedWorkMode.value = r.selectedWorkMode || 1;
+  workModeCounts.value = r.workModeCounts
+    ? {
+        1: Math.max(0, Number(r.workModeCounts[1] ?? 0) || 0),
+        2: Math.max(0, Number(r.workModeCounts[2] ?? 0) || 0),
+        3: Math.max(0, Number(r.workModeCounts[3] ?? 0) || 0)
+      }
+    : { 1: 1, 2: 2, 3: 5 };
+  workModeRawInputs.value = {};
 
   if (r.graph && r.graph.nodes && r.graph.segments) {
     routeGraph.value = JSON.parse(JSON.stringify(r.graph));
@@ -539,16 +871,34 @@ function initStateForCurrentRoute() {
     routeGraph.value = migrateToGraph(initialNodesCreation, initialSegmentsCreation, []);
   }
 
-  const basePeriods = (r.periodTimes && r.periodTimes.length > 0)
-    ? r.periodTimes
-    : [
-        { period: '06:00 - 09:00', travelTime: 109, interval: '14', intervalMax: '18' },
-        { period: '09:00 - 16:00', travelTime: 96, interval: '18', intervalMax: '22' },
-        { period: '16:00 - 22:00', travelTime: 104, interval: '15', intervalMax: '19' }
-      ];
-  routePeriods.value = buildPeriodSegmentsMap(routeGraph.value, basePeriods);
+  if (
+    Array.isArray(r.intervalPeriods) && r.intervalPeriods.length > 0 &&
+    Array.isArray(r.travelPeriods) && r.travelPeriods.length > 0
+  ) {
+    intervalPeriods.value = JSON.parse(JSON.stringify(r.intervalPeriods));
+    travelPeriods.value = JSON.parse(JSON.stringify(r.travelPeriods));
+  } else {
+    const basePeriods = (r.periodTimes && r.periodTimes.length > 0)
+      ? r.periodTimes
+      : [
+          { period: '06:00 - 09:00', travelTime: 109, interval: '14', intervalMax: '18' },
+          { period: '09:00 - 16:00', travelTime: 96, interval: '18', intervalMax: '22' },
+          { period: '16:00 - 22:00', travelTime: 104, interval: '15', intervalMax: '19' }
+        ];
+    const mapped = buildPeriodSegmentsMap(routeGraph.value, basePeriods);
+    const { intervalPeriods: nextI, travelPeriods: nextT } = extractSplitSchedulesFromUnified(
+      mapped,
+      routeGraph.value,
+      getDefaultDepotNodeIds(routeGraph.value)
+    );
+    intervalPeriods.value = nextI;
+    travelPeriods.value = nextT;
+  }
+  isSeparateSchedules.value = true;
+  intervalPeriods.value = coalesceIntervalPeriods(intervalPeriods.value);
+  travelPeriods.value = coalesceTravelPeriods(travelPeriods.value);
   selectedPeriodIdx.value = 0;
-  applyPeriodToGraph(0);
+  rebuildUnifiedFromSplitSchedules();
   clearHistory();
 }
 
@@ -620,12 +970,12 @@ function handleGlobalKeydown(e) {
 
   if (isZ) {
     if (e.shiftKey) {
-      redo();
+      performRedo();
     } else {
-      undo();
+      performUndo();
     }
   } else if (isY) {
-    redo();
+    performRedo();
   }
 }
 
@@ -670,6 +1020,28 @@ const activeChainAnalysis = computed(() => {
   );
 });
 
+const periodChainAnalyses = computed(() => {
+  const originId = routeGraph.value?.originNodeId || routeGraph.value?.startNodeId;
+  return routePeriods.value.map((pt, pIdx) => {
+    if (pIdx === selectedPeriodIdx.value && activeChainAnalysis.value) {
+      return activeChainAnalysis.value;
+    }
+    return analyzeRouteChains(
+      nodes.value,
+      segments.value,
+      branches.value,
+      pt.disabledIds || [],
+      originId
+    );
+  });
+});
+
+function isNodeDisabledForPeriod(nodeId, periodIdx = selectedPeriodIdx.value) {
+  if (nodeId === null || nodeId === undefined) return false;
+  const analysis = periodChainAnalyses.value[periodIdx];
+  return Boolean(analysis?.disabledNodeIds?.has(String(nodeId)));
+}
+
 function handleToggleChain(targetId) {
   const activeP = routePeriods.value[selectedPeriodIdx.value];
   if (!activeP) return;
@@ -680,6 +1052,26 @@ function handleToggleChain(targetId) {
   });
   if (!activeP.disabledIds) activeP.disabledIds = [];
   activeP.disabledIds = toggleChainInList(activeChainAnalysis.value, targetId, activeP.disabledIds);
+  const nextAnalysis = analyzeRouteChains(
+    nodes.value,
+    segments.value,
+    branches.value,
+    activeP.disabledIds,
+    routeGraph.value?.originNodeId || routeGraph.value?.startNodeId
+  );
+  if (Array.isArray(activeP.allowedDepotNodeIds) && nextAnalysis?.disabledNodeIds?.size > 0) {
+    activeP.allowedDepotNodeIds = activeP.allowedDepotNodeIds.filter(
+      id => !nextAnalysis.disabledNodeIds.has(String(id))
+    );
+  }
+  if (isSeparateSchedules.value && activeP.__intervalIdx !== undefined && intervalPeriods.value[activeP.__intervalIdx]) {
+    const ip = intervalPeriods.value[activeP.__intervalIdx];
+    ip.disabledIds = [...activeP.disabledIds];
+    if (Array.isArray(activeP.allowedDepotNodeIds)) {
+      ip.allowedDepotNodeIds = [...activeP.allowedDepotNodeIds];
+    }
+    rebuildUnifiedFromSplitSchedules();
+  }
   nextTick(() => {
     activeP.travelTime = totalTime.value;
     if (isViewMode.value) initMiniMap();
@@ -702,7 +1094,7 @@ function isTargetSwitchable(targetId) {
 }
 
 /* ─────────── Developer Graph Inspector ─────────── */
-const ENABLE_GRAPH_INSPECTOR = false; // Тимчасово приховано
+const ENABLE_GRAPH_INSPECTOR = true;
 const showGraphInspector = ref(false);
 const inspectorTab = ref('chain');
 
@@ -855,6 +1247,8 @@ const developerLinkedList = computed(() => {
 const isSidebarOpen = ref(true);
 const sidebarWidth = ref(380);
 const isResizing = ref(false);
+const isWideSidebar = computed(() => sidebarWidth.value >= 500);
+const isDashboardSidebar = computed(() => sidebarWidth.value >= 560);
 
 const startResize = () => {
   isResizing.value = true;
@@ -865,7 +1259,7 @@ const startResize = () => {
 const handleResize = (e) => {
   if (isResizing.value) {
     const newWidth = window.innerWidth - e.clientX;
-    if (newWidth > 300 && newWidth < 800) {
+    if (newWidth > 300 && newWidth <= 880 && e.clientX >= 320) {
       sidebarWidth.value = newWidth;
     }
   }
@@ -1018,15 +1412,106 @@ const totalPoints = computed(() => {
 });
 
 const restCount = computed(() => {
-  return nodes.value.filter(n => n.isTerminus && (n.waitMin > 0 || n.waitMax > 0)).length;
+  return endNodes.value.filter(n => !isNodeDisabledForPeriod(n.id) && (n.waitMin > 0 || n.waitMax > 0)).length;
 });
 
 const lunchCount = computed(() => {
-  return nodes.value.filter(n => n.canLunch).length;
+  return allRouteControlNodes.value.filter(n => !isNodeDisabledForPeriod(n.id) && n.canLunch).length;
 });
 
+function isDepotAllowedForPeriod(nodeId, periodIdx = selectedPeriodIdx.value) {
+  if (nodeId === null || nodeId === undefined) return false;
+  if (isNodeDisabledForPeriod(nodeId, periodIdx)) return false;
+  const p = routePeriods.value[periodIdx];
+  if (p && Array.isArray(p.allowedDepotNodeIds)) {
+    return p.allowedDepotNodeIds.some(id => String(id) === String(nodeId));
+  }
+  const gNode = routeGraph.value?.nodes?.[nodeId];
+  return Boolean(gNode?.isDepot || getStopType(gNode?.realId) === 'depo');
+}
+
+function toggleDepotForPeriod(nodeId) {
+  const p = routePeriods.value[selectedPeriodIdx.value];
+  if (!p || nodeId === null || nodeId === undefined) return;
+  if (isNodeDisabledForPeriod(nodeId, selectedPeriodIdx.value)) return;
+  const key = String(nodeId);
+  const currentlyAllowed = isDepotAllowedForPeriod(nodeId);
+  takeSnapshot('Випуск з депо на кінцеву', {
+    nodeId,
+    period: p.period,
+    allowed: !currentlyAllowed
+  });
+  const baseList = Array.isArray(p.allowedDepotNodeIds)
+    ? p.allowedDepotNodeIds.map(String)
+    : getDefaultDepotNodeIds(routeGraph.value);
+  if (currentlyAllowed) {
+    p.allowedDepotNodeIds = baseList.filter(id => id !== key);
+  } else if (!baseList.includes(key)) {
+    p.allowedDepotNodeIds = [...baseList, key];
+  } else {
+    p.allowedDepotNodeIds = baseList;
+  }
+  if (isSeparateSchedules.value && p.__intervalIdx !== undefined && intervalPeriods.value[p.__intervalIdx]) {
+    intervalPeriods.value[p.__intervalIdx].allowedDepotNodeIds = [...p.allowedDepotNodeIds];
+    saveActivePeriodSegments();
+    rebuildUnifiedFromSplitSchedules();
+  }
+}
+
+function migratePeriodDepotNodeId(oldId, newId, autoEnableIfDepot = false) {
+  const oldKey = String(oldId);
+  const newKey = String(newId);
+  const migrateWaitMap = (waitsMap) => {
+    if (!waitsMap || typeof waitsMap !== 'object') return;
+    if (waitsMap[oldKey] !== undefined) {
+      if (oldKey !== newKey && waitsMap[newKey] === undefined) {
+        waitsMap[newKey] = { ...waitsMap[oldKey] };
+      }
+      if (oldKey !== newKey) delete waitsMap[oldKey];
+    }
+  };
+  routePeriods.value.forEach((p, pIdx) => {
+    migrateWaitMap(p.nodeWaits);
+    if (!Array.isArray(p.allowedDepotNodeIds)) return;
+    const isDisabledHere = isNodeDisabledForPeriod(newId, pIdx);
+    if (p.allowedDepotNodeIds.some(id => String(id) === oldKey)) {
+      const mapped = p.allowedDepotNodeIds
+        .map(id => (String(id) === oldKey ? newKey : String(id)))
+        .filter(id => !(isDisabledHere && id === newKey));
+      p.allowedDepotNodeIds = [...new Set(mapped)];
+    } else if (autoEnableIfDepot && !isDisabledHere && !p.allowedDepotNodeIds.some(id => String(id) === newKey)) {
+      p.allowedDepotNodeIds = [...p.allowedDepotNodeIds, newKey];
+    }
+  });
+  intervalPeriods.value.forEach(ip => {
+    if (!Array.isArray(ip.allowedDepotNodeIds)) return;
+    if (ip.allowedDepotNodeIds.some(id => String(id) === oldKey)) {
+      ip.allowedDepotNodeIds = [...new Set(ip.allowedDepotNodeIds.map(id => (String(id) === oldKey ? newKey : String(id))))];
+    } else if (autoEnableIfDepot && !ip.allowedDepotNodeIds.some(id => String(id) === newKey)) {
+      ip.allowedDepotNodeIds = [...ip.allowedDepotNodeIds, newKey];
+    }
+  });
+  travelPeriods.value.forEach(tp => migrateWaitMap(tp.nodeWaits));
+}
+
+function removePeriodDepotNodeId(nodeId) {
+  const key = String(nodeId);
+  routePeriods.value.forEach(p => {
+    if (p.nodeWaits && p.nodeWaits[key] !== undefined) delete p.nodeWaits[key];
+    if (!Array.isArray(p.allowedDepotNodeIds)) return;
+    p.allowedDepotNodeIds = p.allowedDepotNodeIds.filter(id => String(id) !== key);
+  });
+  intervalPeriods.value.forEach(ip => {
+    if (!Array.isArray(ip.allowedDepotNodeIds)) return;
+    ip.allowedDepotNodeIds = ip.allowedDepotNodeIds.filter(id => String(id) !== key);
+  });
+  travelPeriods.value.forEach(tp => {
+    if (tp.nodeWaits && tp.nodeWaits[key] !== undefined) delete tp.nodeWaits[key];
+  });
+}
+
 const depotCount = computed(() => {
-  return nodes.value.filter(n => n.isDepot || getStopType(n.realId) === 'depo').length;
+  return endNodes.value.filter(n => isDepotAllowedForPeriod(n.id)).length;
 });
 
 const isTableViewOpen = ref(false);
@@ -1059,6 +1544,9 @@ function saveCurrentRoute() {
     return;
   }
   saveActivePeriodSegments();
+  if (isSeparateSchedules.value) {
+    rebuildUnifiedFromSplitSchedules();
+  }
   const fullNumber = `${(routeNumber.value || '1').trim()}${(routeLetter.value || '').trim()}`;
   const t1 = topNode.value?.terminusStop || topNode.value?.name || 'Кінцева 1';
   const t2 = bottomNode.value?.terminusStop || bottomNode.value?.name || 'Кінцева 2';
@@ -1067,14 +1555,47 @@ function saveCurrentRoute() {
   const turnaround = routePeriods.value[0]?.travelTime || totalTime.value || 96;
   const clonedGraph = JSON.parse(JSON.stringify(routeGraph.value));
 
-  const periodTimes = routePeriods.value.map(p => ({
-    period: p.period,
-    travelTime: p.travelTime || turnaround,
-    interval: p.interval || '16',
-    intervalMax: p.intervalMax || '20',
-    segmentsData: p.segmentsData ? JSON.parse(JSON.stringify(p.segmentsData)) : undefined,
-    disabledIds: p.disabledIds ? [...p.disabledIds] : []
-  }));
+  const periodTimes = routePeriods.value.map((p, idx) => {
+    const disabledSet = periodChainAnalyses.value[idx]?.disabledNodeIds || new Set();
+    const rawAllowed = Array.isArray(p.allowedDepotNodeIds)
+      ? [...p.allowedDepotNodeIds]
+      : getDefaultDepotNodeIds(clonedGraph);
+    return {
+      period: p.period,
+      travelTime: p.travelTime || turnaround,
+      interval: p.interval || '16',
+      intervalMax: p.intervalMax || '20',
+      segmentsData: p.segmentsData ? JSON.parse(JSON.stringify(p.segmentsData)) : undefined,
+      nodeWaits: p.nodeWaits
+        ? JSON.parse(JSON.stringify(p.nodeWaits))
+        : snapshotGraphNodeWaits(clonedGraph),
+      disabledIds: p.disabledIds ? [...p.disabledIds] : [],
+      allowedDepotNodeIds: rawAllowed.filter(id => !disabledSet.has(String(id)))
+    };
+  });
+
+  const savedSeparate = isSeparateSchedules.value;
+  const savedIntervalPeriods = savedSeparate ? JSON.parse(JSON.stringify(intervalPeriods.value)) : undefined;
+  const savedTravelPeriods = savedSeparate ? JSON.parse(JSON.stringify(travelPeriods.value)) : undefined;
+
+  const anyPeriodDepotIds = new Set(
+    periodTimes.flatMap(p => (p.allowedDepotNodeIds || []).map(String))
+  );
+  Object.values(clonedGraph.nodes || {}).forEach(n => {
+    if (!n) return;
+    if (n.isTerminus) {
+      n.isDepot = anyPeriodDepotIds.has(String(n.id));
+    }
+  });
+
+  const cleanWorkModeCounts = {
+    1: Math.max(0, Math.floor(Number(workModeCounts.value[1]) || 0)),
+    2: Math.max(0, Math.floor(Number(workModeCounts.value[2]) || 0)),
+    3: Math.max(0, Math.floor(Number(workModeCounts.value[3]) || 0))
+  };
+  const activeWorkModeId = Number(
+    Object.entries(cleanWorkModeCounts).find(([, cnt]) => cnt > 0)?.[0] || selectedWorkMode.value || 1
+  );
 
   if (editingRouteId.value && routesStore.routes.some(r => r.id === editingRouteId.value)) {
     routesStore.updateRoute(editingRouteId.value, {
@@ -1086,10 +1607,14 @@ function saveCurrentRoute() {
       color: routeColor.value,
       pointsCount: totalPoints.value,
       length: `${turnaround} хв`,
-      selectedWorkMode: selectedWorkMode.value,
+      selectedWorkMode: activeWorkModeId,
+      workModeCounts: cleanWorkModeCounts,
       timeStart: timeStart.value,
       timeEnd: timeEnd.value,
       periodTimes,
+      isSeparateSchedules: savedSeparate,
+      intervalPeriods: savedIntervalPeriods,
+      travelPeriods: savedTravelPeriods,
       graph: clonedGraph
     });
     isViewMode.value = true;
@@ -1108,10 +1633,14 @@ function saveCurrentRoute() {
       pointsCount: totalPoints.value,
       color: routeColor.value,
       length: `${turnaround} хв`,
-      selectedWorkMode: selectedWorkMode.value,
+      selectedWorkMode: activeWorkModeId,
+      workModeCounts: cleanWorkModeCounts,
       timeStart: timeStart.value,
       timeEnd: timeEnd.value,
       periodTimes,
+      isSeparateSchedules: savedSeparate,
+      intervalPeriods: savedIntervalPeriods,
+      travelPeriods: savedTravelPeriods,
       graph: clonedGraph
     });
     isViewMode.value = true;
@@ -1161,10 +1690,20 @@ const routeData = computed(() => {
     originNodeId: routeGraph.value?.originNodeId || routeGraph.value?.startNodeId,
     nodes: rawNodes.map(n => ({
       ...n,
-      isDepot: n.isDepot || getStopType(n.realId) === 'depo'
+      isDepot: n.isTerminus
+        ? isDepotAllowedForPeriod(n.id)
+        : Boolean(n.isDepot || getStopType(n.realId) === 'depo')
     })),
     segments: rawSegments,
-    branches: rawBranches,
+    branches: rawBranches.map(br => ({
+      ...br,
+      nodes: (br.nodes || []).map(bn => ({
+        ...bn,
+        isDepot: bn.isTerminus
+          ? isDepotAllowedForPeriod(bn.id)
+          : Boolean(bn.isDepot || getStopType(bn.realId) === 'depo')
+      }))
+    })),
     color: routeColor.value,
     transportType: routeTransportType.value,
     nodeTravelTimes: analysis?.nodeTravelTimes || null,
@@ -1308,18 +1847,24 @@ function addControlNode(side = 'right', explicitSegIdx = -1, posMode = 'before',
   if (posMode === 'before_split' && newId) {
     const newBypassedSegId = routeGraph.value?.nodes?.[newId]?.nextSegId;
     if (newBypassedSegId !== undefined && newBypassedSegId !== null) {
+      const oldKey = String(targetSegId);
       routePeriods.value.forEach(p => {
         if (!Array.isArray(p.disabledIds)) return;
-        const oldKey = String(targetSegId);
         if (p.disabledIds.some(id => String(id) === oldKey)) {
           p.disabledIds = p.disabledIds.map(id => (String(id) === oldKey ? String(newBypassedSegId) : id));
+        }
+      });
+      intervalPeriods.value.forEach(ip => {
+        if (!Array.isArray(ip.disabledIds)) return;
+        if (ip.disabledIds.some(id => String(id) === oldKey)) {
+          ip.disabledIds = ip.disabledIds.map(id => (String(id) === oldKey ? String(newBypassedSegId) : id));
         }
       });
     }
   }
 
   setTimeout(() => {
-    if (canvasRef.value) canvasRef.value.focusNode(newId);
+    if (canvasRef.value && !isTableViewOpen.value) canvasRef.value.focusNode(newId);
   }, 80);
   
   return newId;
@@ -1579,24 +2124,10 @@ function editBranchStop() {
   // Handled in sidebar
 }
 
-function editBranchNode(brId, bNIdx) {
-  const br = branches.value.find(b => b.id === brId);
-  if (br && br.nodes && br.nodes[bNIdx]) {
-    const currentNode = br.nodes[bNIdx];
-    const graphNode = routeGraph.value.nodes[currentNode.id];
-    if (graphNode) {
-      editNode.value = {
-        ...graphNode,
-        _branchId: brId,
-        _branchNodeIdx: bNIdx
-      };
-    }
-  }
-}
-
 function isStructuralTurnaroundNode(node) {
   if (!node) return false;
   const gNode = routeGraph.value?.nodes?.[node.id] || node;
+  if (gNode.isBranchNode) return false;
   if (gNode.side === 'top' || gNode.side === 'bottom') return true;
   if (!gNode.side && (String(gNode.id) === String(routeGraph.value?.startNodeId) || gNode.isTerminus)) return true;
   if (topNode.value && String(gNode.id) === String(topNode.value.id)) return true;
@@ -1604,15 +2135,353 @@ function isStructuralTurnaroundNode(node) {
   return false;
 }
 
+/* ─────────── Table View & Split Schedule Handlers ─────────── */
+function performUndo() {
+  if (undo()) {
+    applyPeriodToGraph(selectedPeriodIdx.value);
+  }
+}
+
+function performRedo() {
+  if (redo()) {
+    applyPeriodToGraph(selectedPeriodIdx.value);
+  }
+}
+
+function rebuildUnifiedFromSplitSchedules() {
+  if (!isSeparateSchedules.value) return;
+  syncSplitSchedulesWithGraph(intervalPeriods.value, travelPeriods.value, routeGraph.value);
+  const merged = mergeSplitSchedules(
+    intervalPeriods.value,
+    travelPeriods.value,
+    routeGraph.value,
+    getDefaultDepotNodeIds(routeGraph.value)
+  );
+  if (merged.length > 0) {
+    routePeriods.value = merged;
+    selectedPeriodIdx.value = Math.max(0, Math.min(merged.length - 1, selectedPeriodIdx.value));
+    applyPeriodToGraph(selectedPeriodIdx.value);
+  }
+}
+
+function handleToggleSeparateSchedules(enable) {
+  const next = Boolean(enable);
+  if (next === isSeparateSchedules.value) return;
+  takeSnapshot(next ? 'Увімкнення роздільних проміжків часу' : 'Перехід на єдині проміжки часу');
+  saveActivePeriodSegments();
+  if (next) {
+    const { intervalPeriods: nextI, travelPeriods: nextT } = extractSplitSchedulesFromUnified(
+      routePeriods.value,
+      routeGraph.value,
+      getDefaultDepotNodeIds(routeGraph.value)
+    );
+    intervalPeriods.value = nextI;
+    travelPeriods.value = nextT;
+    isSeparateSchedules.value = true;
+    rebuildUnifiedFromSplitSchedules();
+  } else {
+    isSeparateSchedules.value = false;
+  }
+}
+
+function handleTableUpdateBoundary(kind, colIdx, edge, minutes, inputEl) {
+  takeSnapshot('Зміна межі проміжку часу', { kind, colIdx, edge, minutes });
+  if (kind === 'unified' || !isSeparateSchedules.value) {
+    updatePeriodListBoundary(routePeriods.value, colIdx, edge, minutes);
+    const active = routePeriods.value[selectedPeriodIdx.value];
+    if (active) syncPeriodToTimeInputs(active.period);
+    if (inputEl && routePeriods.value[colIdx]) {
+      const parts = String(routePeriods.value[colIdx].period || '').split('-');
+      inputEl.value = (edge === 'start' ? parts[0] : parts[1])?.trim() || inputEl.value;
+    }
+    return;
+  }
+  const targetList = kind === 'interval' ? intervalPeriods.value : travelPeriods.value;
+  const otherList = kind === 'interval' ? travelPeriods.value : intervalPeriods.value;
+  updatePeriodListBoundary(targetList, colIdx, edge, minutes);
+  syncScheduleOuterBounds(targetList, otherList);
+  if (inputEl && targetList[colIdx]) {
+    const parts = String(targetList[colIdx].period || '').split('-');
+    inputEl.value = (edge === 'start' ? parts[0] : parts[1])?.trim() || inputEl.value;
+  }
+  rebuildUnifiedFromSplitSchedules();
+}
+
+function handleTableSplitPeriod(kind, colIdx, splitMin = null) {
+  takeSnapshot('Поділ проміжку часу в таблиці', { kind, colIdx, splitMin });
+  if (kind === 'unified' || !isSeparateSchedules.value) {
+    saveActivePeriodSegments();
+    if (splitPeriodInList(routePeriods.value, colIdx, splitMin)) {
+      applyPeriodToGraph(selectedPeriodIdx.value);
+    }
+    return;
+  }
+  const targetList = kind === 'interval' ? intervalPeriods.value : travelPeriods.value;
+  if (splitPeriodInList(targetList, colIdx, splitMin)) {
+    rebuildUnifiedFromSplitSchedules();
+  }
+}
+
+function handleTableAddPeriod(kind) {
+  takeSnapshot('Додавання проміжку часу в таблиці', { kind });
+  if (kind === 'unified' || !isSeparateSchedules.value) {
+    addTimePeriod();
+    return;
+  }
+  const targetList = kind === 'interval' ? intervalPeriods.value : travelPeriods.value;
+  const otherList = kind === 'interval' ? travelPeriods.value : intervalPeriods.value;
+  if (addPeriodToList(targetList)) {
+    syncScheduleOuterBounds(targetList, otherList);
+    rebuildUnifiedFromSplitSchedules();
+  }
+}
+
+function handleTableRemovePeriod(kind, colIdx) {
+  takeSnapshot('Видалення проміжку часу в таблиці', { kind, colIdx });
+  if (kind === 'unified' || !isSeparateSchedules.value) {
+    removeTimePeriod(colIdx);
+    return;
+  }
+  const targetList = kind === 'interval' ? intervalPeriods.value : travelPeriods.value;
+  const otherList = kind === 'interval' ? travelPeriods.value : intervalPeriods.value;
+  if (removePeriodFromList(targetList, colIdx)) {
+    syncScheduleOuterBounds(targetList, otherList);
+    rebuildUnifiedFromSplitSchedules();
+  }
+}
+
+function handleTableMergePeriods(kind, colIdx) {
+  takeSnapshot('Склеювання проміжків часу в таблиці', { kind, colIdx });
+  const targetList = kind === 'interval' ? intervalPeriods.value : travelPeriods.value;
+  if (mergePeriodWithNextInList(targetList, colIdx)) {
+    rebuildUnifiedFromSplitSchedules();
+  }
+}
+
+function handleTableCoalesceIdentical(kind) {
+  takeSnapshot('Склеювання однакових проміжків у таблиці', { kind });
+  if (kind === 'interval') {
+    const coalesced = coalesceIntervalPeriods(intervalPeriods.value);
+    if (coalesced.length < intervalPeriods.value.length) {
+      intervalPeriods.value = coalesced;
+      rebuildUnifiedFromSplitSchedules();
+    }
+  } else {
+    const coalesced = coalesceTravelPeriods(travelPeriods.value);
+    if (coalesced.length < travelPeriods.value.length) {
+      travelPeriods.value = coalesced;
+      rebuildUnifiedFromSplitSchedules();
+    }
+  }
+}
+
+function handleTableUpdateSegInterval(kind, colIdx, segId, field, value) {
+  const cleanVal = String(value ?? '').trim() || '0';
+  takeSnapshot('Зміна інтервалу руху в таблиці', { kind, colIdx, segId, field, cleanVal });
+  if (kind === 'interval' && isSeparateSchedules.value) {
+    const ip = intervalPeriods.value[colIdx];
+    if (!ip) return;
+    if (!ip.segmentsIntervalData) ip.segmentsIntervalData = {};
+    const cur = ip.segmentsIntervalData[segId] || { interval: '15', intervalMax: '20' };
+    cur[field] = cleanVal;
+    ip.segmentsIntervalData[segId] = cur;
+    rebuildUnifiedFromSplitSchedules();
+    return;
+  }
+  const rp = routePeriods.value[colIdx];
+  if (!rp) return;
+  if (!rp.segmentsData) rp.segmentsData = {};
+  const gSeg = routeGraph.value?.segments?.[segId];
+  const cur = rp.segmentsData[segId] || {
+    travelTime: Number(gSeg?.travelTime || 6),
+    interval: String(gSeg?.interval || '15'),
+    intervalMax: String(gSeg?.intervalMax || '20')
+  };
+  cur[field] = cleanVal;
+  rp.segmentsData[segId] = cur;
+  if (colIdx === selectedPeriodIdx.value && gSeg) {
+    gSeg[field] = cleanVal;
+  }
+}
+
+function handleTableUpdateSegTravel(kind, colIdx, segId, travelTime) {
+  const tVal = Math.max(1, Number(travelTime) || 1);
+  takeSnapshot('Зміна часу проходження в таблиці', { kind, colIdx, segId, tVal });
+  if (kind === 'travel' && isSeparateSchedules.value) {
+    const tp = travelPeriods.value[colIdx];
+    if (!tp) return;
+    if (!tp.segmentsTravelData) tp.segmentsTravelData = {};
+    tp.segmentsTravelData[segId] = { travelTime: tVal };
+    rebuildUnifiedFromSplitSchedules();
+    return;
+  }
+  const rp = routePeriods.value[colIdx];
+  if (!rp) return;
+  if (!rp.segmentsData) rp.segmentsData = {};
+  const gSeg = routeGraph.value?.segments?.[segId];
+  const cur = rp.segmentsData[segId] || {
+    travelTime: Number(gSeg?.travelTime || 6),
+    interval: String(gSeg?.interval || '15'),
+    intervalMax: String(gSeg?.intervalMax || '20')
+  };
+  cur.travelTime = tVal;
+  rp.segmentsData[segId] = cur;
+  if (colIdx === selectedPeriodIdx.value && gSeg) {
+    gSeg.travelTime = tVal;
+  }
+  const a = analyzeGraphForPeriod(routeGraph.value, rp);
+  if (a) rp.travelTime = a.dynamicTotalTime;
+}
+
+function handleTableUpdateNodeWait(kind, colIdx, nodeId, waitMin, waitMax) {
+  const nKey = String(nodeId);
+  const gNode = routeGraph.value?.nodes?.[nodeId];
+  takeSnapshot('Зміна часу відстою кінцевої в таблиці', { kind, colIdx, nodeId, waitMin, waitMax });
+  if (kind === 'travel' && isSeparateSchedules.value) {
+    const tp = travelPeriods.value[colIdx];
+    if (!tp) return;
+    if (!tp.nodeWaits) tp.nodeWaits = {};
+    const prev = tp.nodeWaits[nKey] || { waitMin: Number(gNode?.waitMin ?? 5), waitMax: Number(gNode?.waitMax ?? 9) };
+    tp.nodeWaits[nKey] = {
+      waitMin: waitMin !== null && waitMin !== undefined ? Math.max(0, Number(waitMin) || 0) : prev.waitMin,
+      waitMax: waitMax !== null && waitMax !== undefined ? Math.max(0, Number(waitMax) || 0) : prev.waitMax
+    };
+    rebuildUnifiedFromSplitSchedules();
+    return;
+  }
+  const rp = routePeriods.value[colIdx];
+  if (!rp) return;
+  if (!rp.nodeWaits) rp.nodeWaits = snapshotGraphNodeWaits(routeGraph.value);
+  const prev = rp.nodeWaits[nKey] || { waitMin: Number(gNode?.waitMin ?? 5), waitMax: Number(gNode?.waitMax ?? 9) };
+  const updated = {
+    waitMin: waitMin !== null && waitMin !== undefined ? Math.max(0, Number(waitMin) || 0) : prev.waitMin,
+    waitMax: waitMax !== null && waitMax !== undefined ? Math.max(0, Number(waitMax) || 0) : prev.waitMax
+  };
+  rp.nodeWaits[nKey] = updated;
+  if (colIdx === selectedPeriodIdx.value && gNode) {
+    gNode.waitMin = updated.waitMin;
+    gNode.waitMax = updated.waitMax;
+  }
+  const a = analyzeGraphForPeriod(routeGraph.value, rp);
+  if (a) rp.travelTime = a.dynamicTotalTime;
+}
+
+function handleTableToggleNodeLunch(nodeId) {
+  const gNode = routeGraph.value?.nodes?.[nodeId];
+  if (!gNode) return;
+  takeSnapshot('Перемикання обіду на кінцевій', { nodeId, canLunch: !gNode.canLunch });
+  gNode.canLunch = !gNode.canLunch;
+}
+
+function handleTableToggleChainInPeriod(kind, colIdx, toggleId) {
+  if (isSeparateSchedules.value) {
+    const ip = intervalPeriods.value[colIdx];
+    if (!ip) return;
+    takeSnapshot('Перемикання ділянки в таблиці', { kind, colIdx, toggleId });
+    const sampleUnifiedIdx = routePeriods.value.findIndex(p => p.__intervalIdx === colIdx);
+    const analysis = (sampleUnifiedIdx !== -1 ? periodChainAnalyses.value[sampleUnifiedIdx] : null)
+      || analyzeGraphForPeriod(routeGraph.value, { segmentsData: {}, disabledIds: ip.disabledIds || [] });
+    ip.disabledIds = toggleChainInList(analysis, toggleId, ip.disabledIds || []);
+    rebuildUnifiedFromSplitSchedules();
+    return;
+  }
+  const rp = routePeriods.value[colIdx];
+  if (!rp) return;
+  takeSnapshot('Перемикання ділянки в таблиці', { kind, colIdx, toggleId });
+  const analysis = periodChainAnalyses.value[colIdx] || analyzeGraphForPeriod(routeGraph.value, rp);
+  rp.disabledIds = toggleChainInList(analysis, toggleId, rp.disabledIds || []);
+  const nextAnalysis = analyzeGraphForPeriod(routeGraph.value, rp);
+  if (nextAnalysis) {
+    rp.travelTime = nextAnalysis.dynamicTotalTime;
+    if (Array.isArray(rp.allowedDepotNodeIds) && nextAnalysis.disabledNodeIds?.size > 0) {
+      rp.allowedDepotNodeIds = rp.allowedDepotNodeIds.filter(id => !nextAnalysis.disabledNodeIds.has(String(id)));
+    }
+  }
+}
+
+function handleTableAddStop(segId, isBranch, insertIdx = -1, mode = null, branchId = null) {
+  if (isBranch) {
+    const br = branches.value.find(b => String(b.id) === String(branchId));
+    const secIdx = br ? (br.sections || []).findIndex(s => String(s.id) === String(segId)) : -1;
+    if (br && secIdx !== -1) {
+      addBranchStop(br.id, secIdx);
+    } else {
+      takeSnapshot('Додавання зупинки на альтернативі', { segId });
+      addStopGraph(routeGraph.value, segId, 'right');
+    }
+    return;
+  }
+  const sIdx = segments.value.findIndex(s => String(s.id) === String(segId));
+  if (sIdx !== -1) {
+    const seg = segments.value[sIdx];
+    addStop(sIdx, seg.side || 'right', insertIdx, false, null);
+  }
+}
+
+function handleTableRemoveStop(segId, stopId) {
+  takeSnapshot('Видалення зупинки з таблиці', { segId, stopId });
+  removeStopGraph(routeGraph.value, segId, stopId);
+}
+
+function handleTableAddNode(side, segIdx, posMode = 'before', insertIdx = -1) {
+  addControlNode(side, segIdx, posMode, insertIdx, null);
+}
+
+function handleTableToggleTerminus(nodeId) {
+  const gNode = routeGraph.value?.nodes?.[nodeId];
+  if (!gNode) return;
+  if (gNode.isTerminus) {
+    removeTerminus(nodeId);
+  } else {
+    makeTerminus(nodeId);
+  }
+}
+
+function handleTableAddBranch(sIdx, parentBranchId = null, parentNodeId = null) {
+  addBranch(sIdx, parentBranchId, parentNodeId);
+}
+
+function handleTableFocusDiagram(segId) {
+  isTableViewOpen.value = false;
+  if (segId) {
+    nextTick(() => {
+      router.push({ query: { ...route.query, segmentId: String(segId) } });
+    });
+  }
+}
+
 function pruneStaleDisabledIds() {
   const existingSegIds = new Set(Object.keys(routeGraph.value?.segments || {}).map(String));
+  const existingTerminusIds = new Set(
+    Object.values(routeGraph.value?.nodes || {})
+      .filter(n => n && n.isTerminus)
+      .map(n => String(n.id))
+  );
   routePeriods.value.forEach(pt => {
-    if (!Array.isArray(pt.disabledIds) || pt.disabledIds.length === 0) return;
-    pt.disabledIds = pt.disabledIds.filter(id => {
-      const baseId = String(id).split('_post_')[0];
-      return existingSegIds.has(String(id)) || existingSegIds.has(baseId);
-    });
+    if (Array.isArray(pt.disabledIds) && pt.disabledIds.length > 0) {
+      pt.disabledIds = pt.disabledIds.filter(id => {
+        const baseId = String(id).split('_post_')[0];
+        return existingSegIds.has(String(id)) || existingSegIds.has(baseId);
+      });
+    }
+    if (Array.isArray(pt.allowedDepotNodeIds) && pt.allowedDepotNodeIds.length > 0) {
+      pt.allowedDepotNodeIds = pt.allowedDepotNodeIds.filter(id => existingTerminusIds.has(String(id)));
+    }
   });
+  intervalPeriods.value.forEach(ip => {
+    if (Array.isArray(ip.disabledIds) && ip.disabledIds.length > 0) {
+      ip.disabledIds = ip.disabledIds.filter(id => {
+        const baseId = String(id).split('_post_')[0];
+        return existingSegIds.has(String(id)) || existingSegIds.has(baseId);
+      });
+    }
+    if (Array.isArray(ip.allowedDepotNodeIds) && ip.allowedDepotNodeIds.length > 0) {
+      ip.allowedDepotNodeIds = ip.allowedDepotNodeIds.filter(id => existingTerminusIds.has(String(id)));
+    }
+  });
+  if (isSeparateSchedules.value) {
+    rebuildUnifiedFromSplitSchedules();
+  }
 }
 
 function deleteBranchDirect(br) {
@@ -1918,32 +2787,8 @@ function confirmDeleteSegmentModal() {
   }
 }
 
-function deleteEditedControlNode() {
-  if (!editNode.value) return;
-  const target = editNode.value;
-  if (target._branchId !== undefined && target._branchNodeIdx !== undefined) {
-    takeSnapshot('Видалення контрольної точки на розгалуженні', { brId: target._branchId, bNIdx: target._branchNodeIdx });
-    removeBranchNodeGraph(routeGraph.value, target._branchId, target._branchNodeIdx);
-    pruneStaleDisabledIds();
-    editNode.value = null;
-    if (activeSegmentId.value && !routeGraph.value?.segments?.[activeSegmentId.value]) {
-      closeSegmentEditor();
-    }
-    return;
-  }
-  const gNode = routeGraph.value?.nodes?.[target.id];
-  if (gNode && !isStructuralTurnaroundNode(gNode)) {
-    const segId = gNode.nextSegId || Object.values(routeGraph.value.segments).find(s => !s.isBranch && String(s.nextNodeId) === String(gNode.id))?.id;
-    editNode.value = null;
-    if (segId) {
-      openDeleteSegmentModal(segId, gNode.id);
-    }
-  }
-}
-
 /* ─────────── Edit overlays ─────────── */
 const editSeg  = ref(null);
-const editNode = ref(null);
 
 /* ─────────── Totals ─────────── */
 const totalStops = computed(() => {
@@ -1979,7 +2824,111 @@ watch(totalTime, (val) => {
     activeP.travelTime = val;
   }
 });
-const endNodes   = computed(() => nodes.value.filter(n => n.isTerminus));
+
+watch(isTableViewOpen, (open, prev) => {
+  if (isViewMode.value) return;
+  if (open && !prev) {
+    saveActivePeriodSegments();
+  } else if (!open && prev) {
+    applyPeriodToGraph(selectedPeriodIdx.value);
+  }
+});
+
+watch(
+  () => {
+    const segKeys = Object.keys(routeGraph.value?.segments || {}).sort().join(',');
+    const nodeKeys = Object.values(routeGraph.value?.nodes || {})
+      .filter(n => n)
+      .map(n => `${n.id}:${n.isTerminus ? 1 : 0}`)
+      .sort()
+      .join(',');
+    return `${segKeys}|${nodeKeys}`;
+  },
+  () => {
+    if (isSeparateSchedules.value) {
+      rebuildUnifiedFromSplitSchedules();
+    }
+  }
+);
+const allBranchControlNodes = computed(() => {
+  const list = [];
+  for (const br of (branches.value || [])) {
+    if (!br) continue;
+    for (const bn of (br.nodes || [])) {
+      if (!bn || bn.name === 'Контрольна (альтернатива)' || bn.type === 'virtual') continue;
+      list.push({
+        ...bn,
+        _isBranchNode: true,
+        _branchId: br.id,
+        _branchName: br.name || 'Альтернатива'
+      });
+    }
+  }
+  return list;
+});
+
+const allRouteControlNodes = computed(() => {
+  const seen = new Set();
+  const result = [];
+  for (const n of (nodes.value || [])) {
+    if (!n || n.type === 'virtual') continue;
+    const k = String(n.id);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    result.push(n);
+  }
+  for (const bn of allBranchControlNodes.value) {
+    const k = String(bn.id);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    result.push(bn);
+  }
+  return result;
+});
+
+const endNodes   = computed(() => allRouteControlNodes.value.filter(n => n.isTerminus));
+const controllableNonTerminusNodes = computed(() => allRouteControlNodes.value.filter(n => !n.isTerminus));
+const activeEndNodesForView = computed(() => endNodes.value.filter(n => !isNodeDisabledForPeriod(n.id)));
+
+const turnaroundLoopNames = computed(() => {
+  const analysis = activeChainAnalysis.value;
+  const activeEdges = analysis?.activeLoopEdges || [];
+  const allById = new Map(allRouteControlNodes.value.map(n => [String(n.id), n]));
+  const orderedTermini = [];
+  const seen = new Set();
+
+  if (activeEdges.length > 0) {
+    const startId = String(
+      firstTerminus.value?.id ||
+      routeGraph.value?.originNodeId ||
+      routeGraph.value?.startNodeId ||
+      activeEdges[0].fromVertex
+    );
+    const startIdx = activeEdges.findIndex(e => String(e.fromVertex) === startId);
+    const ordered = startIdx !== -1
+      ? [...activeEdges.slice(startIdx), ...activeEdges.slice(0, startIdx)]
+      : activeEdges;
+
+    for (const edge of ordered) {
+      const fromId = String(edge.fromVertex);
+      if (seen.has(fromId)) continue;
+      const node = allById.get(fromId);
+      if (node?.isTerminus) {
+        seen.add(fromId);
+        orderedTermini.push(node.terminusStop || node.name);
+      }
+    }
+  }
+
+  if (orderedTermini.length === 0) {
+    for (const n of activeEndNodesForView.value) {
+      orderedTermini.push(n.terminusStop || n.name);
+    }
+  }
+
+  if (orderedTermini.length === 0) return [];
+  return [...orderedTermini, orderedTermini[0]];
+});
 const topNode    = computed(() => nodes.value.find(n => !n.side || n.side === 'top') || nodes.value[0] || null);
 const bottomNode = computed(() => nodes.value.find(n => n.side === 'bottom') || nodes.value.filter(n => !n.side)[1] || null);
 
@@ -2003,7 +2952,7 @@ const validationIssues = computed(() => {
     });
   }
 
-  const terminusCount = nodes.value.filter(n => n.isTerminus).length;
+  const terminusCount = endNodes.value.length;
   if (terminusCount === 0) {
     redErrors.push({
       id: 'no-terminus',
@@ -2013,6 +2962,19 @@ const validationIssues = computed(() => {
       description: 'Необхідно встановити хоча б одну кінцеву зупинку'
     });
   }
+
+  workModes.forEach(mode => {
+    const issue = getWorkModeIssue(mode.id);
+    if (issue) {
+      redErrors.push({
+        id: `invalid-workmode-${mode.id}`,
+        category: 'workmode',
+        severity: 'red',
+        title: `Режим «${mode.name}»: некоректна кількість`,
+        description: 'Кількість випусків має бути цілим числом більше або рівним 0 (≥ 0)'
+      });
+    }
+  });
 
   const realIdOccurrences = new Map();
   const trackOccurrence = (realId, itemInfo) => {
@@ -2035,11 +2997,8 @@ const validationIssues = computed(() => {
   };
 
   // Validate single turnaround loop per time period
-  const originId = routeGraph.value?.originNodeId || routeGraph.value?.startNodeId;
   routePeriods.value.forEach((pt, pIdx) => {
-    const pAnalysis = (pIdx === selectedPeriodIdx.value)
-      ? activeChainAnalysis.value
-      : analyzeRouteChains(nodes.value, segments.value, branches.value, pt.disabledIds || [], originId);
+    const pAnalysis = periodChainAnalyses.value[pIdx];
 
     if (pAnalysis && !pAnalysis.hasSingleLoop) {
       let reasonText = '';
@@ -2206,12 +3165,33 @@ const validationIssues = computed(() => {
     const brLeg = parentSeg ? (legBySegmentId[String(parentSeg.id)] ?? (parentSeg.side === 'left' ? 1 : 0)) : 0;
     const validBrNodes = (br.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
 
+    if (!br.finished) {
+      redErrors.push({
+        id: `unfinished-branch-${br.id}`,
+        branchId: br.id,
+        category: 'branch',
+        severity: 'red',
+        title: `Незавершена гілка: ${br.name || 'Альтернатива'}`,
+        description: 'Завершіть злиття гілки з маршрутом або видаліть її'
+      });
+    }
+
     validBrNodes.forEach(bNode => {
       legByNodeId[String(bNode.id)] = brLeg;
       if (!curDisabledNodes.has(String(bNode.id))) {
         trackOccurrence(bNode.realId, { type: 'node', id: bNode.id, name: bNode.name, leg: brLeg });
       }
-      if (!bNode.realId) {
+      if (bNode.isTerminus && !bNode.realId && !bNode.terminusStop) {
+        setSeverity(nodeIssues, bNode.id, 'red');
+        redErrors.push({
+          id: `unassigned-br-terminus-${bNode.id}`,
+          nodeId: bNode.id,
+          category: 'terminus',
+          severity: 'red',
+          title: `Не призначена кінцева: ${bNode.name || 'Кінцева'}`,
+          description: `Альтернатива: ${br.name || 'Розгалуження'}`
+        });
+      } else if (!bNode.isTerminus && !bNode.realId) {
         setSeverity(nodeIssues, bNode.id, 'red');
         redErrors.push({
           id: `unassigned-br-control-${bNode.id}`,
@@ -2245,6 +3225,9 @@ const validationIssues = computed(() => {
       const secStartNodeId = si === 0 ? brOriginNodeId : validBrNodes[si - 1]?.id;
       const secEndNodeId = si < validBrNodes.length ? validBrNodes[si]?.id : brTargetNodeId;
 
+      if (!br.finished) {
+        setSeverity(segmentIssues, sec.id, 'red');
+      }
       if (secStartNodeId && nodeIssues[String(secStartNodeId)] === 'red') {
         setSeverity(segmentIssues, sec.id, 'red');
       }
@@ -2468,15 +3451,6 @@ const activeSegment = computed(() => {
   return null;
 });
 
-const availableStops = computed(() => {
-  return stopsStore.stopsList.map(s => ({
-    id: s.stopId,
-    name: s.name,
-    direction: s.directionComment,
-    type: s.type
-  }));
-});
-
 function getNextSequentialStopId() {
   const maxId = stopsStore.stopsList.reduce((acc, s) => {
     const num = Number(s.stopId);
@@ -2531,18 +3505,6 @@ function createNewStopForSegStop(stopId, newName) {
   }
 }
 
-function getStopDirection(realId) {
-  if (!realId) return '';
-  const realStop = availableStops.value.find(s => String(s.id) === String(realId));
-  return realStop ? realStop.direction : '';
-}
-
-function getStopType(realId) {
-  if (!realId) return 'normal';
-  const realStop = availableStops.value.find(s => String(s.id) === String(realId));
-  return realStop ? realStop.type : 'normal';
-}
-
 function assignRealStopToNode(nodeOrId, realStopIdStr) {
   const nodeId = typeof nodeOrId === 'object' && nodeOrId !== null ? nodeOrId.id : nodeOrId;
   const graphNode = routeGraph.value.nodes[nodeId];
@@ -2562,14 +3524,8 @@ function assignRealStopToNode(nodeOrId, realStopIdStr) {
       realId: realStop.id,
       terminusStop: realStop.name
     });
-    if (editNode.value && String(editNode.value.id) === String(nodeId) && newId) {
-      const prevBrId = editNode.value._branchId;
-      const prevBrNIdx = editNode.value._branchNodeIdx;
-      editNode.value = {
-        ...routeGraph.value.nodes[newId],
-        _branchId: prevBrId,
-        _branchNodeIdx: prevBrNIdx
-      };
+    if (newId) {
+      migratePeriodDepotNodeId(nodeId, newId, realStop.type === 'depo');
     }
   }
 }
@@ -2595,42 +3551,41 @@ function createNewStopForNode(nodeOrId, newName) {
     realId: newStopId,
     terminusStop: newName
   });
-  if (editNode.value && String(editNode.value.id) === String(nodeId) && newId) {
-    const prevBrId = editNode.value._branchId;
-    const prevBrNIdx = editNode.value._branchNodeIdx;
-    editNode.value = {
-      ...routeGraph.value.nodes[newId],
-      _branchId: prevBrId,
-      _branchNodeIdx: prevBrNIdx
-    };
+  if (newId) {
+    migratePeriodDepotNodeId(nodeId, newId, false);
   }
 }
 
 function makeTerminus(nodeId) {
   if (!nodeId) return;
   const n = routeGraph.value.nodes[nodeId];
-  if (n) {
-    takeSnapshot('Зробити кінцевою точкою', { nodeId: n.id });
-    n.isTerminus = true;
-    if (!n.realId) {
-      n.name = `Кінцева ${n.id}`;
-    }
-    setTimeout(() => {
-      if (canvasRef.value) canvasRef.value.focusNode(n.id);
-    }, 80);
+  if (!n) return;
+  takeSnapshot('Зробити кінцевою точкою', { nodeId: n.id });
+  n.isTerminus = true;
+  if (n.waitMin === undefined || n.waitMin === null) n.waitMin = 5;
+  if (n.waitMax === undefined || n.waitMax === null) n.waitMax = 9;
+  if (!n.realId) {
+    const nextIdx = endNodes.value.length;
+    n.name = String(n.id).startsWith('br_node_') ? `Кінцева ${nextIdx}` : `Кінцева ${n.id}`;
+  } else if (getStopType(n.realId) === 'depo') {
+    migratePeriodDepotNodeId(n.id, n.id, true);
   }
+  setTimeout(() => {
+    if (canvasRef.value && !isTableViewOpen.value) canvasRef.value.focusNode(n.id);
+  }, 80);
 }
 
 function removeTerminus(node) {
   const nodeId = typeof node === 'object' && node !== null ? node.id : node;
   const graphNode = routeGraph.value.nodes[nodeId];
-  if (graphNode) {
-    takeSnapshot('Зняти статус кінцевої точки', { nodeId });
-    graphNode.isTerminus = false;
-    graphNode.realId = null;
-    graphNode.terminusStop = '';
-    graphNode.name = `Контрольна ${graphNode.id}`;
-  }
+  if (!graphNode) return;
+  takeSnapshot('Зняти статус кінцевої точки', { nodeId });
+  graphNode.isTerminus = false;
+  graphNode.realId = null;
+  graphNode.terminusStop = '';
+  const suffix = String(graphNode.id).replace(/^br_node_/, '');
+  graphNode.name = `Контрольна ${suffix}`;
+  removePeriodDepotNodeId(nodeId);
 }
 
 function removeStopFromSeg(seg, stopOrIdx) {
@@ -2829,8 +3784,9 @@ const hierarchicalBranches = computed(() => {
         </svg>
       </div>
 
-      <!-- Canvas -->
+      <!-- Canvas (hidden while Table View is active in Constructor Mode) -->
       <RouteCanvas
+        v-show="isViewMode || !isTableViewOpen"
         ref="canvasRef"
         class="transition-all duration-300 ease-in-out"
         :class="isRotatingAnim ? 'no-structural-anim blur-[6px] scale-[0.99]' : 'blur-0 scale-100'"
@@ -2839,7 +3795,6 @@ const hierarchicalBranches = computed(() => {
         :is-chain-toggle-mode="isViewMode ? false : isChainToggleMode"
         :editable="isViewMode ? false : isEditable"
         @edit-segment="seg  => { if (!isViewMode) editSeg = seg }"
-        @edit-node="   node => { if (!isViewMode) editNode = node }"
         @add-stop="    (sIdx, side, insertIdx, isAfterMerge, pill) => addStop(sIdx, side, insertIdx, isAfterMerge, pill)"
         @remove-stop=" (sIdx, stIdx) => removeStop(sIdx, stIdx)"
         @remove-node=" idx => removeNode(idx)"
@@ -2852,9 +3807,69 @@ const hierarchicalBranches = computed(() => {
         @add-branch-stop="(brId, si) => addBranchStop(brId, si)"
         @extend-branch-with-stop="extendBranchWithStop"
         @edit-branch-stop="editBranchStop"
-        @edit-branch-node="editBranchNode"
         @toggle-branch-mode="isBranchMode = !isBranchMode"
         @toggle-chain="handleToggleChain"
+      />
+
+      <!-- Constructor Table Workspace (Full-parity alternative to SVG Diagram) -->
+      <RouteTableView
+        v-if="!isViewMode && isTableViewOpen"
+        class="absolute inset-0 z-40"
+        :route-graph="routeGraph"
+        :nodes="nodes"
+        :segments="segments"
+        :branches="branches"
+        :available-stops="availableStops"
+        :validation-issues="validationIssues"
+        :route-periods="routePeriods"
+        :period-chain-analyses="periodChainAnalyses"
+        :selected-period-idx="selectedPeriodIdx"
+        :is-separate-schedules="isSeparateSchedules"
+        :interval-periods="intervalPeriods"
+        :travel-periods="travelPeriods"
+        :route-color="routeColor"
+        :route-number="routeNumber"
+        :route-letter="routeLetter"
+        :route-transport-type="routeTransportType"
+        :editable="!isViewMode"
+        :is-view-mode="false"
+        :can-undo="canUndo"
+        :can-redo="canRedo"
+        :is-rotated-180="isRotated180"
+        :active-chain-analysis="activeChainAnalysis"
+        :first-terminus="firstTerminus"
+        :all-route-control-nodes="allRouteControlNodes"
+        @close="isTableViewOpen = false"
+        @undo="performUndo"
+        @redo="performRedo"
+        @rotate="handleRotate180"
+        @select-period="selectPeriodByIndex"
+        @toggle-separate-schedules="handleToggleSeparateSchedules"
+        @add-schedule-period="handleTableAddPeriod"
+        @remove-schedule-period="handleTableRemovePeriod"
+        @split-schedule-period="handleTableSplitPeriod"
+        @merge-schedule-periods="handleTableMergePeriods"
+        @coalesce-schedule-periods="handleTableCoalesceIdentical"
+        @update-schedule-boundary="handleTableUpdateBoundary"
+        @update-segment-interval="handleTableUpdateSegInterval"
+        @update-segment-travel="handleTableUpdateSegTravel"
+        @update-node-wait="handleTableUpdateNodeWait"
+        @toggle-node-lunch="handleTableToggleNodeLunch"
+        @toggle-chain-in-period="handleTableToggleChainInPeriod"
+        @add-node="handleTableAddNode"
+        @delete-segment="(segId, nodeId) => openDeleteSegmentModal(segId, nodeId)"
+        @add-stop="handleTableAddStop"
+        @remove-stop="handleTableRemoveStop"
+        @assign-stop="assignRealStopToSegStop"
+        @create-stop="createNewStopForSegStop"
+        @assign-node="assignRealStopToNode"
+        @create-node-stop="createNewStopForNode"
+        @toggle-terminus="handleTableToggleTerminus"
+        @add-branch="handleTableAddBranch"
+        @add-branch-node="addBranchNode"
+        @finish-branch="finishBranch"
+        @delete-branch="deleteBranchDirect"
+        @focus-in-diagram="handleTableFocusDiagram"
       />
 
       <!-- 180° Rotation Blur Overlay -->
@@ -3150,12 +4165,12 @@ const hierarchicalBranches = computed(() => {
             <div v-else-if="inspectorTab === 'history'" class="space-y-2">
               <div class="flex items-center justify-between bg-gray-900/80 p-2.5 rounded-xl border border-gray-800 gap-2">
                 <div class="flex items-center gap-1.5">
-                  <button @click="undo" :disabled="!canUndo"
+                  <button @click="performUndo" :disabled="!canUndo"
                           class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
                     <span>Undo (Ctrl+Z)</span>
                   </button>
-                  <button @click="redo" :disabled="!canRedo"
+                  <button @click="performRedo" :disabled="!canRedo"
                           class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
                     <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10h-10a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6" /></svg>
                     <span>Redo (Ctrl+Y)</span>
@@ -3306,7 +4321,7 @@ const hierarchicalBranches = computed(() => {
         
         <div class="flex items-start gap-3">
           <!-- Large Route Number on Blueprint Background -->
-          <div class="w-16 h-16 shrink-0 border-2 flex items-center justify-center relative overflow-hidden bg-white"
+          <div class="w-[82px] h-[82px] shrink-0 border-2 flex items-center justify-center relative overflow-hidden bg-white"
                :style="{
                  borderColor: routeColor,
                  backgroundImage: `linear-gradient(${routeColor}1A 1px, transparent 1px), linear-gradient(90deg, ${routeColor}1A 1px, transparent 1px)`,
@@ -3314,9 +4329,9 @@ const hierarchicalBranches = computed(() => {
                }">
             <span class="font-bold leading-none select-none z-10 tracking-tighter"
                   :class="{
-                    'text-[32px]': ((routeNumber || '1').toString() + (routeLetter || '')).length <= 2,
-                    'text-[26px]': ((routeNumber || '1').toString() + (routeLetter || '')).length === 3,
-                    'text-[20px]': ((routeNumber || '1').toString() + (routeLetter || '')).length >= 4
+                    'text-[38px]': ((routeNumber || '1').toString() + (routeLetter || '')).length <= 2,
+                    'text-[30px]': ((routeNumber || '1').toString() + (routeLetter || '')).length === 3,
+                    'text-[24px]': ((routeNumber || '1').toString() + (routeLetter || '')).length >= 4
                   }"
                   :style="{ color: routeColor, WebkitTextStroke: '1px white' }">
               {{ routeNumber || '1' }}{{ routeLetter }}
@@ -3330,14 +4345,14 @@ const hierarchicalBranches = computed(() => {
               <!-- Pill 1: Undo / Redo -->
               <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1.5">
                 <!-- Undo (Ctrl+Z) -->
-                <button @click="undo" :disabled="!canUndo"
+                <button @click="performUndo" :disabled="!canUndo"
                         class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
                         :class="canUndo ? 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs' : 'border-gray-200/60 text-gray-300 cursor-not-allowed'"
                         title="Скасувати дію (Ctrl+Z)">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
                 </button>
                 <!-- Redo (Ctrl+Y / Ctrl+Shift+Z) -->
-                <button @click="redo" :disabled="!canRedo"
+                <button @click="performRedo" :disabled="!canRedo"
                         class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
                         :class="canRedo ? 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs' : 'border-gray-200/60 text-gray-300 cursor-not-allowed'"
                         title="Повторити дію (Ctrl+Y / Ctrl+Shift+Z)">
@@ -3358,12 +4373,12 @@ const hierarchicalBranches = computed(() => {
                     <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
                   </svg>
                 </button>
-                <!-- Table View Button -->
-                <button @click="isTableViewOpen = true"
+                <!-- Table View Toggle Button -->
+                <button @click="isTableViewOpen = !isTableViewOpen"
                         class="w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs"
                         :class="isTableViewOpen ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
                         :style="isTableViewOpen ? { backgroundColor: routeColor } : {}"
-                        title="Табличний вигляд">
+                        :title="isTableViewOpen ? 'Перейти на схему' : 'Табличний вигляд'">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
                     <line x1="3" y1="9" x2="21" y2="9"></line>
@@ -3375,8 +4390,8 @@ const hierarchicalBranches = computed(() => {
               </div>
             </div>
 
-            <!-- Row 2: Modes Pill (Branch, Chain Toggle, Edit Visibility) -->
-            <div class="flex items-center">
+            <!-- Row 2: Modes Pill (Branch, Chain Toggle, Edit Visibility - hidden in Table View) -->
+            <div v-if="!isTableViewOpen" class="flex items-center">
               <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1.5">
                 <!-- Branch Toggle -->
                 <button @click="isBranchMode = !isBranchMode; if (isBranchMode) { isEditable = true; isChainToggleMode = false; }"
@@ -3414,8 +4429,8 @@ const hierarchicalBranches = computed(() => {
           </div>
         </div>
 
-        <!-- Time Period Scrubber + Slider (Constructor Mode Top-Left) -->
-        <div class="bg-white border border-gray-200 rounded-2xl px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm min-w-[200px] flex flex-col gap-1.5">
+        <!-- Time Period Scrubber + Slider (Constructor Mode Top-Left - hidden in Table View) -->
+        <div v-if="!isTableViewOpen" class="bg-white border border-gray-200 rounded-2xl px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm min-w-[200px] flex flex-col gap-1.5">
           <div class="flex items-center justify-between gap-3">
             <button @click="stepPeriod(-1)" class="text-gray-400 hover:text-blue-600 transition-colors cursor-pointer" title="Попередній часовий проміжок">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
@@ -3446,7 +4461,7 @@ const hierarchicalBranches = computed(() => {
       <button v-if="!isViewMode"
               @click="isSidebarOpen = !isSidebarOpen"
               :aria-label="isSidebarOpen ? 'Сховати меню' : 'Показати меню'"
-              class="group absolute top-5 right-5 z-50 h-9 bg-white border border-gray-200 shadow-md rounded-full text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors duration-200 inline-flex items-center justify-end overflow-hidden select-none cursor-pointer pointer-events-auto">
+              class="group absolute top-5 right-5 z-[65] h-9 bg-white border border-gray-200 shadow-md rounded-full text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors duration-200 inline-flex items-center justify-end overflow-hidden select-none cursor-pointer pointer-events-auto">
         <span class="flex items-center max-w-0 opacity-0 group-hover:max-w-[140px] group-hover:opacity-100 group-focus-visible:max-w-[140px] group-focus-visible:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out">
           <span class="pl-3.5 pr-0.5 leading-none translate-x-2 group-hover:translate-x-0 group-focus-visible:translate-x-0 transition-transform duration-300 ease-out">
             {{ isSidebarOpen ? 'Сховати меню' : 'Показати меню' }}
@@ -3460,7 +4475,7 @@ const hierarchicalBranches = computed(() => {
       </button>
 
       <!-- ── Bottom-right Error & Validation Indicator (Only in Constructor Mode) ── -->
-      <div v-if="!isViewMode" class="absolute bottom-5 right-5 z-40 flex flex-col items-end gap-2 pointer-events-auto select-none">
+      <div v-if="!isViewMode" class="absolute bottom-5 right-5 z-[65] flex flex-col items-end gap-2 pointer-events-auto select-none">
         
         <transition enter-active-class="transition duration-200 ease-out"
                     enter-from-class="transform scale-95 opacity-0 translate-y-2"
@@ -3514,8 +4529,8 @@ const hierarchicalBranches = computed(() => {
               </div>
 
               <div v-for="conf in validationIssues.conflictWarnings" :key="conf.id"
-                   class="p-2.5 rounded-xl border bg-gray-100/80 border-gray-300/80 flex items-start gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-gray-500 shrink-0 mt-0.5"></span>
+                   class="p-2.5 rounded-xl border bg-violet-50/70 border-violet-200/80 flex items-start gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0 mt-0.5"></span>
                 <div class="flex-1 min-w-0">
                   <div class="font-bold text-gray-800 leading-tight text-xs">{{ conf.title }}</div>
                   <div class="text-[11px] text-gray-500 mt-0.5">{{ conf.description }}</div>
@@ -3545,8 +4560,8 @@ const hierarchicalBranches = computed(() => {
           </div>
           <span v-if="validationIssues.yellowWarnings.length > 0 && validationIssues.conflictWarnings.length > 0" class="w-px h-3.5 bg-gray-200"></span>
           <div v-if="validationIssues.conflictWarnings.length > 0" class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-gray-500 shrink-0"></span>
-            <span class="text-xs font-bold text-gray-600 font-mono leading-none">{{ validationIssues.conflictWarnings.length }}</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0"></span>
+            <span class="text-xs font-bold text-violet-600 font-mono leading-none">{{ validationIssues.conflictWarnings.length }}</span>
           </div>
           <div v-if="validationIssues.totalCount === 0" class="flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
@@ -3559,7 +4574,7 @@ const hierarchicalBranches = computed(() => {
       <Teleport to="body">
         <div v-if="editSeg"
              class="fixed inset-0 z-[200] flex items-center justify-center bg-black/20 backdrop-blur-[2px]"
-             @click.self="editSeg = null">
+             @click.self="editSeg = null; saveActivePeriodSegments()">
           <div class="bg-white rounded-2xl shadow-2xl p-6 w-72 border border-gray-100">
             <h3 class="text-base font-bold text-gray-900 mb-4">Параметри ділянки</h3>
             <label class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Час проходження (хв)</label>
@@ -3577,7 +4592,7 @@ const hierarchicalBranches = computed(() => {
                   class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold bg-gray-50 focus:outline-none focus:border-blue-400"/>
               </div>
             </div>
-            <button @click="editSeg = null"
+            <button @click="editSeg = null; saveActivePeriodSegments()"
               class="w-full py-2.5 rounded-xl font-bold text-white text-sm shadow-sm hover:opacity-90 transition-opacity"
               :style="{ backgroundColor: routeColor }">Готово</button>
           </div>
@@ -3693,43 +4708,6 @@ const hierarchicalBranches = computed(() => {
                 Підтвердити
               </button>
             </div>
-          </div>
-        </div>
-      </Teleport>
-
-      <!-- ── Edit control node modal ── -->
-      <Teleport to="body">
-        <div v-if="editNode && routeGraph.nodes[editNode.id]"
-             class="fixed inset-0 z-[200] flex items-center justify-center bg-black/20 backdrop-blur-[2px]"
-             @click.self="editNode = null">
-          <div class="bg-white rounded-2xl shadow-2xl p-6 w-72 border border-gray-100">
-            <div class="flex items-center justify-between mb-4">
-              <h3 class="text-base font-bold text-gray-900">Контрольна точка</h3>
-              <button v-if="!routeGraph.nodes[editNode.id]?.isTerminus"
-                      @click="deleteEditedControlNode"
-                      class="text-xs font-bold text-red-500 hover:text-red-700 px-2 py-1 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
-                      title="Видалити контрольну точку">
-                Видалити
-              </button>
-            </div>
-            
-            <label class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Назва</label>
-            <input v-model="routeGraph.nodes[editNode.id].name" type="text"
-              class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold mb-4 bg-gray-50 focus:outline-none focus:border-blue-400"/>
-              
-            <label class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Прив'язка до бази</label>
-            <div class="mb-5">
-              <StopSelector 
-                :model-value="routeGraph.nodes[editNode.id]?.realId" 
-                :stops="availableStops" 
-                @create="name => createNewStopForNode(editNode.id, name)"
-                @update:modelValue="id => assignRealStopToNode(editNode.id, id)"
-              />
-            </div>
-
-            <button @click="editNode = null"
-              class="w-full py-2.5 rounded-xl font-bold text-white text-sm shadow-sm hover:opacity-90 transition-opacity cursor-pointer"
-              :style="{ backgroundColor: routeColor }">Готово</button>
           </div>
         </div>
       </Teleport>
@@ -3937,48 +4915,41 @@ const hierarchicalBranches = computed(() => {
         </div>
       </Teleport>
 
-      <!-- ── Table View Placeholder Modal (Opened by "Табличний вигляд" in View Mode or Table Icon in Constructor) ── -->
+      <!-- ── Table View Modal in Read-Only View Mode ("Табличний вигляд") ── -->
       <Teleport to="body">
-        <div v-if="isTableViewOpen"
-             class="fixed inset-0 z-[210] flex items-center justify-center bg-black/30 backdrop-blur-xs"
+        <div v-if="isViewMode && isTableViewOpen"
+             class="fixed inset-0 z-[210] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 md:p-6"
              @click.self="isTableViewOpen = false">
-          <div class="bg-white rounded-3xl shadow-2xl p-6 w-[420px] border border-gray-100 flex flex-col gap-5">
-            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
-              <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl text-white font-bold text-sm flex items-center justify-center"
-                     :style="{ backgroundColor: routeColor }">
-                  {{ routeNumber }}{{ routeLetter }}
-                </div>
-                <div>
-                  <h3 class="text-base font-bold text-gray-900">Табличний вигляд</h3>
-                  <p class="text-xs text-gray-500">{{ terminus1DisplayName }} ⇄ {{ terminus2DisplayName }}</p>
-                </div>
-              </div>
-              <button @click="isTableViewOpen = false" class="text-gray-400 hover:text-gray-700 text-sm p-1 cursor-pointer">✕</button>
-            </div>
-
-            <!-- Placeholder Content -->
-            <div class="py-8 px-4 rounded-2xl bg-gray-50 border border-dashed border-gray-200 flex flex-col items-center justify-center text-center gap-2.5">
-              <div class="w-12 h-12 rounded-2xl bg-white border border-gray-200 shadow-xs flex items-center justify-center text-gray-500">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="3" y1="9" x2="21" y2="9"></line>
-                  <line x1="3" y1="15" x2="21" y2="15"></line>
-                  <line x1="9" y1="3" x2="9" y2="21"></line>
-                  <line x1="15" y1="3" x2="15" y2="21"></line>
-                </svg>
-              </div>
-              <div class="text-sm font-bold text-gray-800">Табличний вигляд (заглушка)</div>
-              <p class="text-xs text-gray-500 max-w-[280px]">
-                Табличне представлення розкладу, інтервалів та зупинок маршруту буде доступне у наступних оновленнях.
-              </p>
-            </div>
-
-            <button @click="isTableViewOpen = false"
-                    class="w-full py-2.5 rounded-xl font-bold text-white text-sm shadow-sm hover:opacity-90 transition cursor-pointer"
-                    :style="{ backgroundColor: routeColor }">
-              Закрити
-            </button>
+          <div class="bg-white rounded-3xl shadow-2xl w-full max-w-[95vw] h-[90vh] border border-gray-200 overflow-hidden flex flex-col">
+            <RouteTableView
+              :route-graph="routeGraph"
+              :nodes="nodes"
+              :segments="segments"
+              :branches="branches"
+              :available-stops="availableStops"
+              :validation-issues="validationIssues"
+              :route-periods="routePeriods"
+              :period-chain-analyses="periodChainAnalyses"
+              :selected-period-idx="selectedPeriodIdx"
+              :is-separate-schedules="isSeparateSchedules"
+              :interval-periods="intervalPeriods"
+              :travel-periods="travelPeriods"
+              :route-color="routeColor"
+              :route-number="routeNumber"
+              :route-letter="routeLetter"
+              :route-transport-type="routeTransportType"
+              :editable="false"
+              :is-view-mode="true"
+              :can-undo="false"
+              :can-redo="false"
+              :is-rotated-180="isRotated180"
+              :active-chain-analysis="activeChainAnalysis"
+              :first-terminus="firstTerminus"
+              :all-route-control-nodes="allRouteControlNodes"
+              @close="isTableViewOpen = false"
+              @edit-route="isTableViewOpen = false; enterEditMode()"
+              @select-period="selectPeriodByIndex"
+            />
           </div>
         </div>
       </Teleport>
@@ -4038,9 +5009,9 @@ const hierarchicalBranches = computed(() => {
           </div>
 
           <!-- Work modes (from SvgIcon 'wmode') -->
-          <div class="inline-flex items-center gap-1.5" title="Режими роботи">
+          <div class="inline-flex items-center gap-1.5" title="Режими роботи (кількість випусків)">
             <SvgIcon name="wmode" class="w-4 h-3.5 text-gray-900" />
-            <span class="tracking-widest">1 2 5</span>
+            <span class="tracking-widest tabular-nums">{{ workModeCounts[1] ?? 0 }} {{ workModeCounts[2] ?? 0 }} {{ workModeCounts[3] ?? 0 }}</span>
           </div>
 
           <!-- Rest / Lunch / Depot counts (from SvgIcon 'bed', 'lunch', 'depot') -->
@@ -4092,19 +5063,27 @@ const hierarchicalBranches = computed(() => {
           </div>
         </div>
 
-        <!-- Terminal 1 Operating Hours Pill -->
-        <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full">
-          <span class="truncate max-w-[180px]">{{ terminus1DisplayName }}</span>
-          <span class="font-semibold text-gray-800">5:50-6:00</span>
-          <span class="font-semibold text-gray-800">21:30-22:00</span>
+        <!-- Active Termini Operating Hours Pills -->
+        <div v-if="activeEndNodesForView.length > 0" class="flex flex-col gap-2">
+          <div v-for="tNode in activeEndNodesForView" :key="'vt-' + tNode.id"
+               class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full">
+            <span class="truncate max-w-[180px]">{{ tNode.terminusStop || tNode.name }}</span>
+            <span class="font-semibold text-gray-800">5:50-6:00</span>
+            <span class="font-semibold text-gray-800">21:30-22:00</span>
+          </div>
         </div>
-
-        <!-- Terminal 2 Operating Hours Pill -->
-        <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full -mt-1.5">
-          <span class="truncate max-w-[180px]">{{ terminus2DisplayName }}</span>
-          <span class="font-semibold text-gray-800">5:50-6:00</span>
-          <span class="font-semibold text-gray-800">21:30-22:00</span>
-        </div>
+        <template v-else>
+          <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full">
+            <span class="truncate max-w-[180px]">{{ terminus1DisplayName }}</span>
+            <span class="font-semibold text-gray-800">5:50-6:00</span>
+            <span class="font-semibold text-gray-800">21:30-22:00</span>
+          </div>
+          <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full -mt-1.5">
+            <span class="truncate max-w-[180px]">{{ terminus2DisplayName }}</span>
+            <span class="font-semibold text-gray-800">5:50-6:00</span>
+            <span class="font-semibold text-gray-800">21:30-22:00</span>
+          </div>
+        </template>
 
         <!-- Mini-Map Card -->
         <div class="w-full h-48 rounded-3xl overflow-hidden border border-gray-200 shadow-xs relative bg-gray-50">
@@ -4153,42 +5132,50 @@ const hierarchicalBranches = computed(() => {
             {{ routeTransportType === 'bus' ? 'Автобусний маршрут' : 'Тролейбусний маршрут' }}
           </h1>
 
+          <!-- Route ID + Work modes Bento row -->
+          <div :class="isDashboardSidebar ? 'grid grid-cols-12 gap-3 items-stretch' : 'flex flex-col gap-3'">
           <!-- Route ID -->
-          <div class="border border-gray-200 rounded-2xl p-4">
+          <div class="border border-gray-200 rounded-2xl flex flex-col justify-between"
+               :class="isDashboardSidebar ? 'col-span-5 p-3.5' : 'p-4'">
             <!-- Transport Type Toggle -->
-            <div class="flex items-center gap-2 mb-3">
+            <div class="flex items-center gap-1.5 mb-3">
               <button type="button"
                       @click="routeTransportType = 'trolleybus'"
-                      class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                       :class="routeTransportType === 'trolleybus' ? 'text-white shadow-xs' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'"
                       :style="routeTransportType === 'trolleybus' ? { backgroundColor: routeColor } : {}">
                 <span>Тролейбус</span>
               </button>
               <button type="button"
                       @click="routeTransportType = 'bus'"
-                      class="flex-1 py-1.5 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
+                      class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
                       :class="routeTransportType === 'bus' ? 'text-white shadow-xs' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'"
                       :style="routeTransportType === 'bus' ? { backgroundColor: routeColor } : {}">
                 <span>Автобус</span>
               </button>
             </div>
 
-            <div class="grid grid-cols-3 gap-3">
-              <div>
-                <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Номер маршруту</p>
+            <div class="grid grid-cols-3 items-end" :class="isDashboardSidebar ? 'gap-2' : 'gap-3'">
+              <div class="flex flex-col justify-between h-full">
+                <p class="font-semibold text-gray-400 uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
+                   :class="(isDashboardSidebar && sidebarWidth < 680) ? 'text-[9px] tracking-normal' : 'text-[10px] tracking-wider'">Номер маршруту</p>
                 <input v-model="routeNumber" type="text" maxlength="3"
-                  class="w-full text-center text-lg font-bold bg-gray-50 border border-gray-200 rounded-xl py-2 text-gray-900 focus:outline-none focus:border-blue-400"/>
+                  class="w-full h-10 text-center text-lg font-bold bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-blue-400"/>
               </div>
-              <div>
-                <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5">Буква маршруту</p>
+              <div class="flex flex-col justify-between h-full">
+                <p class="font-semibold text-gray-400 uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
+                   :class="(isDashboardSidebar && sidebarWidth < 680) ? 'text-[9px] tracking-normal' : 'text-[10px] tracking-wider'">Буква маршруту</p>
                 <input v-model="routeLetter" type="text" maxlength="1"
-                  class="w-full text-center text-lg font-bold bg-gray-50 border border-gray-200 rounded-xl py-2 text-gray-900 focus:outline-none focus:border-blue-400"/>
+                  class="w-full h-10 text-center text-lg font-bold bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-blue-400"/>
               </div>
-              <div>
-                <p class="text-[10px] font-semibold uppercase tracking-wider mb-1.5"
-                   :class="validationIssues.colorIssue === 'yellow'
-                     ? 'text-amber-700 underline decoration-amber-400 decoration-2 underline-offset-4'
-                     : 'text-gray-400'">
+              <div class="flex flex-col justify-between h-full">
+                <p class="font-semibold uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
+                   :class="[
+                     (isDashboardSidebar && sidebarWidth < 680) ? 'text-[9px] tracking-normal' : 'text-[10px] tracking-wider',
+                     validationIssues.colorIssue === 'yellow'
+                       ? 'text-amber-700 underline decoration-amber-400 decoration-2 underline-offset-4'
+                       : 'text-gray-400'
+                   ]">
                   Колір маршруту
                 </p>
                 <label class="relative h-10 rounded-xl overflow-hidden border cursor-pointer shadow-sm flex items-center justify-center transition-all"
@@ -4204,96 +5191,231 @@ const hierarchicalBranches = computed(() => {
             </div>
           </div>
 
-          <!-- Work modes (Clean 3-column grid, no extra eye button) -->
-          <div class="border border-gray-200 rounded-2xl p-4">
-            <div class="grid grid-cols-3 gap-2">
+          <!-- Work modes (aligned 3-column grid with ≥ 0 quantity validation) -->
+          <div class="border border-gray-200 rounded-2xl flex flex-col justify-between gap-3"
+               :class="isDashboardSidebar ? 'col-span-7 p-3.5' : 'p-4'">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Режими роботи</p>
+              <span class="text-[10px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full tabular-nums">
+                Всього: <b class="text-gray-800">{{ totalWorkModeReleases }}</b>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 items-stretch" :class="isDashboardSidebar ? 'gap-2 flex-1' : 'gap-2.5'">
               <div v-for="mode in workModes" :key="mode.id"
-                   @click="selectedWorkMode = mode.id"
-                   class="flex flex-col items-center gap-1.5 cursor-pointer">
-                <span class="text-xs font-semibold text-gray-600 text-center leading-tight">{{ mode.name }}</span>
-                <div class="w-12 h-9 rounded-xl border-2 flex items-center justify-center font-bold text-base transition-all"
-                     :class="selectedWorkMode === mode.id
-                       ? 'bg-gray-100 border-gray-400 text-gray-900'
-                       : 'bg-gray-50 border-gray-200 text-gray-300'">
-                  {{ mode.value }}
+                   class="rounded-xl border flex flex-col justify-between gap-2 transition-colors"
+                   :class="[
+                     (isDashboardSidebar && sidebarWidth < 680) ? 'p-2' : 'p-2.5',
+                     getWorkModeIssue(mode.id)
+                       ? 'border-red-300 bg-red-50/40'
+                       : (Number(workModeCounts[mode.id]) > 0
+                           ? 'border-gray-300 bg-white'
+                           : 'border-gray-200 bg-white')
+                   ]">
+                <div class="min-h-[28px] flex items-center justify-center text-center">
+                  <span class="text-[11px] font-semibold leading-tight"
+                        :class="getWorkModeIssue(mode.id)
+                          ? 'text-red-700'
+                          : (Number(workModeCounts[mode.id]) > 0 ? 'text-gray-800' : 'text-gray-500')">
+                    {{ mode.name }}
+                  </span>
+                </div>
+
+                <div class="flex items-center h-8 rounded-lg border bg-white overflow-hidden transition-colors"
+                     :class="getWorkModeIssue(mode.id)
+                       ? 'border-red-400 ring-1 ring-red-400/50'
+                       : (Number(workModeCounts[mode.id]) > 0 ? 'border-gray-300' : 'border-gray-200')">
+                  <button type="button"
+                          @click="stepWorkModeCount(mode.id, -1)"
+                          :disabled="!getWorkModeIssue(mode.id) && (Number(workModeCounts[mode.id]) || 0) <= 0"
+                          class="h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer text-xs font-bold shrink-0"
+                          :class="(isDashboardSidebar && sidebarWidth < 680) ? 'w-5' : 'w-6'"
+                          title="Зменшити кількість">−</button>
+                  <input type="number"
+                         min="0"
+                         step="1"
+                         :value="workModeRawInputs[mode.id] ?? workModeCounts[mode.id]"
+                         @input="e => onWorkModeCountInput(mode.id, e.target.value)"
+                         @blur="() => onWorkModeCountBlur(mode.id)"
+                         class="w-full min-w-0 h-full text-center text-xs font-bold tabular-nums bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                         :class="getWorkModeIssue(mode.id)
+                           ? 'text-red-700'
+                           : (Number(workModeCounts[mode.id]) > 0 ? 'text-gray-900' : 'text-gray-400')"
+                         :title="`Кількість випусків для режиму «${mode.name}» (≥ 0)`" />
+                  <button type="button"
+                          @click="stepWorkModeCount(mode.id, 1)"
+                          class="h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer text-xs font-bold shrink-0"
+                          :class="(isDashboardSidebar && sidebarWidth < 680) ? 'w-5' : 'w-6'"
+                          title="Збільшити кількість">+</button>
                 </div>
               </div>
             </div>
+
+            <p v-if="workModes.some(m => getWorkModeIssue(m.id))"
+               class="text-[11px] font-semibold text-red-600 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+              <span>Кількість випусків у кожному режимі має бути цілим числом ≥ 0</span>
+            </p>
+          </div>
           </div>
 
           <!-- Terminal stops -->
-          <div class="grid grid-cols-2 gap-3">
-            <div v-for="node in endNodes" :key="'pe-' + node.id"
-                 class="border rounded-2xl p-3 flex flex-col gap-2 transition-colors"
-                 :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                   ? 'border-red-300 bg-red-50/20 border-b-2 border-b-red-500'
-                   : 'border-gray-200'">
-              <h3 class="text-sm font-bold text-gray-900 text-center mb-1 flex justify-center items-center gap-2">
-                <span :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                  ? 'underline decoration-red-500 decoration-2 underline-offset-4 text-red-700'
-                  : ''">
-                  {{ node.name }}
-                </span>
-                <button @click="removeTerminus(node)" class="text-red-400 hover:text-red-600 focus:outline-none" title="Видалити кінцеву">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </button>
-              </h3>
-              
-              <div class="mt-1">
-                <label class="text-[9px] font-bold text-gray-400 uppercase block mb-1">Прив'язка до бази</label>
-                <StopSelector 
-                  :model-value="routeGraph.nodes[node.id]?.realId" 
-                  :stops="availableStops" 
-                  @create="name => createNewStopForNode(node.id, name)"
-                  @update:modelValue="id => assignRealStopToNode(node.id, id)"
-                />
-              </div>
-
-              <!-- Depot / Lunch info -->
-              <div class="flex items-center justify-between text-xs mt-1">
-                <span v-if="getStopType(node.realId) === 'depo'" class="px-2 py-0.5 bg-yellow-100 text-yellow-700 font-bold rounded-md text-[9px] uppercase tracking-wide">ДЕПО</span>
-                <span v-else-if="getStopType(node.realId) === 'end'" class="px-2 py-0.5 bg-purple-100 text-purple-700 font-bold rounded-md text-[9px] uppercase tracking-wide">КІНЦЕВА</span>
-                <span v-else class="px-2 py-0.5 bg-gray-100 text-gray-500 font-bold rounded-md text-[9px] uppercase tracking-wide">ЗВИЧАЙНА</span>
-                
-                <label class="flex items-center gap-1 cursor-pointer hover:bg-gray-50 px-1 py-0.5 rounded transition-colors">
-                  <input type="checkbox" v-model="routeGraph.nodes[node.id].canLunch" class="w-3 h-3 text-blue-500 rounded border-gray-300"/>
-                  <span class="text-[9px] font-bold text-gray-600 uppercase tracking-wide mt-0.5">Обід</span>
-                </label>
-              </div>
-
-              <div class="mt-1 bg-gray-50 border border-gray-100 p-2 rounded-xl">
-                <label class="text-[9px] font-bold text-gray-400 uppercase block mb-1 text-center">Час відпочинку (хв)</label>
-                <div class="flex items-center justify-center gap-1.5 text-xs">
-                  <input v-model.number="routeGraph.nodes[node.id].waitMin" type="number" min="0"
-                    class="w-10 text-center border border-gray-200 rounded-lg py-1 font-bold text-gray-800 bg-white focus:outline-none focus:border-blue-400 shadow-sm" title="Мінімум"/>
-                  <span class="text-gray-400 font-bold">–</span>
-                  <input v-model.number="routeGraph.nodes[node.id].waitMax" type="number" min="0"
-                    class="w-10 text-center border border-gray-200 rounded-lg py-1 font-bold text-gray-800 bg-white focus:outline-none focus:border-blue-400 shadow-sm" title="Максимум"/>
-                </div>
+          <div class="border border-gray-200 rounded-2xl p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Кінцеві зупинки</p>
+              <div v-if="isDashboardSidebar && controllableNonTerminusNodes.length > 0" class="w-56">
+                <select @change="makeTerminus($event.target.value); $event.target.value=''"
+                        class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-gray-700 focus:outline-none focus:border-blue-400 cursor-pointer">
+                  <option value="">+ Зробити контрольну кінцевою</option>
+                  <option v-for="n in controllableNonTerminusNodes" :key="'h-' + n.id" :value="n.id">
+                    {{ n._isBranchNode ? `${n.name} (${n._branchName})` : n.name }}
+                  </option>
+                </select>
               </div>
             </div>
-          </div>
-          
-          <div v-if="nodes.filter(n => !n.isTerminus).length > 0" class="mt-0">
-            <select @change="makeTerminus($event.target.value); $event.target.value=''" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-2 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus:border-blue-400">
-              <option value="">+ Зробити контрольну кінцевою</option>
-              <option v-for="n in nodes.filter(n => !n.isTerminus)" :key="n.id" :value="n.id">
-                {{ n.name }}
-              </option>
-            </select>
+
+            <div :class="isDashboardSidebar ? 'grid grid-cols-2 gap-2.5 items-start' : 'flex flex-col gap-2.5'">
+              <div v-for="node in endNodes" :key="'pe-' + node.id"
+                   class="border rounded-xl p-3 flex flex-col gap-2.5 transition-colors"
+                   :class="validationIssues.nodeIssues?.[node.id] === 'red'
+                     ? 'border-red-300 bg-red-50/30 border-b-2 border-b-red-500'
+                     : (isNodeDisabledForPeriod(node.id)
+                         ? 'border-gray-200 bg-gray-100/75 opacity-80'
+                         : 'border-gray-200 bg-gray-50/50')">
+                <!-- Header: terminus marker, full name, remove + badges -->
+                <div class="flex flex-col gap-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-2 min-w-0 flex-1 pt-0.5">
+                      <span class="w-2.5 h-2.5 rounded-full border-[2.5px] bg-white shrink-0"
+                            :class="validationIssues.nodeIssues?.[node.id] === 'red'
+                              ? 'border-red-500'
+                              : (isNodeDisabledForPeriod(node.id) ? 'border-gray-400' : 'border-gray-900')"></span>
+                      <h3 class="text-xs font-bold leading-snug break-words min-w-0"
+                          :title="node.name"
+                          :class="validationIssues.nodeIssues?.[node.id] === 'red'
+                            ? 'underline decoration-red-500 decoration-2 underline-offset-4 text-red-700'
+                            : (isNodeDisabledForPeriod(node.id) ? 'text-gray-500' : 'text-gray-900')">
+                        {{ node.name }}
+                      </h3>
+                    </div>
+
+                    <button @click="removeTerminus(node)"
+                            class="w-5 h-5 rounded-md flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                            title="Видалити кінцеву">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="flex items-center gap-1.5 flex-wrap pl-4">
+                    <span v-if="isNodeDisabledForPeriod(node.id)"
+                          class="px-2 py-0.5 bg-gray-200 text-gray-600 font-bold rounded-full text-[9px] uppercase tracking-wide"
+                          title="Вимкнена у вибраний проміжок часу">ВИМКНЕНА</span>
+                    <span v-if="node._isBranchNode"
+                          class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200/70 font-bold rounded-full text-[9px] uppercase tracking-wide"
+                          :title="node._branchName">{{ node._branchName }}</span>
+                    <span v-if="getStopType(node.realId) === 'depo'"
+                          class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[9px] uppercase tracking-wide">ДЕПО</span>
+                    <span v-else-if="getStopType(node.realId) === 'end'"
+                          class="px-2 py-0.5 bg-purple-100 text-purple-700 font-bold rounded-full text-[9px] uppercase tracking-wide">КІНЦЕВА</span>
+                    <span v-else
+                          class="px-2 py-0.5 bg-gray-200/70 text-gray-600 font-bold rounded-full text-[9px] uppercase tracking-wide">ЗВИЧАЙНА</span>
+                  </div>
+                </div>
+
+                <!-- Full-width stop binding selector -->
+                <div>
+                  <label class="text-[9px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Прив'язка до бази</label>
+                  <StopSelector
+                    :model-value="routeGraph.nodes[node.id]?.realId"
+                    :stops="availableStops"
+                    @create="name => createNewStopForNode(node.id, name)"
+                    @update:modelValue="id => assignRealStopToNode(node.id, id)"
+                  />
+                </div>
+
+                <!-- Rest time + Lunch toggle -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <SvgIcon name="bed" class="w-3.5 h-3 text-gray-400 shrink-0" />
+                    <span class="text-[11px] font-semibold text-gray-500">Відстій</span>
+                    <input v-model.number="routeGraph.nodes[node.id].waitMin" type="number" min="0"
+                      class="w-10 text-center border border-gray-200 rounded-lg py-1 text-xs font-bold text-gray-800 bg-white focus:outline-none focus:border-blue-400"
+                      title="Мінімальний час відпочинку (хв)"/>
+                    <span class="text-gray-300 font-bold text-xs">–</span>
+                    <input v-model.number="routeGraph.nodes[node.id].waitMax" type="number" min="0"
+                      class="w-10 text-center border border-gray-200 rounded-lg py-1 text-xs font-bold text-gray-800 bg-white focus:outline-none focus:border-blue-400"
+                      title="Максимальний час відпочинку (хв)"/>
+                    <span class="text-[10px] font-semibold text-gray-400">хв</span>
+                  </div>
+
+                  <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors shrink-0 select-none"
+                         :class="routeGraph.nodes[node.id].canLunch
+                           ? 'bg-blue-50/70 border-blue-200 text-blue-700'
+                           : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'"
+                         title="Чи дозволено обід на цій кінцевій">
+                    <input type="checkbox" v-model="routeGraph.nodes[node.id].canLunch"
+                           class="w-3.5 h-3.5 rounded border-gray-300 cursor-pointer"
+                           :style="{ accentColor: routeColor }"/>
+                    <SvgIcon name="lunch" class="w-2.5 h-3 shrink-0 opacity-85" />
+                    <span>Обід</span>
+                  </label>
+                </div>
+
+                <!-- Per-period depot release / zero-run checkbox -->
+                <label class="pt-2 border-t border-gray-200/80 flex items-center justify-between gap-2 select-none group"
+                       :class="isNodeDisabledForPeriod(node.id) ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'"
+                       :title="isNodeDisabledForPeriod(node.id)
+                         ? 'Кінцева вимкнена у цей проміжок часу — нульовий рейс неможливий'
+                         : 'Чи дозволений випуск на цю кінцеву (нульовий рейс з депо) у вибраний проміжок часу'">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox"
+                           :disabled="isNodeDisabledForPeriod(node.id)"
+                           :checked="isDepotAllowedForPeriod(node.id)"
+                           @change="toggleDepotForPeriod(node.id)"
+                           class="w-3.5 h-3.5 rounded border-gray-300 shrink-0 disabled:cursor-not-allowed"
+                           :style="{ accentColor: routeColor }"/>
+                    <SvgIcon name="depot" class="w-3.5 h-3 shrink-0 transition-colors"
+                             :class="isDepotAllowedForPeriod(node.id) ? 'text-gray-800' : 'text-gray-400'" />
+                    <span class="text-[11px] font-semibold truncate transition-colors"
+                          :class="isDepotAllowedForPeriod(node.id) ? 'text-gray-900' : 'text-gray-500'">
+                      Випуск (нульовий рейс)
+                    </span>
+                  </span>
+
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold tabular-nums shrink-0 transition-colors"
+                        :class="isNodeDisabledForPeriod(node.id)
+                          ? 'bg-gray-200/80 border-gray-300 text-gray-500 line-through'
+                          : (isDepotAllowedForPeriod(node.id)
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-white border-gray-200 text-gray-400')">
+                    {{ routePeriods[selectedPeriodIdx]?.period }}
+                  </span>
+                </label>
+              </div>
+            </div>
+
+            <div v-if="!isDashboardSidebar && controllableNonTerminusNodes.length > 0">
+              <select @change="makeTerminus($event.target.value); $event.target.value=''"
+                      class="w-full bg-white border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus:border-blue-400 cursor-pointer">
+                <option value="">+ Зробити контрольну кінцевою</option>
+                <option v-for="n in controllableNonTerminusNodes" :key="n.id" :value="n.id">
+                  {{ n._isBranchNode ? `${n.name} (${n._branchName})` : n.name }}
+                </option>
+              </select>
+            </div>
           </div>
 
           <!-- Time range & Period Switcher Slider -->
           <div class="border border-gray-200 rounded-2xl p-4 flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Часові проміжки доби</p>
-              <div class="flex items-center gap-1.5">
-                <button @click="addTimePeriod"
-                        class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-blue-200 text-blue-600 hover:bg-blue-50 transition cursor-pointer"
-                        title="Додати новий проміжок у кінець">
-                  + Додати проміжок
-                </button>
-              </div>
+              <button @click="addTimePeriod"
+                      class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-blue-200 text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                      title="Додати новий проміжок у кінець">
+                + Додати проміжок
+              </button>
             </div>
 
             <!-- Slider across time periods of the day -->
@@ -4334,40 +5456,42 @@ const hierarchicalBranches = computed(() => {
               </div>
             </div>
 
-            <div class="flex items-center gap-2 mt-1">
-              <div class="flex-1">
-                <label class="text-[10px] text-gray-400 mb-0.5 block">Від</label>
-                <input type="time"
-                  :value="fmtTime(timeStart)"
-                  @change="e => onTimeStartChange(e.target.value, e.target)"
-                  @blur="e => onTimeStartChange(e.target.value, e.target)"
-                  class="w-full border border-gray-200 rounded-xl px-2 py-1.5 text-sm font-bold text-gray-800 bg-gray-50 focus:outline-none focus:border-blue-400"/>
+            <div :class="isWideSidebar ? 'grid grid-cols-12 gap-3 items-end mt-1' : 'flex flex-col gap-2.5'">
+              <div class="flex items-center gap-2" :class="isWideSidebar ? 'col-span-6' : 'mt-1'">
+                <div class="flex-1">
+                  <label class="text-[10px] text-gray-400 mb-0.5 block">Від</label>
+                  <input type="time"
+                    :value="fmtTime(timeStart)"
+                    @change="e => onTimeStartChange(e.target.value, e.target)"
+                    @blur="e => onTimeStartChange(e.target.value, e.target)"
+                    class="w-full border border-gray-200 rounded-xl px-2 py-1.5 text-sm font-bold text-gray-800 bg-gray-50 focus:outline-none focus:border-blue-400"/>
+                </div>
+                <span class="text-gray-300 mt-4">—</span>
+                <div class="flex-1">
+                  <label class="text-[10px] text-gray-400 mb-0.5 block">До</label>
+                  <input type="time"
+                    :value="fmtTime(timeEnd)"
+                    @change="e => onTimeEndChange(e.target.value, e.target)"
+                    @blur="e => onTimeEndChange(e.target.value, e.target)"
+                    class="w-full border border-gray-200 rounded-xl px-2 py-1.5 text-sm font-bold text-gray-800 bg-gray-50 focus:outline-none focus:border-blue-400"/>
+                </div>
               </div>
-              <span class="text-gray-300 mt-4">—</span>
-              <div class="flex-1">
-                <label class="text-[10px] text-gray-400 mb-0.5 block">До</label>
-                <input type="time"
-                  :value="fmtTime(timeEnd)"
-                  @change="e => onTimeEndChange(e.target.value, e.target)"
-                  @blur="e => onTimeEndChange(e.target.value, e.target)"
-                  class="w-full border border-gray-200 rounded-xl px-2 py-1.5 text-sm font-bold text-gray-800 bg-gray-50 focus:outline-none focus:border-blue-400"/>
-              </div>
-            </div>
-            <div class="flex items-center justify-between gap-1 flex-wrap">
-              <div class="flex gap-1 flex-wrap">
-                <button v-for="d in [-60,-15,15,60]" :key="d"
-                  @click="shiftTime(d)"
-                  class="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gray-200 text-gray-500 hover:bg-gray-100 transition-colors cursor-pointer"
-                  :title="`${d > 0 ? 'Додати' : 'Відняти'} ${Math.abs(d)} хв до кінця проміжку`">
-                  {{ d > 0 ? '+' : '' }}{{ d }}хв
+              <div class="flex items-center gap-1.5 flex-wrap" :class="isWideSidebar ? 'col-span-6 justify-end pb-1' : 'justify-between gap-1'">
+                <div class="flex gap-1 flex-wrap">
+                  <button v-for="d in [-60,-15,15,60]" :key="d"
+                    @click="shiftTime(d)"
+                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gray-200 text-gray-500 hover:bg-gray-100 transition-colors cursor-pointer"
+                    :title="`${d > 0 ? 'Додати' : 'Відняти'} ${Math.abs(d)} хв до кінця проміжку`">
+                    {{ d > 0 ? '+' : '' }}{{ d }}хв
+                  </button>
+                </div>
+                <button @click="openSplitTimePrompt"
+                  class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                  title="Поділити проміжок">
+                  <SvgIcon name="split" class="w-3.5 h-3" />
+                  <span>Поділити проміжок</span>
                 </button>
               </div>
-              <button @click="openSplitTimePrompt"
-                class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
-                title="Поділити проміжок">
-                <SvgIcon name="split" class="w-3.5 h-3" />
-                <span>Поділити проміжок</span>
-              </button>
             </div>
 
             <!-- Inline prompt asking for exact split time -->
@@ -4404,15 +5528,17 @@ const hierarchicalBranches = computed(() => {
                 Проміжок: <b class="text-gray-700">{{ routePeriods[selectedPeriodIdx]?.period }}</b>
               </span>
             </div>
+            <div :class="isWideSidebar ? 'grid grid-cols-2 gap-2.5' : ''">
             <div v-for="segItem in allSegmentsList" :key="'ps-' + segItem.keyId"
-                 class="mb-2.5 pb-2.5 border-b last:border-0 last:mb-0 last:pb-0 transition-colors"
+                 class="transition-colors"
                  :class="[
+                   isWideSidebar ? 'rounded-xl border p-2.5 flex flex-col justify-between' : 'mb-2.5 pb-2.5 border-b last:border-0 last:mb-0 last:pb-0',
                    segItem.disabled ? 'opacity-60 bg-gray-50/80 rounded-xl px-2.5 py-2 border-gray-200' : '',
                    validationIssues.segmentIssues?.[segItem.toggleId] === 'red' || validationIssues.segmentIssues?.[segItem.id] === 'red'
                      ? 'border-red-400 bg-red-50/30 rounded-xl px-2.5 py-2 border-b-2'
                      : (validationIssues.segmentIssues?.[segItem.toggleId] === 'yellow' || validationIssues.segmentIssues?.[segItem.id] === 'yellow'
                          ? 'border-amber-400 bg-amber-50/30 rounded-xl px-2.5 py-2 border-b-2'
-                         : 'border-gray-100')
+                         : (isWideSidebar ? 'border-gray-200/80 bg-gray-50/30' : 'border-gray-100'))
                  ]">
               <div class="flex items-center justify-between mb-1.5 gap-1.5">
                 <span class="text-xs font-bold truncate flex items-center gap-1.5 min-w-0"
@@ -4425,7 +5551,7 @@ const hierarchicalBranches = computed(() => {
                   <span v-else-if="segItem.isSubBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-violet-100 text-violet-700 shrink-0">Підгілка</span>
                   <span v-else-if="segItem.isBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-purple-100 text-purple-700 shrink-0">Гілка</span>
                   <span v-else-if="segItem.subBadge" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-amber-100 text-amber-800 shrink-0">{{ segItem.subBadge }}</span>
-                  <span class="truncate">{{ segItem.name }}</span>
+                  <span class="truncate" :title="segItem.name">{{ segItem.name }}</span>
                 </span>
                 <div class="flex items-center gap-1 shrink-0">
                   <button v-if="hasFinishedBranches && segItem.hasAlternative"
@@ -4475,84 +5601,89 @@ const hierarchicalBranches = computed(() => {
                 Зупинок: <b class="text-gray-600">{{ segItem.stops ? segItem.stops.length : 0 }}</b>
               </p>
             </div>
-          </div>
-
-          <!-- Branches -->
-          <div v-if="branches.length" class="border border-gray-200 rounded-2xl p-4">
-            <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Альтернативи</p>
-            <div v-for="item in hierarchicalBranches" :key="'pbr-' + item.br.id"
-                 class="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 text-sm gap-2"
-                 :style="item.depth > 0 ? { paddingLeft: (item.depth * 12) + 'px' } : undefined">
-              <span class="font-semibold truncate flex items-center gap-1 min-w-0"
-                    :class="item.br.sections?.[0] && isTargetDisabled(item.br.sections[0].id) ? 'text-gray-400 line-through' : 'text-gray-700'">
-                <span v-if="item.depth > 0" class="text-purple-400 font-bold text-xs shrink-0">↳</span>
-                <span class="truncate">{{ item.br.name }}</span>
-              </span>
-              <div class="flex items-center gap-1 shrink-0">
-                <button v-if="item.br.finished && item.br.sections?.[0]"
-                        @click.stop="handleToggleChain(item.br.sections[0].id)"
-                        class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
-                        :class="isTargetDisabled(item.br.sections[0].id)
-                          ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
-                          : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
-                        :title="isTargetDisabled(item.br.sections[0].id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
-                  </svg>
-                </button>
-                <button v-if="!isViewMode" @click="deleteBranchDirect(item.br)"
-                  title="Видалити альтернативу"
-                  class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                  </svg>
-                </button>
-              </div>
             </div>
           </div>
 
-          <!-- Summary -->
-          <div class="border border-gray-200 rounded-2xl p-3">
-            <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider text-center mb-2">Оборот</p>
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1 text-xs text-gray-700 font-medium flex-wrap">
-                <span>{{ topNode?.name }}</span>
-                <svg class="w-3 h-3 text-gray-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                </svg>
-                <span>{{ bottomNode?.name }}</span>
-                <svg class="w-3 h-3 text-gray-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                  <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                </svg>
-                <span>{{ topNode?.name }}</span>
-              </div>
-              <div class="flex items-center gap-2 text-xs font-bold text-gray-700 shrink-0">
-                <span class="flex items-center gap-0.5">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/>
-                  </svg>
-                  {{ totalStops }}
+          <!-- Branches + Summary Bento Pair -->
+          <div :class="(isDashboardSidebar && branches.length > 0) ? 'grid grid-cols-2 gap-3 items-start' : 'flex flex-col gap-3'">
+            <!-- Branches -->
+            <div v-if="branches.length" class="border border-gray-200 rounded-2xl p-4">
+              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Альтернативи</p>
+              <div v-for="item in hierarchicalBranches" :key="'pbr-' + item.br.id"
+                   class="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 text-sm gap-2"
+                   :style="item.depth > 0 ? { paddingLeft: (item.depth * 12) + 'px' } : undefined">
+                <span class="font-semibold truncate flex items-center gap-1 min-w-0"
+                      :class="item.br.sections?.[0] && isTargetDisabled(item.br.sections[0].id) ? 'text-gray-400 line-through' : 'text-gray-700'">
+                  <span v-if="item.depth > 0" class="text-purple-400 font-bold text-xs shrink-0">↳</span>
+                  <span class="truncate" :title="item.br.name">{{ item.br.name }}</span>
                 </span>
-                <span class="flex items-center gap-0.5">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
-                  </svg>
-                  {{ totalTime }} хв
-                </span>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button v-if="item.br.finished && item.br.sections?.[0]"
+                          @click.stop="handleToggleChain(item.br.sections[0].id)"
+                          class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
+                          :class="isTargetDisabled(item.br.sections[0].id)
+                            ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
+                            : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
+                          :title="isTargetDisabled(item.br.sections[0].id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
+                    </svg>
+                  </button>
+                  <button v-if="!isViewMode" @click="deleteBranchDirect(item.br)"
+                    title="Видалити альтернативу"
+                    class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                  </button>
+                </div>
               </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="border border-gray-200 rounded-2xl p-3.5 flex flex-col gap-2">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Оборот</p>
+                <div class="flex items-center gap-3 text-xs font-bold text-gray-700 shrink-0 tabular-nums">
+                  <span class="inline-flex items-center gap-1" title="Кількість зупинок у колі обороту">
+                    <SvgIcon name="stops" class="w-2.5 h-3.5 text-gray-500" />
+                    <span>{{ totalStops }}</span>
+                  </span>
+                  <span class="inline-flex items-center gap-1" title="Час обороту">
+                    <SvgIcon name="clock" class="w-3.5 h-3.5 text-gray-500" />
+                    <span>{{ totalTime }} хв</span>
+                  </span>
+                </div>
+              </div>
+              <div v-if="turnaroundLoopNames.length > 0"
+                   class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-gray-700 font-semibold leading-snug">
+                <template v-for="(label, idx) in turnaroundLoopNames" :key="'tl-' + idx">
+                  <span class="inline-flex items-center gap-1.5">
+                    <svg v-if="idx > 0" class="w-3 h-3 text-gray-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
+                    </svg>
+                    <span>{{ label }}</span>
+                  </span>
+                </template>
+              </div>
+              <p v-else class="text-xs text-gray-400 italic">Кінцеві не задано</p>
             </div>
           </div>
         </div>
 
         <!-- Footer -->
-        <div class="border-t border-gray-200 p-5 flex flex-col gap-2.5 bg-white shrink-0">
+        <div class="border-t border-gray-200 p-5 bg-white shrink-0"
+             :class="isWideSidebar ? 'flex items-center justify-between gap-3 flex-wrap' : 'flex flex-col gap-2.5'">
           <button v-if="hasBlockingValidationIssues"
                   type="button"
                   @click="isErrorDetailsOpen = true; showIssuesOnCanvas = true"
-                  class="w-full px-3 py-2 rounded-xl border text-left text-[11px] font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
-                  :class="validationIssues.totalErrors > 0
-                    ? 'bg-red-50/70 border-red-200/80 text-red-700 hover:bg-red-50'
-                    : 'bg-amber-50/70 border-amber-200/80 text-amber-800 hover:bg-amber-50'">
+                  class="px-3 py-2 rounded-xl border text-left text-[11px] font-semibold flex items-center justify-between gap-2 transition-colors cursor-pointer"
+                  :class="[
+                    isWideSidebar ? 'flex-1 min-w-[200px]' : 'w-full',
+                    validationIssues.totalErrors > 0
+                      ? 'bg-red-50/70 border-red-200/80 text-red-700 hover:bg-red-50'
+                      : 'bg-amber-50/70 border-amber-200/80 text-amber-800 hover:bg-amber-50'
+                  ]">
             <span class="truncate">Виправте помилки перед збереженням</span>
             <span class="flex items-center gap-2 shrink-0">
               <span v-if="validationIssues.totalErrors > 0" class="inline-flex items-center gap-1 font-bold text-red-600 font-mono">
@@ -4565,18 +5696,22 @@ const hierarchicalBranches = computed(() => {
               </span>
             </span>
           </button>
-          <div class="flex gap-3">
+          <div class="flex gap-3" :class="isWideSidebar ? 'ml-auto shrink-0' : ''">
             <button @click="router.push('/base/route')"
-              class="flex-1 py-3 rounded-xl font-bold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors text-sm cursor-pointer">
+              class="py-3 rounded-xl font-bold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors text-sm cursor-pointer"
+              :class="isWideSidebar ? 'px-5' : 'flex-1'">
               Скасувати
             </button>
             <button @click="saveCurrentRoute"
               :disabled="hasBlockingValidationIssues"
               :title="hasBlockingValidationIssues ? 'Виправте всі червоні та жовті помилки перед збереженням маршруту' : 'Зберегти маршрут'"
-              class="flex-1 py-3 rounded-xl font-bold text-sm transition-all border-none"
-              :class="hasBlockingValidationIssues
-                ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
-                : 'text-white hover:opacity-90 shadow-md cursor-pointer'"
+              class="py-3 rounded-xl font-bold text-sm transition-all border-none"
+              :class="[
+                isWideSidebar ? 'px-6' : 'flex-1',
+                hasBlockingValidationIssues
+                  ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
+                  : 'text-white hover:opacity-90 shadow-md cursor-pointer'
+              ]"
               :style="hasBlockingValidationIssues ? {} : { backgroundColor: routeColor }">
               Зберегти маршрут
             </button>
@@ -4625,55 +5760,59 @@ const hierarchicalBranches = computed(() => {
           <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
             <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3">Параметри ділянки</h3>
             
-            <div class="grid grid-cols-3 gap-3 mb-3">
-              <div>
-                <label class="text-[10px] font-semibold text-gray-500 block mb-1">Час в дорозі</label>
-                <div class="relative">
-                  <input v-model.number="routeGraph.segments[activeSegment.id].travelTime" type="number" min="1"
-                    class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400 pr-6"/>
-                  <span class="absolute right-2 top-1.5 text-xs font-bold text-gray-400">хв</span>
+            <div :class="(isDashboardSidebar && activeSegmentNodes.length > 0) ? 'grid grid-cols-12 gap-4 items-start' : ''">
+              <div class="grid grid-cols-3 gap-3"
+                   :class="(isDashboardSidebar && activeSegmentNodes.length > 0) ? 'col-span-5' : 'mb-3'">
+                <div>
+                  <label class="text-[10px] font-semibold text-gray-500 block mb-1">Час в дорозі</label>
+                  <div class="relative">
+                    <input v-model.number="routeGraph.segments[activeSegment.id].travelTime" type="number" min="1"
+                      class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400 pr-6"/>
+                    <span class="absolute right-2 top-1.5 text-xs font-bold text-gray-400">хв</span>
+                  </div>
+                </div>
+                <div>
+                  <label class="text-[10px] font-semibold text-gray-500 block mb-1">Інтервал від</label>
+                  <input v-model="routeGraph.segments[activeSegment.id].interval" type="text"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400"/>
+                </div>
+                <div>
+                  <label class="text-[10px] font-semibold text-gray-500 block mb-1">Інтервал до</label>
+                  <input v-model="routeGraph.segments[activeSegment.id].intervalMax" type="text"
+                    class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400"/>
                 </div>
               </div>
-              <div>
-                <label class="text-[10px] font-semibold text-gray-500 block mb-1">Інтервал від</label>
-                <input v-model="routeGraph.segments[activeSegment.id].interval" type="text"
-                  class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400"/>
-              </div>
-              <div>
-                <label class="text-[10px] font-semibold text-gray-500 block mb-1">Інтервал до</label>
-                <input v-model="routeGraph.segments[activeSegment.id].intervalMax" type="text"
-                  class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400"/>
-              </div>
-            </div>
 
-            <!-- Control nodes forming this segment -->
-            <div v-if="activeSegmentNodes.length > 0" class="mt-4 pt-4 border-t border-gray-100">
-               <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Контрольні точки ділянки</h4>
-               <div v-for="node in activeSegmentNodes" :key="'cn-' + node.id"
-                    class="mt-2 flex items-center gap-1 pb-1.5 border-b-2 transition-colors"
-                    :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                      ? 'border-red-500'
-                      : 'border-transparent'">
-                 <span class="text-xs font-medium w-1/3 truncate"
-                       :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                         ? 'text-red-600 font-bold underline decoration-red-500 decoration-2 underline-offset-2'
-                         : ''"
-                       :title="node.name">{{ node.name }}</span>
-                 <StopSelector 
-                   :model-value="routeGraph.nodes[node.id]?.realId" 
-                   :stops="availableStops" 
-                   @create="name => createNewStopForNode(node.id, name)"
-                   @update:modelValue="id => assignRealStopToNode(node.id, id)"
-                 />
-                 <button v-if="!isViewMode && isNodeDeletableInSegment(node)"
-                         @click.stop="openDeleteSegmentModal(activeSegment.id, node.id)"
-                         class="shrink-0 text-gray-300 hover:text-red-500 hover:bg-red-50 p-1 rounded-lg transition-colors cursor-pointer"
-                         :title="`Видалити контрольну точку «${node.name}»`">
-                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                   </svg>
-                 </button>
-               </div>
+              <!-- Control nodes forming this segment -->
+              <div v-if="activeSegmentNodes.length > 0"
+                   :class="isDashboardSidebar ? 'col-span-7 border-l border-gray-100 pl-4' : 'mt-4 pt-4 border-t border-gray-100'">
+                 <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Контрольні точки ділянки</h4>
+                 <div v-for="node in activeSegmentNodes" :key="'cn-' + node.id"
+                      class="mt-2 flex items-center gap-1 pb-1.5 border-b-2 transition-colors"
+                      :class="validationIssues.nodeIssues?.[node.id] === 'red'
+                        ? 'border-red-500'
+                        : 'border-transparent'">
+                   <span class="text-xs font-medium w-1/3 truncate"
+                         :class="validationIssues.nodeIssues?.[node.id] === 'red'
+                           ? 'text-red-600 font-bold underline decoration-red-500 decoration-2 underline-offset-2'
+                           : ''"
+                         :title="node.name">{{ node.name }}</span>
+                   <StopSelector 
+                     :model-value="routeGraph.nodes[node.id]?.realId" 
+                     :stops="availableStops" 
+                     @create="name => createNewStopForNode(node.id, name)"
+                     @update:modelValue="id => assignRealStopToNode(node.id, id)"
+                   />
+                   <button v-if="!isViewMode && isNodeDeletableInSegment(node)"
+                           @click.stop="openDeleteSegmentModal(activeSegment.id, node.id)"
+                           class="shrink-0 text-gray-300 hover:text-red-500 hover:bg-red-50 p-1 rounded-lg transition-colors cursor-pointer"
+                           :title="`Видалити контрольну точку «${node.name}»`">
+                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                     </svg>
+                   </button>
+                 </div>
+              </div>
             </div>
           </div>
 
@@ -4684,13 +5823,15 @@ const hierarchicalBranches = computed(() => {
               <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{{ (activeSegment.unifiedStops || activeSegment.stops).length }}</span>
             </div>
             
-            <div class="p-2 overflow-y-auto flex-1">
+            <div class="p-3 overflow-y-auto flex-1">
               <div v-if="(activeSegment.unifiedStops || activeSegment.stops).length === 0" class="p-4 text-center text-gray-400 text-sm font-medium">
                 Немає зупинок. Додайте їх на схемі.
               </div>
+              <div v-else :class="isWideSidebar ? 'grid grid-cols-2 gap-2.5 content-start' : 'flex flex-col gap-2'">
               <template v-for="(stop, sIdx) in (activeSegment.unifiedStops || activeSegment.stops)" :key="stop.id">
                 <div v-if="activeSegment.unifiedStops && sIdx === activeSegment.stops.length" 
-                     class="flex justify-center my-3 relative">
+                     class="flex justify-center my-2 relative"
+                     :class="isWideSidebar ? 'col-span-2' : ''">
                   <div class="absolute inset-0 flex items-center" aria-hidden="true">
                     <div class="w-full border-t border-blue-200/60 border-dashed"></div>
                   </div>
@@ -4699,7 +5840,7 @@ const hierarchicalBranches = computed(() => {
                     <span class="text-[10px] font-bold uppercase tracking-wider">Злиття</span>
                   </div>
                 </div>
-                <div class="mb-2 p-3 rounded-xl group relative border transition-colors"
+                <div class="p-3 rounded-xl group relative border transition-colors"
                      :class="validationIssues.stopIssues?.[stop.id] === 'red'
                        ? 'bg-red-50/40 border-red-200 border-b-2 border-b-red-500'
                        : (validationIssues.stopIssues?.[stop.id] === 'yellow'
@@ -4743,6 +5884,7 @@ const hierarchicalBranches = computed(() => {
                 </div>
               </div>
               </template>
+              </div>
             </div>
           </div>
 
