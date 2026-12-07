@@ -979,8 +979,30 @@ function handleGlobalKeydown(e) {
   }
 }
 
+const validationTriggerRef = ref(null);
+const validationPillWidth = ref(0);
+let validationPillObserver = null;
+
+function syncValidationPillWidth() {
+  const el = validationTriggerRef.value;
+  validationPillWidth.value = el ? el.offsetWidth : 0;
+}
+
+watch(validationTriggerRef, (el, prev) => {
+  if (validationPillObserver) {
+    if (prev) validationPillObserver.unobserve(prev);
+    if (el) validationPillObserver.observe(el);
+  }
+  syncValidationPillWidth();
+});
+
 onMounted(() => {
   window.addEventListener('keydown', handleGlobalKeydown, true);
+  if (typeof ResizeObserver !== 'undefined') {
+    validationPillObserver = new ResizeObserver(() => syncValidationPillWidth());
+    if (validationTriggerRef.value) validationPillObserver.observe(validationTriggerRef.value);
+  }
+  syncValidationPillWidth();
   if (isViewMode.value) {
     isEditable.value = false;
     isBranchMode.value = false;
@@ -993,6 +1015,10 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', handleGlobalKeydown, true);
+  if (validationPillObserver) {
+    validationPillObserver.disconnect();
+    validationPillObserver = null;
+  }
   if (miniMap) {
     miniMap.remove();
     miniMap = null;
@@ -1021,18 +1047,11 @@ const activeChainAnalysis = computed(() => {
 });
 
 const periodChainAnalyses = computed(() => {
-  const originId = routeGraph.value?.originNodeId || routeGraph.value?.startNodeId;
   return routePeriods.value.map((pt, pIdx) => {
     if (pIdx === selectedPeriodIdx.value && activeChainAnalysis.value) {
       return activeChainAnalysis.value;
     }
-    return analyzeRouteChains(
-      nodes.value,
-      segments.value,
-      branches.value,
-      pt.disabledIds || [],
-      originId
-    );
+    return analyzeGraphForPeriod(routeGraph.value, pt, traversedData.value);
   });
 });
 
@@ -1430,32 +1449,101 @@ function isDepotAllowedForPeriod(nodeId, periodIdx = selectedPeriodIdx.value) {
   return Boolean(gNode?.isDepot || getStopType(gNode?.realId) === 'depo');
 }
 
+/**
+ * Sets or removes `nodeId` in a period object's `allowedDepotNodeIds` list cleanly.
+ */
+function setDepotAllowedInPeriodObj(periodObj, nodeId, allowed) {
+  if (!periodObj) return;
+  const key = String(nodeId);
+  const baseList = Array.isArray(periodObj.allowedDepotNodeIds)
+    ? periodObj.allowedDepotNodeIds.map(String)
+    : getDefaultDepotNodeIds(routeGraph.value);
+  periodObj.allowedDepotNodeIds = allowed
+    ? (baseList.includes(key) ? baseList : [...baseList, key])
+    : baseList.filter(id => id !== key);
+}
+
 function toggleDepotForPeriod(nodeId) {
   const p = routePeriods.value[selectedPeriodIdx.value];
   if (!p || nodeId === null || nodeId === undefined) return;
   if (isNodeDisabledForPeriod(nodeId, selectedPeriodIdx.value)) return;
-  const key = String(nodeId);
   const currentlyAllowed = isDepotAllowedForPeriod(nodeId);
   takeSnapshot('Випуск з депо на кінцеву', {
     nodeId,
     period: p.period,
     allowed: !currentlyAllowed
   });
-  const baseList = Array.isArray(p.allowedDepotNodeIds)
-    ? p.allowedDepotNodeIds.map(String)
-    : getDefaultDepotNodeIds(routeGraph.value);
-  if (currentlyAllowed) {
-    p.allowedDepotNodeIds = baseList.filter(id => id !== key);
-  } else if (!baseList.includes(key)) {
-    p.allowedDepotNodeIds = [...baseList, key];
-  } else {
-    p.allowedDepotNodeIds = baseList;
-  }
+  setDepotAllowedInPeriodObj(p, nodeId, !currentlyAllowed);
   if (isSeparateSchedules.value && p.__intervalIdx !== undefined && intervalPeriods.value[p.__intervalIdx]) {
     intervalPeriods.value[p.__intervalIdx].allowedDepotNodeIds = [...p.allowedDepotNodeIds];
     saveActivePeriodSegments();
     rebuildUnifiedFromSplitSchedules();
   }
+}
+
+/**
+ * Toggles depot release (zero-run) for a terminus in a specific table period column,
+ * splitting interval periods via Copy-on-Write if a travel column spans a partial interval.
+ */
+function handleTableToggleNodeDepot(kind, colIdx, nodeId) {
+  if (nodeId === null || nodeId === undefined) return;
+  if (!isSeparateSchedules.value) {
+    const p = routePeriods.value[colIdx];
+    if (!p || isNodeDisabledForPeriod(nodeId, colIdx)) return;
+    const currentlyAllowed = isDepotAllowedForPeriod(nodeId, colIdx);
+    takeSnapshot('Випуск з депо на кінцеву в таблиці', {
+      kind,
+      colIdx,
+      nodeId,
+      period: p.period,
+      allowed: !currentlyAllowed
+    });
+    setDepotAllowedInPeriodObj(p, nodeId, !currentlyAllowed);
+    return;
+  }
+
+  const tp = travelPeriods.value[colIdx];
+  if (!tp) return;
+  const slices = routePeriods.value
+    .map((p, idx) => ({ idx, p }))
+    .filter(item => item.p.__travelIdx === colIdx);
+  const activeSlices = slices.filter(({ idx }) => !isNodeDisabledForPeriod(nodeId, idx));
+  if (activeSlices.length === 0) return;
+
+  const nextAllowed = !activeSlices.every(({ idx }) => isDepotAllowedForPeriod(nodeId, idx));
+  takeSnapshot('Випуск з депо на кінцеву в таблиці', {
+    kind,
+    colIdx,
+    nodeId,
+    period: tp.period,
+    allowed: nextAllowed
+  });
+
+  const { start: tpStart, end: tpEnd } = parsePeriodRange(tp.period);
+  let i = 0;
+  while (i < intervalPeriods.value.length) {
+    const ip = intervalPeriods.value[i];
+    const { start: ipStart, end: ipEnd } = parsePeriodRange(ip.period);
+    if (ipEnd <= tpStart || ipStart >= tpEnd) {
+      i++;
+      continue;
+    }
+    if (ipStart < tpStart || ipEnd > tpEnd) {
+      i = ensureExactSliceBoundaryInList(
+        intervalPeriods.value,
+        i,
+        Math.max(ipStart, tpStart),
+        Math.min(ipEnd, tpEnd)
+      );
+    }
+    const targetIp = intervalPeriods.value[i];
+    const tb = parsePeriodRange(targetIp.period);
+    if (tb.start >= tpStart && tb.end <= tpEnd) {
+      setDepotAllowedInPeriodObj(targetIp, nodeId, nextAllowed);
+    }
+    i++;
+  }
+  rebuildUnifiedFromSplitSchedules();
 }
 
 function migratePeriodDepotNodeId(oldId, newId, autoEnableIfDepot = false) {
@@ -1515,6 +1603,25 @@ const depotCount = computed(() => {
 });
 
 const isTableViewOpen = ref(false);
+const TABLE_SCALE_MIN = 0.7;
+const TABLE_SCALE_MAX = 1.5;
+const TABLE_SCALE_STEP = 0.1;
+const tableScale = ref(1);
+const tableScalePct = computed(() => Math.round(tableScale.value * 100));
+
+function clampTableScale(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 1;
+  return Math.max(TABLE_SCALE_MIN, Math.min(TABLE_SCALE_MAX, Math.round(n * 10) / 10));
+}
+
+function stepTableScale(delta) {
+  tableScale.value = clampTableScale(tableScale.value + delta);
+}
+
+function resetTableScale() {
+  tableScale.value = 1;
+}
 
 function enterEditMode() {
   isViewMode.value = false;
@@ -1556,13 +1663,14 @@ function saveCurrentRoute() {
   const clonedGraph = JSON.parse(JSON.stringify(routeGraph.value));
 
   const periodTimes = routePeriods.value.map((p, idx) => {
-    const disabledSet = periodChainAnalyses.value[idx]?.disabledNodeIds || new Set();
+    const analysis = periodChainAnalyses.value[idx];
+    const disabledSet = analysis?.disabledNodeIds || new Set();
     const rawAllowed = Array.isArray(p.allowedDepotNodeIds)
       ? [...p.allowedDepotNodeIds]
       : getDefaultDepotNodeIds(clonedGraph);
     return {
       period: p.period,
-      travelTime: p.travelTime || turnaround,
+      travelTime: analysis?.dynamicTotalTime ?? p.travelTime ?? turnaround,
       interval: p.interval || '16',
       intervalMax: p.intervalMax || '20',
       segmentsData: p.segmentsData ? JSON.parse(JSON.stringify(p.segmentsData)) : undefined,
@@ -3607,6 +3715,26 @@ function removeStopFromSeg(seg, stopOrIdx) {
   }
 }
 
+/**
+ * Checks whether a new control point can be inserted right after the sidebar stop.
+ */
+function canInsertControlAfterSegStop(seg, sIdx) {
+  if (isViewMode.value || !seg || seg.isBranch) return false;
+  const ownStops = seg.stops || [];
+  return sIdx >= 0 && sIdx < ownStops.length;
+}
+
+/**
+ * Inserts a control point immediately after the given intermediate stop on the active segment.
+ */
+function insertControlAfterSegStop(seg, sIdx) {
+  if (!canInsertControlAfterSegStop(seg, sIdx)) return;
+  const segIdx = segments.value.findIndex(s => String(s.id) === String(seg.id));
+  if (segIdx === -1) return;
+  const side = seg.side || 'right';
+  addControlNode(side, segIdx, 'before', sIdx + 1, null);
+}
+
 function closeSegmentEditor() {
   const query = { ...route.query };
   delete query.segmentId;
@@ -3763,7 +3891,7 @@ const hierarchicalBranches = computed(() => {
     <!-- ════════════════════════════════════════
          CANVAS AREA
     ════════════════════════════════════════ -->
-    <div class="flex-1 relative overflow-hidden">
+    <div class="flex-1 relative overflow-hidden bg-white">
 
       <!-- Creation Wizard (when creating a new route) -->
       <RouteCreateWizard
@@ -3784,12 +3912,16 @@ const hierarchicalBranches = computed(() => {
         </svg>
       </div>
 
-      <!-- Canvas (hidden while Table View is active in Constructor Mode) -->
+      <!-- Canvas (kept gently blurred beneath Table View in Constructor Mode for frosted depth) -->
       <RouteCanvas
-        v-show="isViewMode || !isTableViewOpen"
+        v-show="!showCreateWizard"
         ref="canvasRef"
         class="transition-all duration-300 ease-in-out"
-        :class="isRotatingAnim ? 'no-structural-anim blur-[6px] scale-[0.99]' : 'blur-0 scale-100'"
+        :class="isRotatingAnim
+          ? 'no-structural-anim blur-[6px] scale-[0.99]'
+          : (!isViewMode && isTableViewOpen
+              ? 'pointer-events-none blur-[7px] opacity-45 scale-[0.995]'
+              : 'blur-0 opacity-100 scale-100')"
         :route-data="routeData"
         :is-branch-mode="isViewMode ? false : isBranchMode"
         :is-chain-toggle-mode="isViewMode ? false : isChainToggleMode"
@@ -3812,6 +3944,7 @@ const hierarchicalBranches = computed(() => {
       />
 
       <!-- Constructor Table Workspace (Full-parity alternative to SVG Diagram) -->
+      <Transition name="table-workspace">
       <RouteTableView
         v-if="!isViewMode && isTableViewOpen"
         class="absolute inset-0 z-40"
@@ -3839,6 +3972,9 @@ const hierarchicalBranches = computed(() => {
         :active-chain-analysis="activeChainAnalysis"
         :first-terminus="firstTerminus"
         :all-route-control-nodes="allRouteControlNodes"
+        :validation-pill-width="validationPillWidth"
+        :table-scale="tableScale"
+        @update:table-scale="val => tableScale = clampTableScale(val)"
         @close="isTableViewOpen = false"
         @undo="performUndo"
         @redo="performRedo"
@@ -3855,6 +3991,7 @@ const hierarchicalBranches = computed(() => {
         @update-segment-travel="handleTableUpdateSegTravel"
         @update-node-wait="handleTableUpdateNodeWait"
         @toggle-node-lunch="handleTableToggleNodeLunch"
+        @toggle-node-depot="handleTableToggleNodeDepot"
         @toggle-chain-in-period="handleTableToggleChainInPeriod"
         @add-node="handleTableAddNode"
         @delete-segment="(segId, nodeId) => openDeleteSegmentModal(segId, nodeId)"
@@ -3871,6 +4008,7 @@ const hierarchicalBranches = computed(() => {
         @delete-branch="deleteBranchDirect"
         @focus-in-diagram="handleTableFocusDiagram"
       />
+      </Transition>
 
       <!-- 180° Rotation Blur Overlay -->
       <transition
@@ -4390,8 +4528,9 @@ const hierarchicalBranches = computed(() => {
               </div>
             </div>
 
-            <!-- Row 2: Modes Pill (Branch, Chain Toggle, Edit Visibility - hidden in Table View) -->
-            <div v-if="!isTableViewOpen" class="flex items-center">
+            <!-- Row 2: Modes Pill (Diagram) or Zoom Pill (Table View) -->
+            <Transition name="pill-swap" mode="out-in">
+            <div v-if="!isTableViewOpen" key="modes-pill" class="flex items-center">
               <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1.5">
                 <!-- Branch Toggle -->
                 <button @click="isBranchMode = !isBranchMode; if (isBranchMode) { isEditable = true; isChainToggleMode = false; }"
@@ -4426,6 +4565,42 @@ const hierarchicalBranches = computed(() => {
                 </button>
               </div>
             </div>
+
+            <!-- Row 2 (Table View): Table Zoom Pill (+, -, %) -->
+            <div v-else key="zoom-pill" class="flex items-center">
+              <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1">
+                <button type="button"
+                        @click="stepTableScale(TABLE_SCALE_STEP)"
+                        :disabled="tableScale >= TABLE_SCALE_MAX - 0.001"
+                        class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
+                        :class="tableScale >= TABLE_SCALE_MAX - 0.001 ? 'border-gray-200/60 text-gray-300 cursor-not-allowed' : 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs'"
+                        title="Збільшити масштаб таблиці">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+                <button type="button"
+                        @click="stepTableScale(-TABLE_SCALE_STEP)"
+                        :disabled="tableScale <= TABLE_SCALE_MIN + 0.001"
+                        class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
+                        :class="tableScale <= TABLE_SCALE_MIN + 0.001 ? 'border-gray-200/60 text-gray-300 cursor-not-allowed' : 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs'"
+                        title="Зменшити масштаб таблиці">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M5 12h14" />
+                  </svg>
+                </button>
+                <button type="button"
+                        @click="resetTableScale"
+                        class="h-7 px-2.5 rounded-full border text-[11px] font-bold tabular-nums leading-none flex items-center justify-center transition-all cursor-pointer"
+                        :class="tableScalePct !== 100
+                          ? 'border-gray-300 bg-gray-100/90 text-gray-900 hover:bg-gray-200/80 shadow-xs'
+                          : 'border-transparent bg-transparent text-gray-600 hover:bg-gray-50'"
+                        title="Скинути масштаб на 100%">
+                  {{ tableScalePct }}%
+                </button>
+              </div>
+            </div>
+            </Transition>
           </div>
         </div>
 
@@ -4547,8 +4722,9 @@ const hierarchicalBranches = computed(() => {
           </div>
         </transition>
 
-        <button @click="isErrorDetailsOpen = !isErrorDetailsOpen"
-                class="flex items-center gap-3 px-3.5 py-2 rounded-2xl shadow-lg border border-gray-200/90 backdrop-blur-md transition-all hover:scale-105 active:scale-95 cursor-pointer bg-white/95 hover:bg-white text-gray-800">
+        <button ref="validationTriggerRef"
+                @click="isErrorDetailsOpen = !isErrorDetailsOpen"
+                class="h-[34px] flex items-center gap-3 px-3.5 rounded-full bg-white/75 hover:bg-white/95 backdrop-blur-md border border-gray-300/60 shadow-[0_4px_16px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.75)] transition-all hover:scale-105 active:scale-95 cursor-pointer text-gray-800">
           <div v-if="validationIssues.redErrors.length > 0" class="flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
             <span class="text-xs font-bold text-red-600 font-mono leading-none">{{ validationIssues.redErrors.length }}</span>
@@ -4917,10 +5093,11 @@ const hierarchicalBranches = computed(() => {
 
       <!-- ── Table View Modal in Read-Only View Mode ("Табличний вигляд") ── -->
       <Teleport to="body">
+        <Transition name="modal-fade">
         <div v-if="isViewMode && isTableViewOpen"
              class="fixed inset-0 z-[210] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 md:p-6"
              @click.self="isTableViewOpen = false">
-          <div class="bg-white rounded-3xl shadow-2xl w-full max-w-[95vw] h-[90vh] border border-gray-200 overflow-hidden flex flex-col">
+          <div class="modal-card bg-white rounded-3xl shadow-2xl w-full max-w-[95vw] h-[90vh] border border-gray-200 overflow-hidden flex flex-col">
             <RouteTableView
               :route-graph="routeGraph"
               :nodes="nodes"
@@ -4946,12 +5123,15 @@ const hierarchicalBranches = computed(() => {
               :active-chain-analysis="activeChainAnalysis"
               :first-terminus="firstTerminus"
               :all-route-control-nodes="allRouteControlNodes"
+              :table-scale="tableScale"
+              @update:table-scale="val => tableScale = clampTableScale(val)"
               @close="isTableViewOpen = false"
               @edit-route="isTableViewOpen = false; enterEditMode()"
               @select-period="selectPeriodByIndex"
             />
           </div>
         </div>
+        </Transition>
       </Teleport>
 
     </div>
@@ -5125,8 +5305,9 @@ const hierarchicalBranches = computed(() => {
       <!-- Scrollable content wrapper -->
       <div class="flex-1 overflow-y-auto flex flex-col">
       
-      <!-- MAIN CONSTRUCTOR PANEL -->
-      <template v-if="!activeSegment">
+      <!-- MAIN CONSTRUCTOR PANEL vs SEGMENT EDITOR PANEL -->
+      <Transition name="sidebar-swap" mode="out-in">
+      <div v-if="!activeSegment || isTableViewOpen" key="main-panel" class="flex-1 flex flex-col">
         <div class="p-6 flex-1 flex flex-col gap-3">
           <h1 class="text-2xl font-bold italic text-gray-900">
             {{ routeTransportType === 'bus' ? 'Автобусний маршрут' : 'Тролейбусний маршрут' }}
@@ -5377,7 +5558,7 @@ const hierarchicalBranches = computed(() => {
                            class="w-3.5 h-3.5 rounded border-gray-300 shrink-0 disabled:cursor-not-allowed"
                            :style="{ accentColor: routeColor }"/>
                     <SvgIcon name="depot" class="w-3.5 h-3 shrink-0 transition-colors"
-                             :class="isDepotAllowedForPeriod(node.id) ? 'text-gray-800' : 'text-gray-400'" />
+                             :class="isDepotAllowedForPeriod(node.id) ? 'text-emerald-600' : 'text-gray-400'" />
                     <span class="text-[11px] font-semibold truncate transition-colors"
                           :class="isDepotAllowedForPeriod(node.id) ? 'text-gray-900' : 'text-gray-500'">
                       Випуск (нульовий рейс)
@@ -5408,7 +5589,8 @@ const hierarchicalBranches = computed(() => {
           </div>
 
           <!-- Time range & Period Switcher Slider -->
-          <div class="border border-gray-200 rounded-2xl p-4 flex flex-col gap-2.5">
+          <Transition name="pill-swap">
+          <div v-if="!isTableViewOpen" class="border border-gray-200 rounded-2xl p-4 flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Часові проміжки доби</p>
               <button @click="addTimePeriod"
@@ -5519,9 +5701,11 @@ const hierarchicalBranches = computed(() => {
               </div>
             </div>
           </div>
+          </Transition>
 
           <!-- Segments -->
-          <div class="border border-gray-200 rounded-2xl p-4">
+          <Transition name="pill-swap">
+          <div v-if="!isTableViewOpen" class="border border-gray-200 rounded-2xl p-4">
             <div class="flex items-center justify-between mb-3">
               <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Ділянки маршруту</p>
               <span v-if="hasFinishedBranches" class="text-[9px] font-bold text-gray-400">
@@ -5603,11 +5787,13 @@ const hierarchicalBranches = computed(() => {
             </div>
             </div>
           </div>
+          </Transition>
 
           <!-- Branches + Summary Bento Pair -->
-          <div :class="(isDashboardSidebar && branches.length > 0) ? 'grid grid-cols-2 gap-3 items-start' : 'flex flex-col gap-3'">
+          <div :class="(isDashboardSidebar && !isTableViewOpen && branches.length > 0) ? 'grid grid-cols-2 gap-3 items-start' : 'flex flex-col gap-3'">
             <!-- Branches -->
-            <div v-if="branches.length" class="border border-gray-200 rounded-2xl p-4">
+            <Transition name="pill-swap">
+            <div v-if="branches.length && !isTableViewOpen" class="border border-gray-200 rounded-2xl p-4">
               <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Альтернативи</p>
               <div v-for="item in hierarchicalBranches" :key="'pbr-' + item.br.id"
                    class="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 text-sm gap-2"
@@ -5639,6 +5825,7 @@ const hierarchicalBranches = computed(() => {
                 </div>
               </div>
             </div>
+            </Transition>
 
             <!-- Summary -->
             <div class="border border-gray-200 rounded-2xl p-3.5 flex flex-col gap-2">
@@ -5717,10 +5904,10 @@ const hierarchicalBranches = computed(() => {
             </button>
           </div>
         </div>
-      </template>
+      </div>
 
       <!-- SEGMENT EDITOR PANEL -->
-      <template v-else>
+      <div v-else key="segment-panel" class="flex-1 flex flex-col">
         <div class="p-6 flex-1 flex flex-col gap-5 bg-gray-50">
           
           <button @click="closeSegmentEditor"
@@ -5847,26 +6034,37 @@ const hierarchicalBranches = computed(() => {
                            ? 'bg-amber-50/40 border-amber-200 border-b-2 border-b-amber-400'
                            : 'bg-gray-50 border-gray-100')">
                 
-                <div class="flex items-center justify-between mb-2">
-                  <div class="text-xs font-bold text-gray-800 flex items-center gap-1.5">
-                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px]"
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="text-xs font-bold text-gray-800 flex items-center gap-1.5 min-w-0 flex-1">
+                    <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0"
                           :class="validationIssues.stopIssues?.[stop.id] === 'red'
                             ? 'bg-red-100 text-red-600'
                             : (validationIssues.stopIssues?.[stop.id] === 'yellow'
                                 ? 'bg-amber-100 text-amber-700'
                                 : 'bg-blue-100 text-blue-600')">{{ sIdx + 1 }}</span>
-                    <span :class="validationIssues.stopIssues?.[stop.id] === 'red'
+                    <span class="leading-snug break-words"
+                          :class="validationIssues.stopIssues?.[stop.id] === 'red'
                             ? 'underline decoration-red-500 decoration-2 underline-offset-4 text-red-700'
                             : (validationIssues.stopIssues?.[stop.id] === 'yellow'
                                 ? 'underline decoration-amber-400 decoration-2 underline-offset-4 text-amber-800'
-                                : '')">
+                                : '')"
+                          :title="stop.name">
                       {{ stop.name }}
                     </span>
                   </div>
-                  <button @click="removeStopFromSeg(activeSegment, stop)"
-                          class="text-gray-400 hover:text-red-500 transition-colors p-1" title="Видалити зупинку">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
-                  </button>
+                  <div class="flex items-center gap-1 shrink-0">
+                    <button v-if="canInsertControlAfterSegStop(activeSegment, sIdx)"
+                            type="button"
+                            @click.stop="insertControlAfterSegStop(activeSegment, sIdx)"
+                            class="text-gray-400 hover:text-blue-600 hover:bg-blue-50/70 rounded-full transition-colors p-1 cursor-pointer flex items-center justify-center"
+                            title="Вставити КТ після зупинки">
+                      <SvgIcon name="plus" class="w-4 h-4" />
+                    </button>
+                    <button @click="removeStopFromSeg(activeSegment, stop)"
+                            class="text-gray-400 hover:text-red-500 transition-colors p-1 cursor-pointer" title="Видалити зупинку">
+                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                    </button>
+                  </div>
                 </div>
 
                 <div class="mt-2">
@@ -5889,7 +6087,8 @@ const hierarchicalBranches = computed(() => {
           </div>
 
         </div>
-      </template>
+      </div>
+      </Transition>
       </div>
     </div>
 
@@ -5916,5 +6115,67 @@ const hierarchicalBranches = computed(() => {
 .diamond-rotate-once-180 {
   transform: rotate(45deg);
   animation: diamondRotateOnce180 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.table-workspace-enter-active {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.table-workspace-leave-active {
+  transition: opacity 160ms ease-in, transform 160ms ease-in;
+}
+.table-workspace-enter-from {
+  opacity: 0;
+  transform: translateY(8px) scale(0.99);
+}
+.table-workspace-leave-to {
+  opacity: 0;
+  transform: translateY(5px) scale(0.994);
+}
+
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 200ms ease-out;
+}
+.modal-fade-enter-active .modal-card,
+.modal-fade-leave-active .modal-card {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+.modal-fade-enter-from .modal-card {
+  opacity: 0;
+  transform: translateY(10px) scale(0.975);
+}
+.modal-fade-leave-to .modal-card {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+}
+
+.pill-swap-enter-active,
+.pill-swap-leave-active {
+  transition: opacity 130ms ease-out, transform 130ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pill-swap-enter-from {
+  opacity: 0;
+  transform: translateY(3px) scale(0.96);
+}
+.pill-swap-leave-to {
+  opacity: 0;
+  transform: translateY(-3px) scale(0.96);
+}
+
+.sidebar-swap-enter-active,
+.sidebar-swap-leave-active {
+  transition: opacity 160ms ease-out, transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sidebar-swap-enter-from {
+  opacity: 0;
+  transform: translateX(8px);
+}
+.sidebar-swap-leave-to {
+  opacity: 0;
+  transform: translateX(-6px);
 }
 </style>

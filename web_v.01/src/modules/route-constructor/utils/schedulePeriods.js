@@ -42,9 +42,9 @@ export function snapshotGraphNodeWaits(graphObj) {
 /**
  * Computes loop chain analysis for an arbitrary period entry without mutating routeGraph.
  */
-export function analyzeGraphForPeriod(routeGraph, periodEntry) {
+export function analyzeGraphForPeriod(routeGraph, periodEntry, preTraversed = null) {
   if (!routeGraph || !routeGraph.nodes || !routeGraph.segments) return null;
-  const { nodes, segments, branches } = traverseGraph(routeGraph);
+  const { nodes, segments, branches } = preTraversed || traverseGraph(routeGraph);
   const segData = periodEntry?.segmentsData || periodEntry?.segmentsTravelData || {};
   const nodeWaits = periodEntry?.nodeWaits || {};
 
