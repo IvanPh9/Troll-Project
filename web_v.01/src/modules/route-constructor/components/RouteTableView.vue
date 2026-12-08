@@ -297,6 +297,17 @@
 
                 <div class="w-full flex flex-col items-center shrink-0">
                   <div class="w-full overflow-hidden transition-[height,margin] duration-200 ease-out flex items-center justify-center"
+                       :class="expandedStopKeys.has(row.rowKey) ? 'h-[14px] mb-[5px]' : 'h-0 mb-0'">
+                    <button type="button"
+                            @click="row.isBranch
+                              ? $emit('add-branch', null, row.branchId, row.sectionIdx > 0 ? row.sectionStartNodeId : null, null)
+                              : $emit('add-branch', row.segIdx, null, null, null)"
+                            class="w-full flex items-center justify-center text-[#526078] hover:text-[#111827] transition-colors cursor-pointer"
+                            :title="row.isBranch ? 'Створити субальтернативу' : 'Створити альтернативу'">
+                      <SvgIcon name="branch" class="w-[11.5px] h-[11px]" />
+                    </button>
+                  </div>
+                  <div class="w-full overflow-hidden transition-[height,margin] duration-200 ease-out flex items-center justify-center"
                        :class="expandedStopKeys.has(row.rowKey) ? 'h-[16px] mb-[5px]' : 'h-0 mb-0'">
                     <button type="button"
                             @click="$emit('add-stop', row.segId, row.isBranch, -1, null, row.branchId)"
@@ -336,13 +347,18 @@
                 <!-- Pass-through Ancestor Vertical Guide Rails -->
                 <div v-for="anc in renderedRowRails[rIdx]?.passThroughCols || []"
                      :key="'anc-' + row.rowKey + '-' + anc.col"
-                     class="absolute w-[4px] opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: anc.leftPx + 'px', top: '0px', bottom: '0px', backgroundColor: routeColor }"></div>
+                     class="absolute opacity-30 z-[8] pointer-events-none"
+                     :style="{ left: anc.leftPx + 'px', width: anc.widthPx + 'px', top: '0px', bottom: '0px', backgroundColor: routeColor }"></div>
 
                 <!-- Top Continuation Stem (when resuming a column after sub-rows) -->
                 <div v-if="renderedRowRails[rIdx]?.continuesFromAboveRail"
-                     class="absolute w-[4px] opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', top: '0px', height: '21px', backgroundColor: routeColor }"></div>
+                     class="absolute opacity-30 z-[8] pointer-events-none"
+                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '0px', height: '21px', backgroundColor: routeColor }"></div>
+
+                <!-- Bottom Continuation Stem (when column branches before continuing or forking below) -->
+                <div v-if="renderedRowRails[rIdx]?.continuesBelowRail"
+                     class="absolute opacity-30 z-[8] pointer-events-none"
+                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '21px', bottom: '0px', backgroundColor: routeColor }"></div>
 
                 <!-- Smooth Fork Curve (ONLY on first section of a branch/sub-branch) -->
                 <svg v-if="renderedRowRails[rIdx]?.forkCurve"
@@ -352,11 +368,7 @@
                      height="25"
                      :viewBox="'0 0 ' + renderedRowRails[rIdx].forkCurve.svgWidth + ' 25'">
                   <path :d="renderedRowRails[rIdx].forkCurve.path"
-                        fill="none"
-                        :stroke="renderedRowRails[rIdx].forkCurve.unfinished ? '#ef4444' : routeColor"
-                        stroke-width="4"
-                        stroke-linecap="round"
-                        :stroke-dasharray="renderedRowRails[rIdx].forkCurve.unfinished ? '5 3.5' : undefined" />
+                        :fill="routeColor" />
                 </svg>
 
                 <!-- Active Column Vertical Route Stripe (`z-[10]`, strictly above row dividers) -->
@@ -389,21 +401,20 @@
                                class="w-[17px] h-[14px] text-black shrink-0 mt-[3px]" />
 
                       <span class="text-[14.5px] font-bold leading-[18px] text-[#111827] whitespace-normal break-words min-w-0"
-                            :title="row.targetHint ? `${row.fromLabel} → ${row.toLabel} (${row.targetHint})` : `${row.fromLabel} → ${row.toLabel}`">
+                            :title="row.toLabel ? (row.targetHint ? `${row.fromLabel} → ${row.toLabel} (${row.targetHint})` : `${row.fromLabel} → ${row.toLabel}`) : (row.targetHint ? `${row.fromLabel} (${row.targetHint})` : row.fromLabel)">
                         <template v-if="expandedStopKeys.has(row.rowKey)">
                           {{ row.fromLabel }} <span class="text-gray-400 font-semibold">↓</span>
                         </template>
-                        <template v-else>
+                        <template v-else-if="row.toLabel">
                           {{ row.fromLabel }} <span class="text-gray-400 font-medium">→</span> {{ row.toLabel }}
+                        </template>
+                        <template v-else>
+                          {{ row.fromLabel }}
                         </template>
                         <span v-if="getRowSeverityDotClass(row)"
                               class="inline-block w-[7px] h-[7px] rounded-full align-middle ml-1.5 -mt-[2px]"
                               :class="getRowSeverityDotClass(row)"
                               title="Помилка / незавершене налаштування"></span>
-                        <span v-if="row.isBranch && !row.branch?.finished"
-                              class="inline-block align-middle ml-1.5 px-1.5 py-0 rounded bg-red-100 text-red-700 text-[10px] font-bold uppercase">
-                          Незавершена
-                        </span>
                       </span>
                     </div>
 
@@ -467,7 +478,7 @@
                               top: '9.5px',
                               width: '13px',
                               height: '4px',
-                              backgroundColor: renderedRowRails[rIdx]?.isUnfinished ? '#ef4444' : routeColor
+                              backgroundColor: routeColor
                             }"></span>
 
                       <div class="flex-1 min-w-0 pl-1">
@@ -522,12 +533,13 @@
                     </div>
 
                     <!-- Bottom Arrival Node -->
-                    <div class="pt-1 flex items-start gap-1.5 text-[14px] font-bold leading-[18px] text-[#111827] relative min-h-[22px]">
+                    <div v-if="row.toId || row.toLabel"
+                         class="pt-1 flex items-start gap-1.5 text-[14px] font-bold leading-[18px] text-[#111827] relative min-h-[22px]">
                       <span v-if="row.toNodeId && nodeById.get(String(row.toNodeId))?.isTerminus"
-                            class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] border-black z-[6] pointer-events-none"
+                            class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] border-black z-[12] pointer-events-none"
                             style="left: -23px; top: 8px;"></span>
                       <span v-else
-                            class="absolute w-[7px] h-[7px] rounded-full bg-white z-[6] pointer-events-none"
+                            class="absolute w-[7px] h-[7px] rounded-full bg-white z-[12] pointer-events-none"
                             style="left: -20.5px; top: 10.5px;"></span>
                       <SvgIcon v-if="activeTableTab === 'intervals' && row.toNodeId && nodeById.get(String(row.toNodeId))?.isTerminus"
                                name="bed"
@@ -633,11 +645,14 @@
                    :style="{ paddingLeft: renderedRowRails[rIdx].contentPaddingLeftPx + 'px' }">
                 <div v-for="anc in renderedRowRails[rIdx]?.passThroughCols || []"
                      :key="'anc-rest-' + row.rowKey + '-' + anc.col"
-                     class="absolute w-[4px] opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: anc.leftPx + 'px', top: '0px', bottom: '0px', backgroundColor: routeColor }"></div>
+                     class="absolute opacity-30 z-[8] pointer-events-none"
+                     :style="{ left: anc.leftPx + 'px', width: anc.widthPx + 'px', top: '0px', bottom: '0px', backgroundColor: routeColor }"></div>
                 <div v-if="renderedRowRails[rIdx]?.continuesFromAboveRail"
-                     class="absolute w-[4px] opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', top: '0px', height: '21px', backgroundColor: routeColor }"></div>
+                     class="absolute opacity-30 z-[8] pointer-events-none"
+                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '0px', height: '21px', backgroundColor: routeColor }"></div>
+                <div v-if="renderedRowRails[rIdx]?.continuesBelowRail"
+                     class="absolute opacity-30 z-[8] pointer-events-none"
+                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '21px', bottom: '0px', backgroundColor: routeColor }"></div>
                 <div class="absolute z-[10] pointer-events-none"
                      :style="getActiveStripeStyle(renderedRowRails[rIdx])"></div>
                 <div class="absolute w-[12px] h-[12px] rounded-full border-[2.4px] border-black bg-white z-[12] pointer-events-none"
@@ -654,7 +669,7 @@
                   <div class="flex items-center gap-1.5 shrink-0">
                     <div v-if="row.node.canLunch"
                          class="flex items-center gap-2 mt-[1px]"
-                         :class="editable && editingRowKey !== row.rowKey ? 'group-hover/row:mr-7 transition-[margin] duration-150' : ''">
+                         :class="editable && editingRowKey !== row.rowKey ? 'group-hover/row:mr-9 transition-[margin] duration-150' : ''">
                       <span class="inline-flex items-center justify-center text-[#111827]"
                             title="Обід на кінцевій">
                         <SvgIcon name="lunch" class="w-[10.5px] h-[15px]" />
@@ -1984,12 +1999,12 @@ function appendUniqueStops(targetList, extraStops) {
 
 function resolveBranchEndTarget(br, hostMainSeg = null, visited = new Set()) {
   if (!br || visited.has(String(br.id))) {
-    return { toId: null, toLabel: 'Незавершена', targetHint: '', postStops: [] };
+    return { toId: null, toLabel: '', targetHint: '', postStops: [] };
   }
   visited.add(String(br.id));
 
   if (!br.finished) {
-    return { toId: null, toLabel: 'Незавершена', targetHint: 'Оберіть точку злиття', postStops: [] };
+    return { toId: null, toLabel: '', targetHint: 'Оберіть точку злиття', postStops: [] };
   }
 
   if (br.targetType === 'bottom_arc') {
@@ -2064,7 +2079,7 @@ function resolveBranchEndTarget(br, hostMainSeg = null, visited = new Set()) {
       const parentEnd = resolveBranchEndTarget(parentBr, hostMainSeg, visited);
       return {
         toId: parentEnd.toId,
-        toLabel: parentBr.finished ? parentEnd.toLabel : 'Незавершена',
+        toLabel: parentBr.finished ? parentEnd.toLabel : '',
         targetHint: '',
         postStops: parentEnd.postStops ? [...parentEnd.postStops] : []
       };
@@ -2108,7 +2123,7 @@ function resolveBranchEndTarget(br, hostMainSeg = null, visited = new Set()) {
   if (parentBr) {
     return resolveBranchEndTarget(parentBr, hostMainSeg, visited);
   }
-  return { toId: null, toLabel: 'Незавершена', targetHint: '', postStops: [] };
+  return { toId: null, toLabel: '', targetHint: '', postStops: [] };
 }
 
 function appendBranchRowsRecursive(rows, br, depth, hostMainSeg, parentChainAnalysis, emittedRestIds) {
@@ -2316,11 +2331,13 @@ const renderedRowRails = computed(() => {
     return false;
   };
 
+  const getRailBarWidth = (col) => (col === 0 ? 12 : 10);
+
   return rows.map((row, rIdx) => {
     const d = Math.max(0, Number(row.depth) || 0);
     const prevRow = rIdx > 0 ? rows[rIdx - 1] : null;
     const cx = getRailCenterX(d);
-    const barWidth = d === 0 ? 12 : 10;
+    const barWidth = getRailBarWidth(d);
     const barRadius = barWidth / 2;
     const barLeft = cx - barWidth / 2;
     const dotTopAnchor = d === 0 ? 15 : 16;
@@ -2328,20 +2345,34 @@ const renderedRowRails = computed(() => {
     const passThroughCols = [];
     for (let a = 0; a < d; a++) {
       if (hasRailBelow(rIdx, a)) {
+        const ancWidth = getRailBarWidth(a);
         passThroughCols.push({
           col: a,
-          leftPx: getRailCenterX(a) - 2
+          widthPx: ancWidth,
+          leftPx: getRailCenterX(a) - ancWidth / 2
         });
       }
     }
 
     const forkCurve = row.forkFromDepth !== null && row.forkFromDepth !== undefined
       ? (() => {
-          const parentCx = getRailCenterX(row.forkFromDepth);
+          const parentCol = Math.max(0, Number(row.forkFromDepth) || 0);
+          const parentCx = getRailCenterX(parentCol);
+          const parentHalf = getRailBarWidth(parentCol) / 2;
+          const childHalf = barWidth / 2;
+          const directlyBelowCollapsedParent = Boolean(
+            prevRow &&
+            prevRow.kind === 'segment' &&
+            prevRow.depth === row.forkFromDepth &&
+            !expandedStopKeys.value.has(prevRow.rowKey)
+          );
+          const path = directlyBelowCollapsedParent
+            ? `M ${parentCx + parentHalf} -18 C ${parentCx + parentHalf} -5, ${cx + childHalf} -2, ${cx + childHalf} 21 L ${cx - childHalf} 21 C ${cx - childHalf} 2, ${parentCx - parentHalf} 0, ${parentCx - parentHalf} -18 Z`
+            : `M ${parentCx + parentHalf} -1 L ${parentCx + parentHalf} 0 C ${parentCx + parentHalf} 3, ${cx + childHalf} 6, ${cx + childHalf} 21 L ${cx - childHalf} 21 C ${cx - childHalf} 11, ${parentCx - parentHalf} 9, ${parentCx - parentHalf} 0 L ${parentCx - parentHalf} -1 Z`;
           return {
             svgWidth: cx + 12,
-            path: `M ${parentCx} 0 L ${parentCx} 6 Q ${parentCx} 21 ${cx} 21`,
-            unfinished: row.isBranch && row.branch?.finished === false
+            directlyBelowCollapsedParent,
+            path
           };
         })()
       : null;
@@ -2358,9 +2389,16 @@ const renderedRowRails = computed(() => {
       (d === 0 || prevRow.branchAncestors?.[d - 1] === row.branchAncestors?.[d - 1])
     );
 
+    const nextRow = rIdx < rows.length - 1 ? rows[rIdx + 1] : null;
+    const sameColNext = Boolean(
+      nextRow &&
+      nextRow.depth === d &&
+      (d === 0 || nextRow.branchId === row.branchId)
+    );
     const hasOwnContinuationBelow = hasRailBelow(rIdx, d);
+    const continuesBelowRail = Boolean(!sameColNext && hasOwnContinuationBelow);
     const topPx = (sameColPrev && !forkCurve) ? 0 : dotTopAnchor;
-    const bottomPx = hasOwnContinuationBelow ? 0 : 12;
+    const bottomPx = sameColNext ? 0 : 12;
 
     return {
       depth: d,
@@ -2373,12 +2411,12 @@ const renderedRowRails = computed(() => {
       roundTop: topPx > 0,
       roundBottom: bottomPx > 0,
       continuesFromAboveRail,
-      guideLeftPx: cx - 2,
+      continuesBelowRail,
+      guideLeftPx: barLeft,
       terminusDotLeftPx: cx - 6,
       controlDotLeftPx: cx - 3.5,
       passThroughCols,
       forkCurve,
-      isUnfinished: Boolean(row.isBranch && row.branch?.finished === false),
       contentPaddingLeftPx: getRowContentPaddingLeft(d)
     };
   });
@@ -2395,8 +2433,7 @@ function getActiveStripeStyle(rail) {
     borderTopRightRadius: rail.roundTop ? rail.barRadius + 'px' : '0px',
     borderBottomLeftRadius: rail.roundBottom ? rail.barRadius + 'px' : '0px',
     borderBottomRightRadius: rail.roundBottom ? rail.barRadius + 'px' : '0px',
-    backgroundColor: rail.isUnfinished ? 'transparent' : props.routeColor,
-    backgroundImage: rail.isUnfinished ? 'repeating-linear-gradient(to bottom, #ef4444 0 5px, transparent 5px 8px)' : 'none'
+    backgroundColor: props.routeColor
   };
 }
 
@@ -2698,7 +2735,7 @@ function formatRestDoc({ waitMin, waitMax }) {
 
 function getRowSeverityDotClass(row) {
   const sev = props.validationIssues?.segmentIssues?.[String(row.segId)];
-  if (sev === 'red' || (row.isBranch && !row.branch?.finished)) return 'bg-red-500';
+  if (sev === 'red') return 'bg-red-500';
   if ((row.stops || []).some(st => props.validationIssues?.stopIssues?.[String(st.id)] === 'grey')) return 'bg-violet-500';
   if (sev === 'yellow' || (row.stops || []).some(st => props.validationIssues?.stopIssues?.[String(st.id)] === 'yellow')) return 'bg-amber-400';
   return null;

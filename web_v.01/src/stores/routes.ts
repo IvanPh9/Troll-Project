@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, watch } from 'vue'
 // @ts-ignore
 import { migrateToGraph } from '@/modules/route-constructor/utils/graphModel.js'
@@ -158,6 +158,192 @@ function buildRouteGraph(config: {
   })
 
   return migrateToGraph(nodes, segments, [])
+}
+
+function buildRoute3Data() {
+  const br301Cfg = {
+    finished: true,
+    parentBranchId: null,
+    parentNodeId: null,
+    targetType: 'node',
+    targetNodeId: 304,
+    targetStopId: null,
+    startAfterStopId: null,
+    mergeConfigured: true,
+    name: 'Прямий (без Білопільського шляху)'
+  }
+  const br307Cfg = {
+    finished: true,
+    parentBranchId: null,
+    parentNodeId: null,
+    targetType: 'node',
+    targetNodeId: 309,
+    targetStopId: null,
+    startAfterStopId: null,
+    mergeConfigured: true,
+    name: 'Розворот 2 прох. (без ТОВ «ГТВ»)'
+  }
+
+  const graph = {
+    startNodeId: 301,
+    originNodeId: 301,
+    nodes: {
+      301: {
+        id: 301, type: 'control', isTerminus: true, realId: 301,
+        name: 'Лінійна', terminusStop: 'Лінійна',
+        waitMin: 0, waitMax: 0, isDepot: false, canLunch: false,
+        side: 'top', nextSegId: 310,
+        altSegId: 'br_seg_310_direct',
+        altBranches: [{ id: 'br_301', altSegId: 'br_seg_310_direct', branchConfig: br301Cfg }],
+        branchConfig: br301Cfg
+      },
+      302: { id: 302, type: 'control', isTerminus: false, realId: 302, name: 'Будинок зв\'язку', side: 'right', nextSegId: 311, altSegId: null, altBranches: [], branchConfig: null },
+      303: { id: 303, type: 'control', isTerminus: true, realId: 16, name: 'Білопільський шлях', terminusStop: 'Білопільський шлях', waitMin: 5, waitMax: 8, isDepot: false, canLunch: false, side: 'right', nextSegId: 312, altSegId: null, altBranches: [], branchConfig: null },
+      304: { id: 304, type: 'control', isTerminus: false, realId: 12, name: 'Автовокзал', side: 'right', nextSegId: 313, altSegId: null, altBranches: [], branchConfig: null },
+      305: { id: 305, type: 'control', isTerminus: false, realId: 5, name: 'Універмаг «Київ»', side: 'bottom', nextSegId: 314, altSegId: null, altBranches: [], branchConfig: null },
+      306: { id: 306, type: 'control', isTerminus: false, realId: 9, name: 'Депо', isDepot: true, side: 'left', nextSegId: 315, altSegId: null, altBranches: [], branchConfig: null },
+      307: {
+        id: 307, type: 'control', isTerminus: false, realId: 307,
+        name: '2 прох. Сумихімпром', side: 'left', nextSegId: 316,
+        altSegId: 'br_seg_316_uturn',
+        altBranches: [{ id: 'br_307', altSegId: 'br_seg_316_uturn', branchConfig: br307Cfg }],
+        branchConfig: br307Cfg
+      },
+      308: { id: 308, type: 'control', isTerminus: true, realId: 17, name: 'ТОВ «ГТВ»', terminusStop: 'ТОВ «ГТВ»', waitMin: 5, waitMax: 9, isDepot: true, canLunch: true, side: 'left', nextSegId: 317, altSegId: null, altBranches: [], branchConfig: null },
+      309: { id: 309, type: 'control', isTerminus: false, realId: 309, name: '2 прох. Сумихімпром', side: 'left', nextSegId: 318, altSegId: null, altBranches: [], branchConfig: null }
+    },
+    segments: {
+      310: { id: 310, side: 'right', travelTime: 18, interval: '10', intervalMax: '20', nextNodeId: 302, firstStopId: null },
+      311: { id: 311, side: 'right', travelTime: 16, interval: '15', intervalMax: '20', nextNodeId: 303, firstStopId: null },
+      312: { id: 312, side: 'right', travelTime: 9,  interval: '15', intervalMax: '20', nextNodeId: 304, firstStopId: null },
+      313: { id: 313, side: 'right', travelTime: 8,  interval: '10', intervalMax: '20', nextNodeId: 305, firstStopId: null },
+      314: { id: 314, side: 'left',  travelTime: 16, interval: '10', intervalMax: '20', nextNodeId: 306, firstStopId: null },
+      315: { id: 315, side: 'left',  travelTime: 11, interval: '10', intervalMax: '20', nextNodeId: 307, firstStopId: null },
+      316: { id: 316, side: 'left',  travelTime: 4,  interval: '20', intervalMax: '20', nextNodeId: 308, firstStopId: null },
+      317: { id: 317, side: 'left',  travelTime: 5,  interval: '20', intervalMax: '20', nextNodeId: 309, firstStopId: null },
+      318: { id: 318, side: 'left',  travelTime: 12, interval: '10', intervalMax: '20', nextNodeId: 301, firstStopId: null },
+      br_seg_310_direct: { id: 'br_seg_310_direct', isBranch: true, travelTime: 15, interval: '30', intervalMax: '30', side: 'right', nextNodeId: 304, firstStopId: null },
+      br_seg_316_uturn:  { id: 'br_seg_316_uturn',  isBranch: true, travelTime: 1,  interval: '109', intervalMax: '109', side: 'left', nextNodeId: 309, firstStopId: null }
+    },
+    stops: {}
+  }
+
+  const pair = (a: string, b: string = a) => ({ interval: a, intervalMax: b })
+
+  const intervalPeriods = [
+    {
+      id: 'r3_ip_1',
+      period: '05:00 - 06:00',
+      interval: '30',
+      intervalMax: '30',
+      disabledIds: ['310', '311', '312', '315', '316', '317', '318', 'br_seg_316_uturn'],
+      allowedDepotNodeIds: ['301'],
+      segmentsIntervalData: {
+        310: pair('30'), 311: pair('30'), 312: pair('30'),
+        313: pair('30'), 314: pair('30'),
+        315: pair('30'), 316: pair('30'), 317: pair('30'), 318: pair('30'),
+        br_seg_310_direct: pair('30'),
+        br_seg_316_uturn: pair('30')
+      }
+    },
+    {
+      id: 'r3_ip_2',
+      period: '06:00 - 09:00',
+      interval: '10',
+      intervalMax: '20',
+      disabledIds: ['br_seg_310_direct', 'br_seg_316_uturn'],
+      allowedDepotNodeIds: ['303', '308'],
+      segmentsIntervalData: {
+        310: pair('10', '20'), 311: pair('15', '20'), 312: pair('15', '20'),
+        313: pair('10', '20'), 314: pair('10', '20'),
+        315: pair('10', '20'), 316: pair('20'), 317: pair('20'), 318: pair('10', '20'),
+        br_seg_310_direct: pair('15', '20'),
+        br_seg_316_uturn: pair('20')
+      }
+    },
+    {
+      id: 'r3_ip_3',
+      period: '09:00 - 15:30',
+      interval: '20',
+      intervalMax: '30',
+      disabledIds: ['br_seg_310_direct', '316', '317'],
+      allowedDepotNodeIds: ['303'],
+      segmentsIntervalData: {
+        310: pair('20', '30'), 311: pair('20', '40'), 312: pair('20', '40'),
+        313: pair('15', '30'), 314: pair('15', '30'),
+        315: pair('109'), 316: pair('109'), 317: pair('109'), 318: pair('109'),
+        br_seg_310_direct: pair('20', '30'),
+        br_seg_316_uturn: pair('109')
+      }
+    },
+    {
+      id: 'r3_ip_4',
+      period: '15:30 - 18:00',
+      interval: '15',
+      intervalMax: '15',
+      disabledIds: ['br_seg_310_direct', 'br_seg_316_uturn'],
+      allowedDepotNodeIds: ['303', '308'],
+      segmentsIntervalData: {
+        310: pair('15'), 311: pair('15', '20'), 312: pair('15', '20'),
+        313: pair('15'), 314: pair('15'),
+        315: pair('15'), 316: pair('30', '40'), 317: pair('30', '40'), 318: pair('15'),
+        br_seg_310_direct: pair('15'),
+        br_seg_316_uturn: pair('30', '40')
+      }
+    },
+    {
+      id: 'r3_ip_5',
+      period: '18:00 - 23:00',
+      interval: '109',
+      intervalMax: '109',
+      disabledIds: ['br_seg_310_direct', '316', '317'],
+      allowedDepotNodeIds: ['303'],
+      segmentsIntervalData: {
+        310: pair('109'), 311: pair('109'), 312: pair('109'),
+        313: pair('109'), 314: pair('109'),
+        315: pair('109'), 316: pair('109'), 317: pair('109'), 318: pair('109'),
+        br_seg_310_direct: pair('109'),
+        br_seg_316_uturn: pair('109')
+      }
+    }
+  ]
+
+  const travelPeriods = [
+    {
+      id: 'r3_tp_1',
+      period: '05:00 - 18:30',
+      segmentsTravelData: {
+        310: { travelTime: 18 }, 311: { travelTime: 16 }, 312: { travelTime: 9 },
+        313: { travelTime: 8 },  314: { travelTime: 16 },
+        315: { travelTime: 11 }, 316: { travelTime: 4 },  317: { travelTime: 5 }, 318: { travelTime: 12 },
+        br_seg_310_direct: { travelTime: 15 },
+        br_seg_316_uturn: { travelTime: 1 }
+      },
+      nodeWaits: {
+        '301': { waitMin: 0, waitMax: 0 },
+        '303': { waitMin: 5, waitMax: 8 },
+        '308': { waitMin: 5, waitMax: 9 }
+      }
+    },
+    {
+      id: 'r3_tp_2',
+      period: '18:30 - 23:00',
+      segmentsTravelData: {
+        310: { travelTime: 17 }, 311: { travelTime: 16 }, 312: { travelTime: 9 },
+        313: { travelTime: 8 },  314: { travelTime: 16 },
+        315: { travelTime: 10 }, 316: { travelTime: 4 },  317: { travelTime: 4 }, 318: { travelTime: 12 },
+        br_seg_310_direct: { travelTime: 15 },
+        br_seg_316_uturn: { travelTime: 1 }
+      },
+      nodeWaits: {
+        '301': { waitMin: 0, waitMax: 0 },
+        '303': { waitMin: 4, waitMax: 7 },
+        '308': { waitMin: 4, waitMax: 7 }
+      }
+    }
+  ]
+
+  return { graph, intervalPeriods, travelPeriods }
 }
 
 export const useRoutesStore = defineStore('routes', () => {
@@ -522,7 +708,37 @@ export const useRoutesStore = defineStore('routes', () => {
           ]}
         ]
       })
-    }
+    },
+    (() => {
+      const r3 = buildRoute3Data()
+      return {
+        id: 103,
+        number: '3',
+        routeNumberRaw: '3',
+        routeLetterRaw: '',
+        transportType: 'trolleybus',
+        name: 'Лінійна – Білопільський шлях – ТОВ «ГТВ»',
+        status: 'Активний',
+        pointsCount: 11,
+        color: '#16A34A', // смарагдовий зелений
+        length: '109 хв',
+        selectedWorkMode: 1,
+        workModeCounts: { 1: 2, 2: 1, 3: 3 },
+        timeStart: 300,
+        timeEnd: 1380,
+        isSeparateSchedules: true,
+        intervalPeriods: r3.intervalPeriods,
+        travelPeriods: r3.travelPeriods,
+        periodTimes: [
+          { period: '05:00 - 06:00', travelTime: 109, interval: '30', intervalMax: '30' },
+          { period: '06:00 - 09:00', travelTime: 109, interval: '10', intervalMax: '20' },
+          { period: '09:00 - 15:30', travelTime: 109, interval: '20', intervalMax: '30' },
+          { period: '15:30 - 18:00', travelTime: 109, interval: '15', intervalMax: '15' },
+          { period: '18:00 - 23:00', travelTime: 104, interval: '109', intervalMax: '109' }
+        ],
+        graph: r3.graph
+      }
+    })()
   ]
 
   const saved = localStorage.getItem('routes-storage-v4')
@@ -530,6 +746,15 @@ export const useRoutesStore = defineStore('routes', () => {
     try {
       const parsed = JSON.parse(saved)
       if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(r => r.graph && r.graph.nodes)) {
+        defaultRoutes.forEach(defRoute => {
+          const exists = parsed.some(r =>
+            r.id === defRoute.id ||
+            (defRoute.id === 103 && r.number === '3' && r.name === defRoute.name)
+          )
+          if (!exists) {
+            parsed.push(defRoute)
+          }
+        })
         routes.value = parsed
       } else {
         routes.value = defaultRoutes
@@ -568,3 +793,7 @@ export const useRoutesStore = defineStore('routes', () => {
     defaultRoutes
   }
 })
+
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useRoutesStore, import.meta.hot))
+}

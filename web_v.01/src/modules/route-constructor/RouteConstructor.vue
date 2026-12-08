@@ -1623,6 +1623,38 @@ function resetTableScale() {
   tableScale.value = 1;
 }
 
+/**
+ * Handles clicks on the morphing top-left Row 2 pill slots (`1..3`),
+ * toggling diagram modes or adjusting table scale based on active view.
+ */
+function handleModeOrScaleSlot(slot) {
+  if (isTableViewOpen.value) {
+    if (slot === 1) stepTableScale(TABLE_SCALE_STEP);
+    else if (slot === 2) stepTableScale(-TABLE_SCALE_STEP);
+    else resetTableScale();
+    return;
+  }
+  if (slot === 1) {
+    isBranchMode.value = !isBranchMode.value;
+    if (isBranchMode.value) {
+      isEditable.value = true;
+      isChainToggleMode.value = false;
+    }
+  } else if (slot === 2) {
+    isChainToggleMode.value = !isChainToggleMode.value;
+    if (isChainToggleMode.value) {
+      isBranchMode.value = false;
+      isEditable.value = true;
+    }
+  } else {
+    isEditable.value = !isEditable.value;
+    if (!isEditable.value) {
+      isBranchMode.value = false;
+      isChainToggleMode.value = false;
+    }
+  }
+}
+
 function enterEditMode() {
   isViewMode.value = false;
   isEditable.value = true;
@@ -4528,83 +4560,97 @@ const hierarchicalBranches = computed(() => {
               </div>
             </div>
 
-            <!-- Row 2: Modes Pill (Diagram) or Zoom Pill (Table View) -->
-            <Transition name="pill-swap" mode="out-in">
-            <div v-if="!isTableViewOpen" key="modes-pill" class="flex items-center">
+            <!-- Row 2: Persistent Pill Morphing Between Schema Modes and Table Scale -->
+            <div class="flex items-center">
               <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1.5">
-                <!-- Branch Toggle -->
-                <button @click="isBranchMode = !isBranchMode; if (isBranchMode) { isEditable = true; isChainToggleMode = false; }"
-                        class="w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs"
-                        :class="isBranchMode ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
-                        :style="isBranchMode ? { backgroundColor: routeColor } : {}"
-                        title="Режим альтернатив">
-                  <SvgIcon name="branch" class="w-3.5 h-3.5" />
+                <!-- Slot 1: Branch Mode (Diagram) <-> Scale Up `+` (Table View) -->
+                <button type="button"
+                        @click="handleModeOrScaleSlot(1)"
+                        :disabled="isTableViewOpen && tableScale >= TABLE_SCALE_MAX - 0.001"
+                        class="relative w-7 h-7 rounded-full border flex items-center justify-center transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen
+                          ? (tableScale >= TABLE_SCALE_MAX - 0.001
+                              ? 'bg-white border-gray-200/60 text-gray-300 cursor-not-allowed'
+                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')
+                          : (isBranchMode
+                              ? 'text-white border-transparent shadow-xs cursor-pointer'
+                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')"
+                        :style="(!isTableViewOpen && isBranchMode) ? { backgroundColor: routeColor } : undefined"
+                        :title="isTableViewOpen ? 'Збільшити масштаб таблиці' : 'Режим альтернатив'">
+                  <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen ? 'opacity-0 scale-50 -rotate-45 pointer-events-none' : 'opacity-100 scale-100 rotate-0'">
+                    <SvgIcon name="branch" class="w-3.5 h-3.5" />
+                  </span>
+                  <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-45 pointer-events-none'">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <path d="M12 5v14M5 12h14" />
+                    </svg>
+                  </span>
                 </button>
-                <!-- Chain Toggle Mode (Enable/Disable Sections on Canvas) -->
-                <button @click="isChainToggleMode = !isChainToggleMode; if (isChainToggleMode) { isBranchMode = false; isEditable = true; }"
-                        class="w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs"
-                        :class="isChainToggleMode ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
-                        :style="isChainToggleMode ? { backgroundColor: routeColor } : {}"
-                        title="Режим перемикання ділянок (Увімк / Вимк)">
-                  <SvgIcon name="chain-toggle" class="w-3.5 h-3.5" />
-                </button>
-                <!-- Toggle Edit Mode (Show/Hide Controls) -->
-                <button @click="isEditable = !isEditable; if (!isEditable) { isBranchMode = false; isChainToggleMode = false; }"
-                        class="w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs"
-                        :class="!isEditable ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
-                        :style="!isEditable ? { backgroundColor: routeColor } : {}"
-                        title="Приховати/Показати елементи додавання">
-                  <svg v-if="!isEditable" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
-                  <svg v-else class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                </button>
-              </div>
-            </div>
 
-            <!-- Row 2 (Table View): Table Zoom Pill (+, -, %) -->
-            <div v-else key="zoom-pill" class="flex items-center">
-              <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1">
+                <!-- Slot 2: Chain Toggle Mode (Diagram) <-> Scale Down `-` (Table View) -->
                 <button type="button"
-                        @click="stepTableScale(TABLE_SCALE_STEP)"
-                        :disabled="tableScale >= TABLE_SCALE_MAX - 0.001"
-                        class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
-                        :class="tableScale >= TABLE_SCALE_MAX - 0.001 ? 'border-gray-200/60 text-gray-300 cursor-not-allowed' : 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs'"
-                        title="Збільшити масштаб таблиці">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
+                        @click="handleModeOrScaleSlot(2)"
+                        :disabled="isTableViewOpen && tableScale <= TABLE_SCALE_MIN + 0.001"
+                        class="relative w-7 h-7 rounded-full border flex items-center justify-center transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen
+                          ? (tableScale <= TABLE_SCALE_MIN + 0.001
+                              ? 'bg-white border-gray-200/60 text-gray-300 cursor-not-allowed'
+                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')
+                          : (isChainToggleMode
+                              ? 'text-white border-transparent shadow-xs cursor-pointer'
+                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')"
+                        :style="(!isTableViewOpen && isChainToggleMode) ? { backgroundColor: routeColor } : undefined"
+                        :title="isTableViewOpen ? 'Зменшити масштаб таблиці' : 'Режим перемикання ділянок (Увімк / Вимк)'">
+                  <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen ? 'opacity-0 scale-50 -rotate-45 pointer-events-none' : 'opacity-100 scale-100 rotate-0'">
+                    <SvgIcon name="chain-toggle" class="w-3.5 h-3.5" />
+                  </span>
+                  <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-45 pointer-events-none'">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                      <path d="M5 12h14" />
+                    </svg>
+                  </span>
                 </button>
+
+                <!-- Slot 3: Visibility Toggle (Diagram) <-> Scale Percentage `%` (Table View) -->
                 <button type="button"
-                        @click="stepTableScale(-TABLE_SCALE_STEP)"
-                        :disabled="tableScale <= TABLE_SCALE_MIN + 0.001"
-                        class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
-                        :class="tableScale <= TABLE_SCALE_MIN + 0.001 ? 'border-gray-200/60 text-gray-300 cursor-not-allowed' : 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs'"
-                        title="Зменшити масштаб таблиці">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                    <path d="M5 12h14" />
-                  </svg>
-                </button>
-                <button type="button"
-                        @click="resetTableScale"
-                        class="h-7 px-2.5 rounded-full border text-[11px] font-bold tabular-nums leading-none flex items-center justify-center transition-all cursor-pointer"
-                        :class="tableScalePct !== 100
-                          ? 'border-gray-300 bg-gray-100/90 text-gray-900 hover:bg-gray-200/80 shadow-xs'
-                          : 'border-transparent bg-transparent text-gray-600 hover:bg-gray-50'"
-                        title="Скинути масштаб на 100%">
-                  {{ tableScalePct }}%
+                        @click="handleModeOrScaleSlot(3)"
+                        class="relative h-7 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
+                        :class="isTableViewOpen
+                          ? (tableScalePct !== 100
+                              ? 'w-[50px] border-gray-300 bg-gray-100/90 text-gray-900 hover:bg-gray-200/80 shadow-xs'
+                              : 'w-[50px] border-transparent bg-transparent text-gray-600 hover:bg-gray-50')
+                          : (!isEditable
+                              ? 'w-7 text-white border-transparent shadow-xs'
+                              : 'w-7 bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs')"
+                        :style="(!isTableViewOpen && !isEditable) ? { backgroundColor: routeColor } : undefined"
+                        :title="isTableViewOpen ? 'Скинути масштаб на 100%' : 'Приховати/Показати елементи додавання'">
+                  <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen ? 'opacity-0 scale-50 pointer-events-none' : 'opacity-100 scale-100'">
+                    <svg v-if="!isEditable" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                    <svg v-else class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
+                  <span class="absolute inset-0 flex items-center justify-center text-[11px] font-bold tabular-nums leading-none whitespace-nowrap transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'">
+                    {{ tableScalePct }}%
+                  </span>
                 </button>
               </div>
             </div>
-            </Transition>
           </div>
         </div>
 
-        <!-- Time Period Scrubber + Slider (Constructor Mode Top-Left - hidden in Table View) -->
+        <!-- Time Period Scrubber + Slider (smoothly fades out in Table View) -->
+        <Transition name="scrubber-fade">
         <div v-if="!isTableViewOpen" class="bg-white border border-gray-200 rounded-2xl px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm min-w-[200px] flex flex-col gap-1.5">
           <div class="flex items-center justify-between gap-3">
             <button @click="stepPeriod(-1)" class="text-gray-400 hover:text-blue-600 transition-colors cursor-pointer" title="Попередній часовий проміжок">
@@ -4630,6 +4676,7 @@ const hierarchicalBranches = computed(() => {
             <span class="font-bold text-gray-700">{{ totalTime }} хв</span>
           </div>
         </div>
+        </Transition>
       </div>
 
       <!-- ── Top-right button to toggle sidebar (Only in Constructor Mode) ── -->
@@ -6164,6 +6211,20 @@ const hierarchicalBranches = computed(() => {
 .pill-swap-leave-to {
   opacity: 0;
   transform: translateY(-3px) scale(0.96);
+}
+
+.scrubber-fade-enter-active {
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1), transform 240ms cubic-bezier(0.22, 1, 0.36, 1), filter 240ms ease-out;
+}
+.scrubber-fade-leave-active {
+  pointer-events: none;
+  transition: opacity 190ms cubic-bezier(0.4, 0, 1, 1), transform 190ms cubic-bezier(0.4, 0, 1, 1), filter 190ms ease-in;
+}
+.scrubber-fade-enter-from,
+.scrubber-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.97);
+  filter: blur(2px);
 }
 
 .sidebar-swap-enter-active,
