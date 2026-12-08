@@ -1,0 +1,1002 @@
+[
+  {
+    "driverId": 1,
+    "firstName": "John",
+    "lastName": "Doe",
+    "phone": "+38 (050) 123-45-67",
+    "email": "info@gmail.com",
+    "workingHours": 34,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 2,
+    "firstName": "Jane",
+    "lastName": "Smith",
+    "phone": "+38 (067) 987-65-43",
+    "email": "allo@gmail.com",
+    "workingHours": 12,
+    "isActive": true,
+    "currentRoute": "Рейс 4B"
+  },
+  {
+    "driverId": 3,
+    "firstName": "Іван",
+    "lastName": "Пищик",
+    "phone": "+38 (093) 111-22-33",
+    "email": "ivan@gmail.com",
+    "workingHours": 8,
+    "isActive": true,
+    "currentRoute": "Рейс 7C"
+  },
+  {
+    "driverId": 4,
+    "firstName": "Олександр",
+    "lastName": "Коваленко",
+    "phone": "+38 (050) 214-35-46",
+    "email": "kovalenko4@sumy-eat.gov.ua",
+    "workingHours": 92,
+    "isActive": true,
+    "currentRoute": "Маршрут 1"
+  },
+  {
+    "driverId": 5,
+    "firstName": "Петро",
+    "lastName": "Мельник",
+    "phone": "+38 (067) 345-12-89",
+    "email": "melnyk5@sumy-eat.gov.ua",
+    "workingHours": 64,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 6,
+    "firstName": "Михайло",
+    "lastName": "Шевченко",
+    "phone": "+38 (093) 456-78-90",
+    "email": "shevchenko6@sumy-eat.gov.ua",
+    "workingHours": 118,
+    "isActive": true,
+    "currentRoute": "Маршрут 2"
+  },
+  {
+    "driverId": 7,
+    "firstName": "Сергій",
+    "lastName": "Бойко",
+    "phone": "+38 (063) 567-89-01",
+    "email": "boyko7@sumy-eat.gov.ua",
+    "workingHours": 45,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 8,
+    "firstName": "Андрій",
+    "lastName": "Кравченко",
+    "phone": "+38 (097) 678-90-12",
+    "email": "kravchenko8@sumy-eat.gov.ua",
+    "workingHours": 134,
+    "isActive": true,
+    "currentRoute": "Маршрут 5"
+  },
+  {
+    "driverId": 9,
+    "firstName": "Дмитро",
+    "lastName": "Козак",
+    "phone": "+38 (099) 789-01-23",
+    "email": "kozak9@sumy-eat.gov.ua",
+    "workingHours": 76,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 10,
+    "firstName": "Василь",
+    "lastName": "Лисенко",
+    "phone": "+38 (066) 890-12-34",
+    "email": "lysenko10@sumy-eat.gov.ua",
+    "workingHours": 108,
+    "isActive": true,
+    "currentRoute": "Маршрут 7"
+  },
+  {
+    "driverId": 11,
+    "firstName": "Роман",
+    "lastName": "Дорошенко",
+    "phone": "+38 (050) 901-23-45",
+    "email": "doroshenko11@sumy-eat.gov.ua",
+    "workingHours": 52,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 12,
+    "firstName": "Володимир",
+    "lastName": "Ткаченко",
+    "phone": "+38 (067) 112-34-56",
+    "email": "tkachenko12@sumy-eat.gov.ua",
+    "workingHours": 144,
+    "isActive": true,
+    "currentRoute": "Маршрут 10А"
+  },
+  {
+    "driverId": 13,
+    "firstName": "Микола",
+    "lastName": "Ковальчук",
+    "phone": "+38 (093) 223-45-67",
+    "email": "kovalchuk13@sumy-eat.gov.ua",
+    "workingHours": 28,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 14,
+    "firstName": "Юрій",
+    "lastName": "Павленко",
+    "phone": "+38 (063) 334-56-78",
+    "email": "pavlenko14@sumy-eat.gov.ua",
+    "workingHours": 88,
+    "isActive": true,
+    "currentRoute": "Маршрут 15А"
+  },
+  {
+    "driverId": 15,
+    "firstName": "Анатолій",
+    "lastName": "Мороз",
+    "phone": "+38 (097) 445-67-89",
+    "email": "moroz15@sumy-eat.gov.ua",
+    "workingHours": 61,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 16,
+    "firstName": "Віктор",
+    "lastName": "Петренко",
+    "phone": "+38 (099) 556-78-90",
+    "email": "petrenko16@sumy-eat.gov.ua",
+    "workingHours": 126,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 17,
+    "firstName": "Олег",
+    "lastName": "Савченко",
+    "phone": "+38 (066) 667-89-01",
+    "email": "savchenko17@sumy-eat.gov.ua",
+    "workingHours": 73,
+    "isActive": true,
+    "currentRoute": "Маршрут 1"
+  },
+  {
+    "driverId": 18,
+    "firstName": "Тарас",
+    "lastName": "Клименко",
+    "phone": "+38 (050) 778-90-12",
+    "email": "klymenko18@sumy-eat.gov.ua",
+    "workingHours": 95,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 19,
+    "firstName": "Артем",
+    "lastName": "Олійник",
+    "phone": "+38 (067) 889-01-23",
+    "email": "oliynyk19@sumy-eat.gov.ua",
+    "workingHours": 39,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 20,
+    "firstName": "Назар",
+    "lastName": "Бабич",
+    "phone": "+38 (093) 990-12-34",
+    "email": "babych20@sumy-eat.gov.ua",
+    "workingHours": 112,
+    "isActive": true,
+    "currentRoute": "Маршрут 5"
+  },
+  {
+    "driverId": 21,
+    "firstName": "Vlad",
+    "lastName": "Бабич",
+    "phone": "+38 (093) 187-13-79",
+    "email": "vladaaa21@gmail.com",
+    "workingHours": 137,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 22,
+    "firstName": "Taras",
+    "lastName": "Лисенко",
+    "phone": "+38 (099) 234-26-18",
+    "email": "tarasaaa22@gmail.com",
+    "workingHours": 14,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 23,
+    "firstName": "Nazar",
+    "lastName": "Мороз",
+    "phone": "+38 (067) 281-39-47",
+    "email": "nazaraaa23@gmail.com",
+    "workingHours": 51,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 24,
+    "firstName": "Іван",
+    "lastName": "Коваленко",
+    "phone": "+38 (097) 328-52-76",
+    "email": "aaaaaaa24@gmail.com",
+    "workingHours": 88,
+    "isActive": true,
+    "currentRoute": "Рейс 19E"
+  },
+  {
+    "driverId": 25,
+    "firstName": "Петро",
+    "lastName": "Кузнецов",
+    "phone": "+38 (050) 375-65-15",
+    "email": "aaaaaaaa25@gmail.com",
+    "workingHours": 125,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 26,
+    "firstName": "Олександр",
+    "lastName": "Петренко",
+    "phone": "+38 (063) 422-78-44",
+    "email": "aaaaaaaaaaaa26@gmail.com",
+    "workingHours": 2,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 27,
+    "firstName": "Михайло",
+    "lastName": "Мельник",
+    "phone": "+38 (066) 469-91-73",
+    "email": "aaaaaaaaaa27@gmail.com",
+    "workingHours": 39,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 28,
+    "firstName": "Сергій",
+    "lastName": "Пищик",
+    "phone": "+38 (093) 516-14-12",
+    "email": "aaaaaaaaa28@gmail.com",
+    "workingHours": 76,
+    "isActive": true,
+    "currentRoute": "Рейс 17D"
+  },
+  {
+    "driverId": 29,
+    "firstName": "Андрій",
+    "lastName": "Савченко",
+    "phone": "+38 (099) 563-27-41",
+    "email": "aaaaaaaaa29@gmail.com",
+    "workingHours": 113,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 30,
+    "firstName": "Дмитро",
+    "lastName": "Шевченко",
+    "phone": "+38 (067) 610-40-70",
+    "email": "aaaaaaaaa30@gmail.com",
+    "workingHours": 150,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 31,
+    "firstName": "Василь",
+    "lastName": "Дорошенко",
+    "phone": "+38 (097) 657-53-99",
+    "email": "aaaaaaaaa31@gmail.com",
+    "workingHours": 27,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 32,
+    "firstName": "Роман",
+    "lastName": "Клименко",
+    "phone": "+38 (050) 704-66-38",
+    "email": "aaaaaaaa32@gmail.com",
+    "workingHours": 64,
+    "isActive": true,
+    "currentRoute": "Рейс 15C"
+  },
+  {
+    "driverId": 33,
+    "firstName": "Володимир",
+    "lastName": "Бойко",
+    "phone": "+38 (063) 751-79-67",
+    "email": "aaaaaaaaaaaa33@gmail.com",
+    "workingHours": 101,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 34,
+    "firstName": "Микола",
+    "lastName": "Ткаченко",
+    "phone": "+38 (066) 798-92-96",
+    "email": "aaaaaaaaa34@gmail.com",
+    "workingHours": 138,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 35,
+    "firstName": "Юрій",
+    "lastName": "Яковенко",
+    "phone": "+38 (093) 845-15-35",
+    "email": "aaaaaaa35@gmail.com",
+    "workingHours": 15,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 36,
+    "firstName": "Анатолій",
+    "lastName": "Кравченко",
+    "phone": "+38 (099) 892-28-64",
+    "email": "aaaaaaaaaaa36@gmail.com",
+    "workingHours": 52,
+    "isActive": true,
+    "currentRoute": "Рейс 13B"
+  },
+  {
+    "driverId": 37,
+    "firstName": "Віктор",
+    "lastName": "Ковальчук",
+    "phone": "+38 (067) 939-41-93",
+    "email": "aaaaaaaaa37@gmail.com",
+    "workingHours": 89,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 38,
+    "firstName": "Олег",
+    "lastName": "Олійник",
+    "phone": "+38 (097) 986-54-32",
+    "email": "aaaaaaa38@gmail.com",
+    "workingHours": 126,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 39,
+    "firstName": "Igor",
+    "lastName": "Козак",
+    "phone": "+38 (050) 133-67-61",
+    "email": "igoraaa39@gmail.com",
+    "workingHours": 3,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 40,
+    "firstName": "Artem",
+    "lastName": "Павленко",
+    "phone": "+38 (063) 180-80-90",
+    "email": "artemaaa40@gmail.com",
+    "workingHours": 40,
+    "isActive": true,
+    "currentRoute": "Рейс 11A"
+  },
+  {
+    "driverId": 41,
+    "firstName": "Vlad",
+    "lastName": "Бабич",
+    "phone": "+38 (066) 227-93-29",
+    "email": "vladaaa41@gmail.com",
+    "workingHours": 77,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 42,
+    "firstName": "Taras",
+    "lastName": "Лисенко",
+    "phone": "+38 (093) 274-16-58",
+    "email": "tarasaaa42@gmail.com",
+    "workingHours": 114,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 43,
+    "firstName": "Nazar",
+    "lastName": "Мороз",
+    "phone": "+38 (099) 321-29-87",
+    "email": "nazaraaa43@gmail.com",
+    "workingHours": 151,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 44,
+    "firstName": "Іван",
+    "lastName": "Коваленко",
+    "phone": "+38 (067) 368-42-26",
+    "email": "aaaaaaa44@gmail.com",
+    "workingHours": 28,
+    "isActive": true,
+    "currentRoute": "Рейс 9E"
+  },
+  {
+    "driverId": 45,
+    "firstName": "Петро",
+    "lastName": "Кузнецов",
+    "phone": "+38 (097) 415-55-55",
+    "email": "aaaaaaaa45@gmail.com",
+    "workingHours": 65,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 46,
+    "firstName": "Олександр",
+    "lastName": "Петренко",
+    "phone": "+38 (050) 462-68-84",
+    "email": "aaaaaaaaaaaa46@gmail.com",
+    "workingHours": 102,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 47,
+    "firstName": "Михайло",
+    "lastName": "Мельник",
+    "phone": "+38 (063) 509-81-23",
+    "email": "aaaaaaaaaa47@gmail.com",
+    "workingHours": 139,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 48,
+    "firstName": "Сергій",
+    "lastName": "Пищик",
+    "phone": "+38 (066) 556-94-52",
+    "email": "aaaaaaaaa48@gmail.com",
+    "workingHours": 16,
+    "isActive": true,
+    "currentRoute": "Рейс 7D"
+  },
+  {
+    "driverId": 49,
+    "firstName": "Андрій",
+    "lastName": "Савченко",
+    "phone": "+38 (093) 603-17-81",
+    "email": "aaaaaaaaa49@gmail.com",
+    "workingHours": 53,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 50,
+    "firstName": "Дмитро",
+    "lastName": "Шевченко",
+    "phone": "+38 (099) 650-30-20",
+    "email": "aaaaaaaaa50@gmail.com",
+    "workingHours": 90,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 51,
+    "firstName": "Василь",
+    "lastName": "Дорошенко",
+    "phone": "+38 (067) 697-43-49",
+    "email": "aaaaaaaaa51@gmail.com",
+    "workingHours": 127,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 52,
+    "firstName": "Роман",
+    "lastName": "Клименко",
+    "phone": "+38 (097) 744-56-78",
+    "email": "aaaaaaaa52@gmail.com",
+    "workingHours": 4,
+    "isActive": true,
+    "currentRoute": "Рейс 5C"
+  },
+  {
+    "driverId": 53,
+    "firstName": "Володимир",
+    "lastName": "Бойко",
+    "phone": "+38 (050) 791-69-17",
+    "email": "aaaaaaaaaaaa53@gmail.com",
+    "workingHours": 41,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 54,
+    "firstName": "Микола",
+    "lastName": "Ткаченко",
+    "phone": "+38 (063) 838-82-46",
+    "email": "aaaaaaaaa54@gmail.com",
+    "workingHours": 78,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 55,
+    "firstName": "Юрій",
+    "lastName": "Яковенко",
+    "phone": "+38 (066) 885-95-75",
+    "email": "aaaaaaa55@gmail.com",
+    "workingHours": 115,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 56,
+    "firstName": "Анатолій",
+    "lastName": "Кравченко",
+    "phone": "+38 (093) 932-18-14",
+    "email": "aaaaaaaaaaa56@gmail.com",
+    "workingHours": 152,
+    "isActive": true,
+    "currentRoute": "Рейс 3B"
+  },
+  {
+    "driverId": 57,
+    "firstName": "Віктор",
+    "lastName": "Ковальчук",
+    "phone": "+38 (099) 979-31-43",
+    "email": "aaaaaaaaa57@gmail.com",
+    "workingHours": 29,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 58,
+    "firstName": "Олег",
+    "lastName": "Олійник",
+    "phone": "+38 (067) 126-44-72",
+    "email": "aaaaaaa58@gmail.com",
+    "workingHours": 66,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 59,
+    "firstName": "Igor",
+    "lastName": "Козак",
+    "phone": "+38 (097) 173-57-11",
+    "email": "igoraaa59@gmail.com",
+    "workingHours": 103,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 60,
+    "firstName": "Artem",
+    "lastName": "Павленко",
+    "phone": "+38 (050) 220-70-40",
+    "email": "artemaaa60@gmail.com",
+    "workingHours": 140,
+    "isActive": true,
+    "currentRoute": "Рейс 1A"
+  },
+  {
+    "driverId": 61,
+    "firstName": "Vlad",
+    "lastName": "Бабич",
+    "phone": "+38 (063) 267-83-69",
+    "email": "vladaaa61@gmail.com",
+    "workingHours": 17,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 62,
+    "firstName": "Taras",
+    "lastName": "Лисенко",
+    "phone": "+38 (066) 314-96-98",
+    "email": "tarasaaa62@gmail.com",
+    "workingHours": 54,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 63,
+    "firstName": "Nazar",
+    "lastName": "Мороз",
+    "phone": "+38 (093) 361-19-37",
+    "email": "nazaraaa63@gmail.com",
+    "workingHours": 91,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 64,
+    "firstName": "Іван",
+    "lastName": "Коваленко",
+    "phone": "+38 (099) 408-32-66",
+    "email": "aaaaaaa64@gmail.com",
+    "workingHours": 128,
+    "isActive": true,
+    "currentRoute": "Рейс 29E"
+  },
+  {
+    "driverId": 65,
+    "firstName": "Петро",
+    "lastName": "Кузнецов",
+    "phone": "+38 (067) 455-45-95",
+    "email": "aaaaaaaa65@gmail.com",
+    "workingHours": 5,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 66,
+    "firstName": "Олександр",
+    "lastName": "Петренко",
+    "phone": "+38 (097) 502-58-34",
+    "email": "aaaaaaaaaaaa66@gmail.com",
+    "workingHours": 42,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 67,
+    "firstName": "Михайло",
+    "lastName": "Мельник",
+    "phone": "+38 (050) 549-71-63",
+    "email": "aaaaaaaaaa67@gmail.com",
+    "workingHours": 79,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 68,
+    "firstName": "Сергій",
+    "lastName": "Пищик",
+    "phone": "+38 (063) 596-84-92",
+    "email": "aaaaaaaaa68@gmail.com",
+    "workingHours": 116,
+    "isActive": true,
+    "currentRoute": "Рейс 27D"
+  },
+  {
+    "driverId": 69,
+    "firstName": "Андрій",
+    "lastName": "Савченко",
+    "phone": "+38 (066) 643-97-31",
+    "email": "aaaaaaaaa69@gmail.com",
+    "workingHours": 153,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 70,
+    "firstName": "Дмитро",
+    "lastName": "Шевченко",
+    "phone": "+38 (093) 690-20-60",
+    "email": "aaaaaaaaa70@gmail.com",
+    "workingHours": 30,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 71,
+    "firstName": "Василь",
+    "lastName": "Дорошенко",
+    "phone": "+38 (099) 737-33-89",
+    "email": "aaaaaaaaa71@gmail.com",
+    "workingHours": 67,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 72,
+    "firstName": "Роман",
+    "lastName": "Клименко",
+    "phone": "+38 (067) 784-46-28",
+    "email": "aaaaaaaa72@gmail.com",
+    "workingHours": 104,
+    "isActive": true,
+    "currentRoute": "Рейс 25C"
+  },
+  {
+    "driverId": 73,
+    "firstName": "Володимир",
+    "lastName": "Бойко",
+    "phone": "+38 (097) 831-59-57",
+    "email": "aaaaaaaaaaaa73@gmail.com",
+    "workingHours": 141,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 74,
+    "firstName": "Микола",
+    "lastName": "Ткаченко",
+    "phone": "+38 (050) 878-72-86",
+    "email": "aaaaaaaaa74@gmail.com",
+    "workingHours": 18,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 75,
+    "firstName": "Юрій",
+    "lastName": "Яковенко",
+    "phone": "+38 (063) 925-85-25",
+    "email": "aaaaaaa75@gmail.com",
+    "workingHours": 55,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 76,
+    "firstName": "Анатолій",
+    "lastName": "Кравченко",
+    "phone": "+38 (066) 972-98-54",
+    "email": "aaaaaaaaaaa76@gmail.com",
+    "workingHours": 92,
+    "isActive": true,
+    "currentRoute": "Рейс 23B"
+  },
+  {
+    "driverId": 77,
+    "firstName": "Віктор",
+    "lastName": "Ковальчук",
+    "phone": "+38 (093) 119-21-83",
+    "email": "aaaaaaaaa77@gmail.com",
+    "workingHours": 129,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 78,
+    "firstName": "Олег",
+    "lastName": "Олійник",
+    "phone": "+38 (099) 166-34-22",
+    "email": "aaaaaaa78@gmail.com",
+    "workingHours": 6,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 79,
+    "firstName": "Igor",
+    "lastName": "Козак",
+    "phone": "+38 (067) 213-47-51",
+    "email": "igoraaa79@gmail.com",
+    "workingHours": 43,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 80,
+    "firstName": "Artem",
+    "lastName": "Павленко",
+    "phone": "+38 (097) 260-60-80",
+    "email": "artemaaa80@gmail.com",
+    "workingHours": 80,
+    "isActive": true,
+    "currentRoute": "Рейс 21A"
+  },
+  {
+    "driverId": 81,
+    "firstName": "Vlad",
+    "lastName": "Бабич",
+    "phone": "+38 (050) 307-73-19",
+    "email": "vladaaa81@gmail.com",
+    "workingHours": 117,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 82,
+    "firstName": "Taras",
+    "lastName": "Лисенко",
+    "phone": "+38 (063) 354-86-48",
+    "email": "tarasaaa82@gmail.com",
+    "workingHours": 154,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 83,
+    "firstName": "Nazar",
+    "lastName": "Мороз",
+    "phone": "+38 (066) 401-99-77",
+    "email": "nazaraaa83@gmail.com",
+    "workingHours": 31,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 84,
+    "firstName": "Іван",
+    "lastName": "Коваленко",
+    "phone": "+38 (093) 448-22-16",
+    "email": "aaaaaaa84@gmail.com",
+    "workingHours": 68,
+    "isActive": true,
+    "currentRoute": "Рейс 19E"
+  },
+  {
+    "driverId": 85,
+    "firstName": "Петро",
+    "lastName": "Кузнецов",
+    "phone": "+38 (099) 495-35-45",
+    "email": "aaaaaaaa85@gmail.com",
+    "workingHours": 105,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 86,
+    "firstName": "Олександр",
+    "lastName": "Петренко",
+    "phone": "+38 (067) 542-48-74",
+    "email": "aaaaaaaaaaaa86@gmail.com",
+    "workingHours": 142,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 87,
+    "firstName": "Михайло",
+    "lastName": "Мельник",
+    "phone": "+38 (097) 589-61-13",
+    "email": "aaaaaaaaaa87@gmail.com",
+    "workingHours": 19,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 88,
+    "firstName": "Сергій",
+    "lastName": "Пищик",
+    "phone": "+38 (050) 636-74-42",
+    "email": "aaaaaaaaa88@gmail.com",
+    "workingHours": 56,
+    "isActive": true,
+    "currentRoute": "Рейс 17D"
+  },
+  {
+    "driverId": 89,
+    "firstName": "Андрій",
+    "lastName": "Савченко",
+    "phone": "+38 (063) 683-87-71",
+    "email": "aaaaaaaaa89@gmail.com",
+    "workingHours": 93,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 90,
+    "firstName": "Дмитро",
+    "lastName": "Шевченко",
+    "phone": "+38 (066) 730-10-10",
+    "email": "aaaaaaaaa90@gmail.com",
+    "workingHours": 130,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 91,
+    "firstName": "Василь",
+    "lastName": "Дорошенко",
+    "phone": "+38 (093) 777-23-39",
+    "email": "aaaaaaaaa91@gmail.com",
+    "workingHours": 7,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 92,
+    "firstName": "Роман",
+    "lastName": "Клименко",
+    "phone": "+38 (099) 824-36-68",
+    "email": "aaaaaaaa92@gmail.com",
+    "workingHours": 44,
+    "isActive": true,
+    "currentRoute": "Рейс 15C"
+  },
+  {
+    "driverId": 93,
+    "firstName": "Володимир",
+    "lastName": "Бойко",
+    "phone": "+38 (067) 871-49-97",
+    "email": "aaaaaaaaaaaa93@gmail.com",
+    "workingHours": 81,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 94,
+    "firstName": "Микола",
+    "lastName": "Ткаченко",
+    "phone": "+38 (097) 918-62-36",
+    "email": "aaaaaaaaa94@gmail.com",
+    "workingHours": 118,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 95,
+    "firstName": "Юрій",
+    "lastName": "Яковенко",
+    "phone": "+38 (050) 965-75-65",
+    "email": "aaaaaaa95@gmail.com",
+    "workingHours": 155,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 96,
+    "firstName": "Анатолій",
+    "lastName": "Кравченко",
+    "phone": "+38 (063) 112-88-94",
+    "email": "aaaaaaaaaaa96@gmail.com",
+    "workingHours": 32,
+    "isActive": true,
+    "currentRoute": "Рейс 13B"
+  },
+  {
+    "driverId": 97,
+    "firstName": "Віктор",
+    "lastName": "Ковальчук",
+    "phone": "+38 (066) 159-11-33",
+    "email": "aaaaaaaaa97@gmail.com",
+    "workingHours": 69,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 98,
+    "firstName": "Олег",
+    "lastName": "Олійник",
+    "phone": "+38 (093) 206-24-62",
+    "email": "aaaaaaa98@gmail.com",
+    "workingHours": 106,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 99,
+    "firstName": "Igor",
+    "lastName": "Козак",
+    "phone": "+38 (099) 253-37-91",
+    "email": "igoraaa99@gmail.com",
+    "workingHours": 143,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "driverId": 100,
+    "firstName": "Artem",
+    "lastName": "Павленко",
+    "phone": "+38 (067) 300-50-30",
+    "email": "artemaaa100@gmail.com",
+    "workingHours": 20,
+    "isActive": true,
+    "currentRoute": "Рейс 11A"
+  }
+]

@@ -1,0 +1,3681 @@
+[
+  {
+    "routeId": 1,
+    "routeNumber": "1",
+    "routeNumberRaw": "1",
+    "routeLetterRaw": "",
+    "name": "вул. Білопільський шлях – Хіммістечко (Завод ГТВ)",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#DC2626",
+    "timeStart": 360,
+    "timeEnd": 640,
+    "controlPoints": [
+      {
+        "controlPointId": 5,
+        "stopId": 5,
+        "name": "Універмаг «Київ»",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 16,
+        "stopId": 16,
+        "name": "вул. Білопільський шлях",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 17,
+        "stopId": 17,
+        "name": "Хіммістечко (Завод ГТВ)",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": true,
+        "isDepot": true,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 24,
+        "stopId": 24,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 25,
+        "stopId": 25,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 26,
+        "stopId": 26,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 27,
+        "stopId": 27,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "06:00",
+        "endTime": "08:30"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "08:30",
+        "endTime": "15:30"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "15:30",
+        "endTime": "19:00"
+      },
+      {
+        "dayPeriodId": 4,
+        "startTime": "19:00",
+        "endTime": "22:00"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 1,
+        "fromControlPointId": 16,
+        "toControlPointId": 26,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 1,
+            "routeSegmentId": 1,
+            "stopId": 3,
+            "sequenceNumber": 1,
+            "description": "Центральний ринок"
+          },
+          {
+            "segmentStopId": 2,
+            "routeSegmentId": 1,
+            "stopId": 28,
+            "sequenceNumber": 2,
+            "description": "вул. Троїцька"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 1,
+            "routeSegmentId": 1,
+            "dayPeriodId": 1,
+            "normTravelTime": 12,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 2,
+            "routeSegmentId": 1,
+            "dayPeriodId": 2,
+            "normTravelTime": 11,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 3,
+            "routeSegmentId": 1,
+            "dayPeriodId": 3,
+            "normTravelTime": 11,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4,
+            "routeSegmentId": 1,
+            "dayPeriodId": 4,
+            "normTravelTime": 10,
+            "minInterval": 22,
+            "maxInterval": 28,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 2,
+        "fromControlPointId": 26,
+        "toControlPointId": 5,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 3,
+            "routeSegmentId": 2,
+            "stopId": 1,
+            "sequenceNumber": 1,
+            "description": "Залізничний вокзал"
+          },
+          {
+            "segmentStopId": 4,
+            "routeSegmentId": 2,
+            "stopId": 32,
+            "sequenceNumber": 2,
+            "description": "вул. Металургів"
+          },
+          {
+            "segmentStopId": 5,
+            "routeSegmentId": 2,
+            "stopId": 12,
+            "sequenceNumber": 3,
+            "description": "Автовокзал"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 5,
+            "routeSegmentId": 2,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 6,
+            "routeSegmentId": 2,
+            "dayPeriodId": 2,
+            "normTravelTime": 13,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 7,
+            "routeSegmentId": 2,
+            "dayPeriodId": 3,
+            "normTravelTime": 14,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 8,
+            "routeSegmentId": 2,
+            "dayPeriodId": 4,
+            "normTravelTime": 12,
+            "minInterval": 22,
+            "maxInterval": 28,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 3,
+        "fromControlPointId": 5,
+        "toControlPointId": 24,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 6,
+            "routeSegmentId": 3,
+            "stopId": 30,
+            "sequenceNumber": 1,
+            "description": "пр-т Михайла Лушпи"
+          },
+          {
+            "segmentStopId": 7,
+            "routeSegmentId": 3,
+            "stopId": 10,
+            "sequenceNumber": 2,
+            "description": "Сумський державний університет"
+          },
+          {
+            "segmentStopId": 8,
+            "routeSegmentId": 3,
+            "stopId": 9,
+            "sequenceNumber": 3,
+            "description": "Тролейбусне депо (Хімпром)"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 9,
+            "routeSegmentId": 3,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 10,
+            "routeSegmentId": 3,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 11,
+            "routeSegmentId": 3,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 12,
+            "routeSegmentId": 3,
+            "dayPeriodId": 4,
+            "normTravelTime": 13,
+            "minInterval": 22,
+            "maxInterval": 28,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 4,
+        "fromControlPointId": 24,
+        "toControlPointId": 17,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 9,
+            "routeSegmentId": 4,
+            "stopId": 7,
+            "sequenceNumber": 1,
+            "description": "АТ «Хімпром»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 13,
+            "routeSegmentId": 4,
+            "dayPeriodId": 1,
+            "normTravelTime": 11,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 14,
+            "routeSegmentId": 4,
+            "dayPeriodId": 2,
+            "normTravelTime": 10,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 15,
+            "routeSegmentId": 4,
+            "dayPeriodId": 3,
+            "normTravelTime": 10,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 16,
+            "routeSegmentId": 4,
+            "dayPeriodId": 4,
+            "normTravelTime": 9,
+            "minInterval": 22,
+            "maxInterval": 28,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 5,
+        "fromControlPointId": 17,
+        "toControlPointId": 25,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 10,
+            "routeSegmentId": 5,
+            "stopId": 8,
+            "sequenceNumber": 1,
+            "description": "АТ «Хімпром»"
+          },
+          {
+            "segmentStopId": 11,
+            "routeSegmentId": 5,
+            "stopId": 11,
+            "sequenceNumber": 2,
+            "description": "Сумський державний університет"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 17,
+            "routeSegmentId": 5,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 18,
+            "routeSegmentId": 5,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 19,
+            "routeSegmentId": 5,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 20,
+            "routeSegmentId": 5,
+            "dayPeriodId": 4,
+            "normTravelTime": 13,
+            "minInterval": 22,
+            "maxInterval": 28,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 6,
+        "fromControlPointId": 25,
+        "toControlPointId": 27,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 12,
+            "routeSegmentId": 6,
+            "stopId": 31,
+            "sequenceNumber": 1,
+            "description": "пр-т Михайла Лушпи"
+          },
+          {
+            "segmentStopId": 13,
+            "routeSegmentId": 6,
+            "stopId": 6,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          },
+          {
+            "segmentStopId": 14,
+            "routeSegmentId": 6,
+            "stopId": 4,
+            "sequenceNumber": 3,
+            "description": "Центральний ринок"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 21,
+            "routeSegmentId": 6,
+            "dayPeriodId": 1,
+            "normTravelTime": 22,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 22,
+            "routeSegmentId": 6,
+            "dayPeriodId": 2,
+            "normTravelTime": 19,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 23,
+            "routeSegmentId": 6,
+            "dayPeriodId": 3,
+            "normTravelTime": 21,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 24,
+            "routeSegmentId": 6,
+            "dayPeriodId": 4,
+            "normTravelTime": 18,
+            "minInterval": 22,
+            "maxInterval": 28,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 7,
+        "fromControlPointId": 27,
+        "toControlPointId": 16,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 15,
+            "routeSegmentId": 7,
+            "stopId": 29,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 16,
+            "routeSegmentId": 7,
+            "stopId": 33,
+            "sequenceNumber": 2,
+            "description": "вул. Металургів"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 25,
+            "routeSegmentId": 7,
+            "dayPeriodId": 1,
+            "normTravelTime": 17,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 26,
+            "routeSegmentId": 7,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 27,
+            "routeSegmentId": 7,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 28,
+            "routeSegmentId": 7,
+            "dayPeriodId": 4,
+            "normTravelTime": 14,
+            "minInterval": 22,
+            "maxInterval": 28,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": [
+      {
+        "depotTravelTimeId": 1,
+        "depotStopId": 9,
+        "controlPointId": 16,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 22
+      },
+      {
+        "depotTravelTimeId": 2,
+        "depotStopId": 9,
+        "controlPointId": 17,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 4
+      }
+    ]
+  },
+  {
+    "routeId": 2,
+    "routeNumber": "2",
+    "routeNumberRaw": "2",
+    "routeLetterRaw": "",
+    "name": "Автовокзал – Керамейя",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#0284C7",
+    "timeStart": 360,
+    "timeEnd": 640,
+    "controlPoints": [
+      {
+        "controlPointId": 3,
+        "stopId": 3,
+        "name": "Центральний ринок",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 4,
+        "stopId": 4,
+        "name": "Центральний ринок",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 13,
+        "stopId": 13,
+        "name": "Автовокзал",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 18,
+        "stopId": 18,
+        "name": "Керамейя",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": true,
+        "isDepot": true,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 26,
+        "stopId": 26,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 27,
+        "stopId": 27,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "06:30",
+        "endTime": "09:00"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "09:00",
+        "endTime": "16:30"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "16:30",
+        "endTime": "21:30"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 1,
+        "fromControlPointId": 13,
+        "toControlPointId": 3,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 1,
+            "routeSegmentId": 1,
+            "stopId": 12,
+            "sequenceNumber": 1,
+            "description": "Автовокзал"
+          },
+          {
+            "segmentStopId": 2,
+            "routeSegmentId": 1,
+            "stopId": 5,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 1,
+            "routeSegmentId": 1,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 2,
+            "routeSegmentId": 1,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 3,
+            "routeSegmentId": 1,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 2,
+        "fromControlPointId": 3,
+        "toControlPointId": 26,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 3,
+            "routeSegmentId": 2,
+            "stopId": 28,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 4,
+            "routeSegmentId": 2,
+            "stopId": 1,
+            "sequenceNumber": 2,
+            "description": "Залізничний вокзал"
+          },
+          {
+            "segmentStopId": 5,
+            "routeSegmentId": 2,
+            "stopId": 32,
+            "sequenceNumber": 3,
+            "description": "вул. Металургів"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4,
+            "routeSegmentId": 2,
+            "dayPeriodId": 1,
+            "normTravelTime": 18,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 5,
+            "routeSegmentId": 2,
+            "dayPeriodId": 2,
+            "normTravelTime": 16,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 6,
+            "routeSegmentId": 2,
+            "dayPeriodId": 3,
+            "normTravelTime": 17,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 3,
+        "fromControlPointId": 26,
+        "toControlPointId": 18,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 6,
+            "routeSegmentId": 3,
+            "stopId": 16,
+            "sequenceNumber": 1,
+            "description": "вул. Білопільський шлях"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 7,
+            "routeSegmentId": 3,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 8,
+            "routeSegmentId": 3,
+            "dayPeriodId": 2,
+            "normTravelTime": 13,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 9,
+            "routeSegmentId": 3,
+            "dayPeriodId": 3,
+            "normTravelTime": 14,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 4,
+        "fromControlPointId": 18,
+        "toControlPointId": 27,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 7,
+            "routeSegmentId": 4,
+            "stopId": 33,
+            "sequenceNumber": 1,
+            "description": "вул. Металургів"
+          },
+          {
+            "segmentStopId": 8,
+            "routeSegmentId": 4,
+            "stopId": 2,
+            "sequenceNumber": 2,
+            "description": "Залізничний вокзал"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 10,
+            "routeSegmentId": 4,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 11,
+            "routeSegmentId": 4,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 12,
+            "routeSegmentId": 4,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 5,
+        "fromControlPointId": 27,
+        "toControlPointId": 4,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 9,
+            "routeSegmentId": 5,
+            "stopId": 29,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 10,
+            "routeSegmentId": 5,
+            "stopId": 6,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 13,
+            "routeSegmentId": 5,
+            "dayPeriodId": 1,
+            "normTravelTime": 18,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 14,
+            "routeSegmentId": 5,
+            "dayPeriodId": 2,
+            "normTravelTime": 16,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 15,
+            "routeSegmentId": 5,
+            "dayPeriodId": 3,
+            "normTravelTime": 17,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 6,
+        "fromControlPointId": 4,
+        "toControlPointId": 13,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 11,
+            "routeSegmentId": 6,
+            "stopId": 25,
+            "sequenceNumber": 1,
+            "description": "вул. Харківська"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 16,
+            "routeSegmentId": 6,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 17,
+            "routeSegmentId": 6,
+            "dayPeriodId": 2,
+            "normTravelTime": 13,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 18,
+            "routeSegmentId": 6,
+            "dayPeriodId": 3,
+            "normTravelTime": 14,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": [
+      {
+        "depotTravelTimeId": 1,
+        "depotStopId": 9,
+        "controlPointId": 13,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 18
+      },
+      {
+        "depotTravelTimeId": 2,
+        "depotStopId": 9,
+        "controlPointId": 18,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 24
+      }
+    ]
+  },
+  {
+    "routeId": 3,
+    "routeNumber": "5",
+    "routeNumberRaw": "5",
+    "routeLetterRaw": "",
+    "name": "Роменська – АТ «Хімпром»",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#8B5CF6",
+    "timeStart": 360,
+    "timeEnd": 640,
+    "controlPoints": [
+      {
+        "controlPointId": 7,
+        "stopId": 7,
+        "name": "АТ «Хімпром»",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": true,
+        "isDepot": true,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 19,
+        "stopId": 19,
+        "name": "Роменська",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 24,
+        "stopId": 24,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 25,
+        "stopId": 25,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 26,
+        "stopId": 26,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 27,
+        "stopId": 27,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "05:45",
+        "endTime": "08:15"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "08:15",
+        "endTime": "15:00"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "15:00",
+        "endTime": "18:45"
+      },
+      {
+        "dayPeriodId": 4,
+        "startTime": "18:45",
+        "endTime": "22:30"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 1,
+        "fromControlPointId": 19,
+        "toControlPointId": 26,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 1,
+            "routeSegmentId": 1,
+            "stopId": 3,
+            "sequenceNumber": 1,
+            "description": "Центральний ринок"
+          },
+          {
+            "segmentStopId": 2,
+            "routeSegmentId": 1,
+            "stopId": 5,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 1,
+            "routeSegmentId": 1,
+            "dayPeriodId": 1,
+            "normTravelTime": 18,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 2,
+            "routeSegmentId": 1,
+            "dayPeriodId": 2,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 3,
+            "routeSegmentId": 1,
+            "dayPeriodId": 3,
+            "normTravelTime": 17,
+            "minInterval": 12,
+            "maxInterval": 16,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4,
+            "routeSegmentId": 1,
+            "dayPeriodId": 4,
+            "normTravelTime": 15,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 2,
+        "fromControlPointId": 26,
+        "toControlPointId": 24,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 3,
+            "routeSegmentId": 2,
+            "stopId": 30,
+            "sequenceNumber": 1,
+            "description": "пр-т Михайла Лушпи"
+          },
+          {
+            "segmentStopId": 4,
+            "routeSegmentId": 2,
+            "stopId": 10,
+            "sequenceNumber": 2,
+            "description": "Сумський державний університет"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 5,
+            "routeSegmentId": 2,
+            "dayPeriodId": 1,
+            "normTravelTime": 20,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 6,
+            "routeSegmentId": 2,
+            "dayPeriodId": 2,
+            "normTravelTime": 18,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 7,
+            "routeSegmentId": 2,
+            "dayPeriodId": 3,
+            "normTravelTime": 19,
+            "minInterval": 12,
+            "maxInterval": 16,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 8,
+            "routeSegmentId": 2,
+            "dayPeriodId": 4,
+            "normTravelTime": 17,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 3,
+        "fromControlPointId": 24,
+        "toControlPointId": 7,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 5,
+            "routeSegmentId": 3,
+            "stopId": 9,
+            "sequenceNumber": 1,
+            "description": "Тролейбусне депо (Хімпром)"
+          },
+          {
+            "segmentStopId": 6,
+            "routeSegmentId": 3,
+            "stopId": 17,
+            "sequenceNumber": 2,
+            "description": "Хіммістечко (Завод ГТВ)"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 9,
+            "routeSegmentId": 3,
+            "dayPeriodId": 1,
+            "normTravelTime": 19,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 10,
+            "routeSegmentId": 3,
+            "dayPeriodId": 2,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 11,
+            "routeSegmentId": 3,
+            "dayPeriodId": 3,
+            "normTravelTime": 18,
+            "minInterval": 12,
+            "maxInterval": 16,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 12,
+            "routeSegmentId": 3,
+            "dayPeriodId": 4,
+            "normTravelTime": 16,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 4,
+        "fromControlPointId": 7,
+        "toControlPointId": 25,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 7,
+            "routeSegmentId": 4,
+            "stopId": 8,
+            "sequenceNumber": 1,
+            "description": "АТ «Хімпром»"
+          },
+          {
+            "segmentStopId": 8,
+            "routeSegmentId": 4,
+            "stopId": 11,
+            "sequenceNumber": 2,
+            "description": "Сумський державний університет"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 13,
+            "routeSegmentId": 4,
+            "dayPeriodId": 1,
+            "normTravelTime": 19,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 14,
+            "routeSegmentId": 4,
+            "dayPeriodId": 2,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 15,
+            "routeSegmentId": 4,
+            "dayPeriodId": 3,
+            "normTravelTime": 18,
+            "minInterval": 12,
+            "maxInterval": 16,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 16,
+            "routeSegmentId": 4,
+            "dayPeriodId": 4,
+            "normTravelTime": 16,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 5,
+        "fromControlPointId": 25,
+        "toControlPointId": 27,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 9,
+            "routeSegmentId": 5,
+            "stopId": 31,
+            "sequenceNumber": 1,
+            "description": "пр-т Михайла Лушпи"
+          },
+          {
+            "segmentStopId": 10,
+            "routeSegmentId": 5,
+            "stopId": 6,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 17,
+            "routeSegmentId": 5,
+            "dayPeriodId": 1,
+            "normTravelTime": 20,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 18,
+            "routeSegmentId": 5,
+            "dayPeriodId": 2,
+            "normTravelTime": 18,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 19,
+            "routeSegmentId": 5,
+            "dayPeriodId": 3,
+            "normTravelTime": 19,
+            "minInterval": 12,
+            "maxInterval": 16,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 20,
+            "routeSegmentId": 5,
+            "dayPeriodId": 4,
+            "normTravelTime": 17,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 6,
+        "fromControlPointId": 27,
+        "toControlPointId": 19,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 11,
+            "routeSegmentId": 6,
+            "stopId": 4,
+            "sequenceNumber": 1,
+            "description": "Центральний ринок"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 21,
+            "routeSegmentId": 6,
+            "dayPeriodId": 1,
+            "normTravelTime": 19,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 22,
+            "routeSegmentId": 6,
+            "dayPeriodId": 2,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 23,
+            "routeSegmentId": 6,
+            "dayPeriodId": 3,
+            "normTravelTime": 18,
+            "minInterval": 12,
+            "maxInterval": 16,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 24,
+            "routeSegmentId": 6,
+            "dayPeriodId": 4,
+            "normTravelTime": 16,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": [
+      {
+        "depotTravelTimeId": 1,
+        "depotStopId": 9,
+        "controlPointId": 7,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 3
+      },
+      {
+        "depotTravelTimeId": 2,
+        "depotStopId": 9,
+        "controlPointId": 19,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 20
+      }
+    ]
+  },
+  {
+    "routeId": 4,
+    "routeNumber": "7",
+    "routeNumberRaw": "7",
+    "routeLetterRaw": "",
+    "name": "Центроліт – Хіммістечко",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#0D9488",
+    "timeStart": 360,
+    "timeEnd": 640,
+    "controlPoints": [
+      {
+        "controlPointId": 17,
+        "stopId": 17,
+        "name": "Хіммістечко (Завод ГТВ)",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": true,
+        "isDepot": true,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 20,
+        "stopId": 20,
+        "name": "Центроліт",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 24,
+        "stopId": 24,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 25,
+        "stopId": 25,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 32,
+        "stopId": 32,
+        "name": "вул. Металургів",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 33,
+        "stopId": 33,
+        "name": "вул. Металургів",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "06:15",
+        "endTime": "08:45"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "08:45",
+        "endTime": "16:15"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "16:15",
+        "endTime": "21:00"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 1,
+        "fromControlPointId": 20,
+        "toControlPointId": 32,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 1,
+            "routeSegmentId": 1,
+            "stopId": 16,
+            "sequenceNumber": 1,
+            "description": "вул. Білопільський шлях"
+          },
+          {
+            "segmentStopId": 2,
+            "routeSegmentId": 1,
+            "stopId": 1,
+            "sequenceNumber": 2,
+            "description": "Залізничний вокзал"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 1,
+            "routeSegmentId": 1,
+            "dayPeriodId": 1,
+            "normTravelTime": 14,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 2,
+            "routeSegmentId": 1,
+            "dayPeriodId": 2,
+            "normTravelTime": 12,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 3,
+            "routeSegmentId": 1,
+            "dayPeriodId": 3,
+            "normTravelTime": 13,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 2,
+        "fromControlPointId": 32,
+        "toControlPointId": 24,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 3,
+            "routeSegmentId": 2,
+            "stopId": 28,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 4,
+            "routeSegmentId": 2,
+            "stopId": 5,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4,
+            "routeSegmentId": 2,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 5,
+            "routeSegmentId": 2,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 6,
+            "routeSegmentId": 2,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 3,
+        "fromControlPointId": 24,
+        "toControlPointId": 17,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 5,
+            "routeSegmentId": 3,
+            "stopId": 10,
+            "sequenceNumber": 1,
+            "description": "Сумський державний університет"
+          },
+          {
+            "segmentStopId": 6,
+            "routeSegmentId": 3,
+            "stopId": 9,
+            "sequenceNumber": 2,
+            "description": "Тролейбусне депо (Хімпром)"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 7,
+            "routeSegmentId": 3,
+            "dayPeriodId": 1,
+            "normTravelTime": 14,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 8,
+            "routeSegmentId": 3,
+            "dayPeriodId": 2,
+            "normTravelTime": 12,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 9,
+            "routeSegmentId": 3,
+            "dayPeriodId": 3,
+            "normTravelTime": 13,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 4,
+        "fromControlPointId": 17,
+        "toControlPointId": 25,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 7,
+            "routeSegmentId": 4,
+            "stopId": 11,
+            "sequenceNumber": 1,
+            "description": "Сумський державний університет"
+          },
+          {
+            "segmentStopId": 8,
+            "routeSegmentId": 4,
+            "stopId": 6,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 10,
+            "routeSegmentId": 4,
+            "dayPeriodId": 1,
+            "normTravelTime": 14,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 11,
+            "routeSegmentId": 4,
+            "dayPeriodId": 2,
+            "normTravelTime": 12,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 12,
+            "routeSegmentId": 4,
+            "dayPeriodId": 3,
+            "normTravelTime": 13,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 5,
+        "fromControlPointId": 25,
+        "toControlPointId": 33,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 9,
+            "routeSegmentId": 5,
+            "stopId": 29,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 10,
+            "routeSegmentId": 5,
+            "stopId": 2,
+            "sequenceNumber": 2,
+            "description": "Залізничний вокзал"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 13,
+            "routeSegmentId": 5,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 14,
+            "routeSegmentId": 5,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 15,
+            "routeSegmentId": 5,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 6,
+        "fromControlPointId": 33,
+        "toControlPointId": 20,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 11,
+            "routeSegmentId": 6,
+            "stopId": 3,
+            "sequenceNumber": 1,
+            "description": "Центральний ринок"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 16,
+            "routeSegmentId": 6,
+            "dayPeriodId": 1,
+            "normTravelTime": 14,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 17,
+            "routeSegmentId": 6,
+            "dayPeriodId": 2,
+            "normTravelTime": 12,
+            "minInterval": 20,
+            "maxInterval": 25,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 18,
+            "routeSegmentId": 6,
+            "dayPeriodId": 3,
+            "normTravelTime": 13,
+            "minInterval": 18,
+            "maxInterval": 22,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": [
+      {
+        "depotTravelTimeId": 1,
+        "depotStopId": 9,
+        "controlPointId": 17,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 4
+      },
+      {
+        "depotTravelTimeId": 2,
+        "depotStopId": 9,
+        "controlPointId": 20,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 25
+      }
+    ]
+  },
+  {
+    "routeId": 5,
+    "routeNumber": "10А",
+    "routeNumberRaw": "10",
+    "routeLetterRaw": "А",
+    "name": "Пансіонат – Панфілова",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#EA580C",
+    "timeStart": 360,
+    "timeEnd": 640,
+    "controlPoints": [
+      {
+        "controlPointId": 21,
+        "stopId": 21,
+        "name": "Пансіонат",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 22,
+        "stopId": 22,
+        "name": "Панфілова",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": true,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 26,
+        "stopId": 26,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 27,
+        "stopId": 27,
+        "name": "Покровська площа",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 30,
+        "stopId": 30,
+        "name": "пр-т Михайла Лушпи",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 31,
+        "stopId": 31,
+        "name": "пр-т Михайла Лушпи",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "06:00",
+        "endTime": "09:00"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "09:00",
+        "endTime": "15:30"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "15:30",
+        "endTime": "19:00"
+      },
+      {
+        "dayPeriodId": 4,
+        "startTime": "19:00",
+        "endTime": "22:15"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 1,
+        "fromControlPointId": 21,
+        "toControlPointId": 30,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 1,
+            "routeSegmentId": 1,
+            "stopId": 14,
+            "sequenceNumber": 1,
+            "description": "Вулиця Героїв Крут"
+          },
+          {
+            "segmentStopId": 2,
+            "routeSegmentId": 1,
+            "stopId": 24,
+            "sequenceNumber": 2,
+            "description": "вул. Харківська"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 1,
+            "routeSegmentId": 1,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 2,
+            "routeSegmentId": 1,
+            "dayPeriodId": 2,
+            "normTravelTime": 13,
+            "minInterval": 17,
+            "maxInterval": 21,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 3,
+            "routeSegmentId": 1,
+            "dayPeriodId": 3,
+            "normTravelTime": 14,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4,
+            "routeSegmentId": 1,
+            "dayPeriodId": 4,
+            "normTravelTime": 12,
+            "minInterval": 21,
+            "maxInterval": 26,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 2,
+        "fromControlPointId": 30,
+        "toControlPointId": 26,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 3,
+            "routeSegmentId": 2,
+            "stopId": 5,
+            "sequenceNumber": 1,
+            "description": "Універмаг «Київ»"
+          },
+          {
+            "segmentStopId": 4,
+            "routeSegmentId": 2,
+            "stopId": 3,
+            "sequenceNumber": 2,
+            "description": "Центральний ринок"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 5,
+            "routeSegmentId": 2,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 6,
+            "routeSegmentId": 2,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 17,
+            "maxInterval": 21,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 7,
+            "routeSegmentId": 2,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 8,
+            "routeSegmentId": 2,
+            "dayPeriodId": 4,
+            "normTravelTime": 13,
+            "minInterval": 21,
+            "maxInterval": 26,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 3,
+        "fromControlPointId": 26,
+        "toControlPointId": 22,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 5,
+            "routeSegmentId": 3,
+            "stopId": 28,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 6,
+            "routeSegmentId": 3,
+            "stopId": 1,
+            "sequenceNumber": 2,
+            "description": "Залізничний вокзал"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 9,
+            "routeSegmentId": 3,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 10,
+            "routeSegmentId": 3,
+            "dayPeriodId": 2,
+            "normTravelTime": 13,
+            "minInterval": 17,
+            "maxInterval": 21,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 11,
+            "routeSegmentId": 3,
+            "dayPeriodId": 3,
+            "normTravelTime": 14,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 12,
+            "routeSegmentId": 3,
+            "dayPeriodId": 4,
+            "normTravelTime": 12,
+            "minInterval": 21,
+            "maxInterval": 26,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 4,
+        "fromControlPointId": 22,
+        "toControlPointId": 27,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 7,
+            "routeSegmentId": 4,
+            "stopId": 2,
+            "sequenceNumber": 1,
+            "description": "Залізничний вокзал"
+          },
+          {
+            "segmentStopId": 8,
+            "routeSegmentId": 4,
+            "stopId": 29,
+            "sequenceNumber": 2,
+            "description": "вул. Троїцька"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 13,
+            "routeSegmentId": 4,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 14,
+            "routeSegmentId": 4,
+            "dayPeriodId": 2,
+            "normTravelTime": 13,
+            "minInterval": 17,
+            "maxInterval": 21,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 15,
+            "routeSegmentId": 4,
+            "dayPeriodId": 3,
+            "normTravelTime": 14,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 16,
+            "routeSegmentId": 4,
+            "dayPeriodId": 4,
+            "normTravelTime": 12,
+            "minInterval": 21,
+            "maxInterval": 26,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 5,
+        "fromControlPointId": 27,
+        "toControlPointId": 31,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 9,
+            "routeSegmentId": 5,
+            "stopId": 4,
+            "sequenceNumber": 1,
+            "description": "Центральний ринок"
+          },
+          {
+            "segmentStopId": 10,
+            "routeSegmentId": 5,
+            "stopId": 6,
+            "sequenceNumber": 2,
+            "description": "Універмаг «Київ»"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 17,
+            "routeSegmentId": 5,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 18,
+            "routeSegmentId": 5,
+            "dayPeriodId": 2,
+            "normTravelTime": 14,
+            "minInterval": 17,
+            "maxInterval": 21,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 19,
+            "routeSegmentId": 5,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 20,
+            "routeSegmentId": 5,
+            "dayPeriodId": 4,
+            "normTravelTime": 13,
+            "minInterval": 21,
+            "maxInterval": 26,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 6,
+        "fromControlPointId": 31,
+        "toControlPointId": 21,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 11,
+            "routeSegmentId": 6,
+            "stopId": 15,
+            "sequenceNumber": 1,
+            "description": "Вулиця Героїв Крут"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 21,
+            "routeSegmentId": 6,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 22,
+            "routeSegmentId": 6,
+            "dayPeriodId": 2,
+            "normTravelTime": 13,
+            "minInterval": 17,
+            "maxInterval": 21,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 23,
+            "routeSegmentId": 6,
+            "dayPeriodId": 3,
+            "normTravelTime": 14,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 24,
+            "routeSegmentId": 6,
+            "dayPeriodId": 4,
+            "normTravelTime": 12,
+            "minInterval": 21,
+            "maxInterval": 26,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": [
+      {
+        "depotTravelTimeId": 1,
+        "depotStopId": 9,
+        "controlPointId": 21,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 19
+      },
+      {
+        "depotTravelTimeId": 2,
+        "depotStopId": 9,
+        "controlPointId": 22,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 17
+      }
+    ]
+  },
+  {
+    "routeId": 6,
+    "routeNumber": "15А",
+    "routeNumberRaw": "15",
+    "routeLetterRaw": "А",
+    "name": "Залізничний вокзал – вул. Прокоф'єва",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#0284C7",
+    "timeStart": 360,
+    "timeEnd": 640,
+    "controlPoints": [
+      {
+        "controlPointId": 1,
+        "stopId": 1,
+        "name": "Залізничний вокзал",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 5,
+        "stopId": 5,
+        "name": "Універмаг «Київ»",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 6,
+        "stopId": 6,
+        "name": "Універмаг «Київ»",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 23,
+        "stopId": 23,
+        "name": "вул. Прокоф'єва",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": true,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 24,
+        "stopId": 24,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 25,
+        "stopId": 25,
+        "name": "вул. Харківська",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "06:20",
+        "endTime": "08:50"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "08:50",
+        "endTime": "16:20"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "16:20",
+        "endTime": "21:40"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 1,
+        "fromControlPointId": 1,
+        "toControlPointId": 5,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 1,
+            "routeSegmentId": 1,
+            "stopId": 28,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 2,
+            "routeSegmentId": 1,
+            "stopId": 3,
+            "sequenceNumber": 2,
+            "description": "Центральний ринок"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 1,
+            "routeSegmentId": 1,
+            "dayPeriodId": 1,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 2,
+            "routeSegmentId": 1,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 3,
+            "routeSegmentId": 1,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 2,
+        "fromControlPointId": 5,
+        "toControlPointId": 24,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 3,
+            "routeSegmentId": 2,
+            "stopId": 26,
+            "sequenceNumber": 1,
+            "description": "Покровська площа"
+          },
+          {
+            "segmentStopId": 4,
+            "routeSegmentId": 2,
+            "stopId": 30,
+            "sequenceNumber": 2,
+            "description": "пр-т Михайла Лушпи"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4,
+            "routeSegmentId": 2,
+            "dayPeriodId": 1,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 5,
+            "routeSegmentId": 2,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 6,
+            "routeSegmentId": 2,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 3,
+        "fromControlPointId": 24,
+        "toControlPointId": 23,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 5,
+            "routeSegmentId": 3,
+            "stopId": 14,
+            "sequenceNumber": 1,
+            "description": "Вулиця Героїв Крут"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 7,
+            "routeSegmentId": 3,
+            "dayPeriodId": 1,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 8,
+            "routeSegmentId": 3,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 9,
+            "routeSegmentId": 3,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 4,
+        "fromControlPointId": 23,
+        "toControlPointId": 25,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 6,
+            "routeSegmentId": 4,
+            "stopId": 15,
+            "sequenceNumber": 1,
+            "description": "Вулиця Героїв Крут"
+          },
+          {
+            "segmentStopId": 7,
+            "routeSegmentId": 4,
+            "stopId": 31,
+            "sequenceNumber": 2,
+            "description": "пр-т Михайла Лушпи"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 10,
+            "routeSegmentId": 4,
+            "dayPeriodId": 1,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 11,
+            "routeSegmentId": 4,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 12,
+            "routeSegmentId": 4,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 5,
+        "fromControlPointId": 25,
+        "toControlPointId": 6,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 8,
+            "routeSegmentId": 5,
+            "stopId": 27,
+            "sequenceNumber": 1,
+            "description": "Покровська площа"
+          },
+          {
+            "segmentStopId": 9,
+            "routeSegmentId": 5,
+            "stopId": 4,
+            "sequenceNumber": 2,
+            "description": "Центральний ринок"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 13,
+            "routeSegmentId": 5,
+            "dayPeriodId": 1,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 14,
+            "routeSegmentId": 5,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 15,
+            "routeSegmentId": 5,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 6,
+        "fromControlPointId": 6,
+        "toControlPointId": 1,
+        "hierarchyLevel": 0,
+        "segmentStops": [
+          {
+            "segmentStopId": 10,
+            "routeSegmentId": 6,
+            "stopId": 29,
+            "sequenceNumber": 1,
+            "description": "вул. Троїцька"
+          },
+          {
+            "segmentStopId": 11,
+            "routeSegmentId": 6,
+            "stopId": 2,
+            "sequenceNumber": 2,
+            "description": "Залізничний вокзал"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 16,
+            "routeSegmentId": 6,
+            "dayPeriodId": 1,
+            "normTravelTime": 17,
+            "minInterval": 15,
+            "maxInterval": 19,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 17,
+            "routeSegmentId": 6,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 16,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 18,
+            "routeSegmentId": 6,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 14,
+            "maxInterval": 18,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": [
+      {
+        "depotTravelTimeId": 1,
+        "depotStopId": 9,
+        "controlPointId": 1,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 15
+      },
+      {
+        "depotTravelTimeId": 2,
+        "depotStopId": 9,
+        "controlPointId": 23,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 10
+      }
+    ]
+  },
+  {
+    "routeId": 7,
+    "routeNumber": "3",
+    "routeNumberRaw": "3",
+    "routeLetterRaw": "",
+    "name": "Лінійна – Білопільський шлях – ТОВ «ГТВ»",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#16A34A",
+    "timeStart": 300,
+    "timeEnd": 1380,
+    "controlPoints": [
+      {
+        "controlPointId": 301,
+        "stopId": 301,
+        "name": "Лінійна",
+        "isTerminus": true,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 302,
+        "stopId": 302,
+        "name": "Будинок зв'язку",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 303,
+        "stopId": 16,
+        "name": "Білопільський шлях",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 8,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 304,
+        "stopId": 12,
+        "name": "Автовокзал",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 305,
+        "stopId": 5,
+        "name": "Універмаг «Київ»",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 306,
+        "stopId": 9,
+        "name": "Депо",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": true,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 307,
+        "stopId": 307,
+        "name": "2 прох. Сумихімпром",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 308,
+        "stopId": 17,
+        "name": "ТОВ «ГТВ»",
+        "isTerminus": true,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": true,
+        "isDepot": true,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 309,
+        "stopId": 309,
+        "name": "2 прох. Сумихімпром",
+        "isTerminus": false,
+        "waitMin": 5,
+        "waitMax": 9,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "05:00",
+        "endTime": "06:00"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "06:00",
+        "endTime": "09:00"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "09:00",
+        "endTime": "15:30"
+      },
+      {
+        "dayPeriodId": 4,
+        "startTime": "15:30",
+        "endTime": "18:00"
+      },
+      {
+        "dayPeriodId": 5,
+        "startTime": "18:00",
+        "endTime": "18:30"
+      },
+      {
+        "dayPeriodId": 6,
+        "startTime": "18:30",
+        "endTime": "23:00"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 310,
+        "fromControlPointId": 301,
+        "toControlPointId": 302,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 1,
+            "routeSegmentId": 310,
+            "dayPeriodId": 1,
+            "normTravelTime": 18,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 2,
+            "routeSegmentId": 310,
+            "dayPeriodId": 2,
+            "normTravelTime": 18,
+            "minInterval": 10,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 3,
+            "routeSegmentId": 310,
+            "dayPeriodId": 3,
+            "normTravelTime": 18,
+            "minInterval": 20,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4,
+            "routeSegmentId": 310,
+            "dayPeriodId": 4,
+            "normTravelTime": 18,
+            "minInterval": 15,
+            "maxInterval": 15,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 5,
+            "routeSegmentId": 310,
+            "dayPeriodId": 5,
+            "normTravelTime": 18,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 6,
+            "routeSegmentId": 310,
+            "dayPeriodId": 6,
+            "normTravelTime": 17,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 311,
+        "fromControlPointId": 302,
+        "toControlPointId": 303,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 7,
+            "routeSegmentId": 311,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 8,
+            "routeSegmentId": 311,
+            "dayPeriodId": 2,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 9,
+            "routeSegmentId": 311,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 20,
+            "maxInterval": 40,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 10,
+            "routeSegmentId": 311,
+            "dayPeriodId": 4,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 11,
+            "routeSegmentId": 311,
+            "dayPeriodId": 5,
+            "normTravelTime": 16,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 12,
+            "routeSegmentId": 311,
+            "dayPeriodId": 6,
+            "normTravelTime": 16,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 312,
+        "fromControlPointId": 303,
+        "toControlPointId": 304,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 13,
+            "routeSegmentId": 312,
+            "dayPeriodId": 1,
+            "normTravelTime": 9,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 14,
+            "routeSegmentId": 312,
+            "dayPeriodId": 2,
+            "normTravelTime": 9,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 15,
+            "routeSegmentId": 312,
+            "dayPeriodId": 3,
+            "normTravelTime": 9,
+            "minInterval": 20,
+            "maxInterval": 40,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 16,
+            "routeSegmentId": 312,
+            "dayPeriodId": 4,
+            "normTravelTime": 9,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 17,
+            "routeSegmentId": 312,
+            "dayPeriodId": 5,
+            "normTravelTime": 9,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 18,
+            "routeSegmentId": 312,
+            "dayPeriodId": 6,
+            "normTravelTime": 9,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 313,
+        "fromControlPointId": 304,
+        "toControlPointId": 305,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 19,
+            "routeSegmentId": 313,
+            "dayPeriodId": 1,
+            "normTravelTime": 8,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 20,
+            "routeSegmentId": 313,
+            "dayPeriodId": 2,
+            "normTravelTime": 8,
+            "minInterval": 10,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 21,
+            "routeSegmentId": 313,
+            "dayPeriodId": 3,
+            "normTravelTime": 8,
+            "minInterval": 15,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 22,
+            "routeSegmentId": 313,
+            "dayPeriodId": 4,
+            "normTravelTime": 8,
+            "minInterval": 15,
+            "maxInterval": 15,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 23,
+            "routeSegmentId": 313,
+            "dayPeriodId": 5,
+            "normTravelTime": 8,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 24,
+            "routeSegmentId": 313,
+            "dayPeriodId": 6,
+            "normTravelTime": 8,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 314,
+        "fromControlPointId": 305,
+        "toControlPointId": 306,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 25,
+            "routeSegmentId": 314,
+            "dayPeriodId": 1,
+            "normTravelTime": 16,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 26,
+            "routeSegmentId": 314,
+            "dayPeriodId": 2,
+            "normTravelTime": 16,
+            "minInterval": 10,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 27,
+            "routeSegmentId": 314,
+            "dayPeriodId": 3,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 28,
+            "routeSegmentId": 314,
+            "dayPeriodId": 4,
+            "normTravelTime": 16,
+            "minInterval": 15,
+            "maxInterval": 15,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 29,
+            "routeSegmentId": 314,
+            "dayPeriodId": 5,
+            "normTravelTime": 16,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 30,
+            "routeSegmentId": 314,
+            "dayPeriodId": 6,
+            "normTravelTime": 16,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 315,
+        "fromControlPointId": 306,
+        "toControlPointId": 307,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 31,
+            "routeSegmentId": 315,
+            "dayPeriodId": 1,
+            "normTravelTime": 11,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 32,
+            "routeSegmentId": 315,
+            "dayPeriodId": 2,
+            "normTravelTime": 11,
+            "minInterval": 10,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 33,
+            "routeSegmentId": 315,
+            "dayPeriodId": 3,
+            "normTravelTime": 11,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 34,
+            "routeSegmentId": 315,
+            "dayPeriodId": 4,
+            "normTravelTime": 11,
+            "minInterval": 15,
+            "maxInterval": 15,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 35,
+            "routeSegmentId": 315,
+            "dayPeriodId": 5,
+            "normTravelTime": 11,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 36,
+            "routeSegmentId": 315,
+            "dayPeriodId": 6,
+            "normTravelTime": 10,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 316,
+        "fromControlPointId": 307,
+        "toControlPointId": 308,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 37,
+            "routeSegmentId": 316,
+            "dayPeriodId": 1,
+            "normTravelTime": 4,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 38,
+            "routeSegmentId": 316,
+            "dayPeriodId": 2,
+            "normTravelTime": 4,
+            "minInterval": 20,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 39,
+            "routeSegmentId": 316,
+            "dayPeriodId": 3,
+            "normTravelTime": 4,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 40,
+            "routeSegmentId": 316,
+            "dayPeriodId": 4,
+            "normTravelTime": 4,
+            "minInterval": 30,
+            "maxInterval": 40,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 41,
+            "routeSegmentId": 316,
+            "dayPeriodId": 5,
+            "normTravelTime": 4,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 42,
+            "routeSegmentId": 316,
+            "dayPeriodId": 6,
+            "normTravelTime": 4,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 317,
+        "fromControlPointId": 308,
+        "toControlPointId": 309,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 43,
+            "routeSegmentId": 317,
+            "dayPeriodId": 1,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 44,
+            "routeSegmentId": 317,
+            "dayPeriodId": 2,
+            "normTravelTime": 5,
+            "minInterval": 20,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 45,
+            "routeSegmentId": 317,
+            "dayPeriodId": 3,
+            "normTravelTime": 5,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 46,
+            "routeSegmentId": 317,
+            "dayPeriodId": 4,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 40,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 47,
+            "routeSegmentId": 317,
+            "dayPeriodId": 5,
+            "normTravelTime": 5,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 48,
+            "routeSegmentId": 317,
+            "dayPeriodId": 6,
+            "normTravelTime": 4,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 318,
+        "fromControlPointId": 309,
+        "toControlPointId": 301,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 49,
+            "routeSegmentId": 318,
+            "dayPeriodId": 1,
+            "normTravelTime": 12,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 50,
+            "routeSegmentId": 318,
+            "dayPeriodId": 2,
+            "normTravelTime": 12,
+            "minInterval": 10,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 51,
+            "routeSegmentId": 318,
+            "dayPeriodId": 3,
+            "normTravelTime": 12,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 52,
+            "routeSegmentId": 318,
+            "dayPeriodId": 4,
+            "normTravelTime": 12,
+            "minInterval": 15,
+            "maxInterval": 15,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 53,
+            "routeSegmentId": 318,
+            "dayPeriodId": 5,
+            "normTravelTime": 12,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 54,
+            "routeSegmentId": 318,
+            "dayPeriodId": 6,
+            "normTravelTime": 12,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 1,
+        "fromControlPointId": 301,
+        "toControlPointId": 304,
+        "hierarchyLevel": 1,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 55,
+            "routeSegmentId": 1,
+            "dayPeriodId": 1,
+            "normTravelTime": 15,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 56,
+            "routeSegmentId": 1,
+            "dayPeriodId": 2,
+            "normTravelTime": 15,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 57,
+            "routeSegmentId": 1,
+            "dayPeriodId": 3,
+            "normTravelTime": 15,
+            "minInterval": 20,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 58,
+            "routeSegmentId": 1,
+            "dayPeriodId": 4,
+            "normTravelTime": 15,
+            "minInterval": 15,
+            "maxInterval": 15,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 59,
+            "routeSegmentId": 1,
+            "dayPeriodId": 5,
+            "normTravelTime": 15,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 60,
+            "routeSegmentId": 1,
+            "dayPeriodId": 6,
+            "normTravelTime": 15,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 2,
+        "fromControlPointId": 307,
+        "toControlPointId": 309,
+        "hierarchyLevel": 1,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 61,
+            "routeSegmentId": 2,
+            "dayPeriodId": 1,
+            "normTravelTime": 1,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 62,
+            "routeSegmentId": 2,
+            "dayPeriodId": 2,
+            "normTravelTime": 1,
+            "minInterval": 20,
+            "maxInterval": 20,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 63,
+            "routeSegmentId": 2,
+            "dayPeriodId": 3,
+            "normTravelTime": 1,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 64,
+            "routeSegmentId": 2,
+            "dayPeriodId": 4,
+            "normTravelTime": 1,
+            "minInterval": 30,
+            "maxInterval": 40,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 65,
+            "routeSegmentId": 2,
+            "dayPeriodId": 5,
+            "normTravelTime": 1,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 66,
+            "routeSegmentId": 2,
+            "dayPeriodId": 6,
+            "normTravelTime": 1,
+            "minInterval": 109,
+            "maxInterval": 109,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": [
+      {
+        "depotTravelTimeId": 1,
+        "depotStopId": 9,
+        "controlPointId": 303,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 22
+      },
+      {
+        "depotTravelTimeId": 2,
+        "depotStopId": 9,
+        "controlPointId": 303,
+        "dayPeriodId": 2,
+        "travelTimeMinutes": 22
+      },
+      {
+        "depotTravelTimeId": 3,
+        "depotStopId": 9,
+        "controlPointId": 303,
+        "dayPeriodId": 3,
+        "travelTimeMinutes": 22
+      },
+      {
+        "depotTravelTimeId": 4,
+        "depotStopId": 9,
+        "controlPointId": 303,
+        "dayPeriodId": 4,
+        "travelTimeMinutes": 22
+      },
+      {
+        "depotTravelTimeId": 5,
+        "depotStopId": 9,
+        "controlPointId": 303,
+        "dayPeriodId": 5,
+        "travelTimeMinutes": 22
+      },
+      {
+        "depotTravelTimeId": 6,
+        "depotStopId": 9,
+        "controlPointId": 303,
+        "dayPeriodId": 6,
+        "travelTimeMinutes": 22
+      },
+      {
+        "depotTravelTimeId": 7,
+        "depotStopId": 9,
+        "controlPointId": 308,
+        "dayPeriodId": 1,
+        "travelTimeMinutes": 4
+      },
+      {
+        "depotTravelTimeId": 8,
+        "depotStopId": 9,
+        "controlPointId": 308,
+        "dayPeriodId": 2,
+        "travelTimeMinutes": 4
+      },
+      {
+        "depotTravelTimeId": 9,
+        "depotStopId": 9,
+        "controlPointId": 308,
+        "dayPeriodId": 3,
+        "travelTimeMinutes": 4
+      },
+      {
+        "depotTravelTimeId": 10,
+        "depotStopId": 9,
+        "controlPointId": 308,
+        "dayPeriodId": 4,
+        "travelTimeMinutes": 4
+      },
+      {
+        "depotTravelTimeId": 11,
+        "depotStopId": 9,
+        "controlPointId": 308,
+        "dayPeriodId": 5,
+        "travelTimeMinutes": 4
+      },
+      {
+        "depotTravelTimeId": 12,
+        "depotStopId": 9,
+        "controlPointId": 308,
+        "dayPeriodId": 6,
+        "travelTimeMinutes": 4
+      }
+    ]
+  }
+]

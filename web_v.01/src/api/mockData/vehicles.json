@@ -1,0 +1,902 @@
+[
+  {
+    "vehicleId": 1,
+    "boardNumber": "001",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 2,
+    "boardNumber": "002",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 4B"
+  },
+  {
+    "vehicleId": 3,
+    "boardNumber": "003",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 7C"
+  },
+  {
+    "vehicleId": 4,
+    "boardNumber": "104",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Маршрут 1"
+  },
+  {
+    "vehicleId": 5,
+    "boardNumber": "105",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Маршрут 2"
+  },
+  {
+    "vehicleId": 6,
+    "boardNumber": "106",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 7,
+    "boardNumber": "107",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 8,
+    "boardNumber": "108",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Маршрут 5"
+  },
+  {
+    "vehicleId": 9,
+    "boardNumber": "109",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 10,
+    "boardNumber": "110",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Маршрут 7"
+  },
+  {
+    "vehicleId": 11,
+    "boardNumber": "111",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 12,
+    "boardNumber": "112",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Маршрут 10А"
+  },
+  {
+    "vehicleId": 13,
+    "boardNumber": "113",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 14,
+    "boardNumber": "114",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Маршрут 15А"
+  },
+  {
+    "vehicleId": 15,
+    "boardNumber": "115",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 16,
+    "boardNumber": "116",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 17,
+    "boardNumber": "117",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Маршрут 1"
+  },
+  {
+    "vehicleId": 18,
+    "boardNumber": "118",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 19,
+    "boardNumber": "119",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 20,
+    "boardNumber": "120",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 21,
+    "boardNumber": "121",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 22,
+    "boardNumber": "122",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 23,
+    "boardNumber": "123",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 24,
+    "boardNumber": "124",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 19E"
+  },
+  {
+    "vehicleId": 25,
+    "boardNumber": "125",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 26,
+    "boardNumber": "126",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 27,
+    "boardNumber": "127",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 28,
+    "boardNumber": "128",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 17D"
+  },
+  {
+    "vehicleId": 29,
+    "boardNumber": "129",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 30,
+    "boardNumber": "130",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 31,
+    "boardNumber": "131",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 32,
+    "boardNumber": "132",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 15C"
+  },
+  {
+    "vehicleId": 33,
+    "boardNumber": "133",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 34,
+    "boardNumber": "134",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 35,
+    "boardNumber": "135",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 36,
+    "boardNumber": "136",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 13B"
+  },
+  {
+    "vehicleId": 37,
+    "boardNumber": "137",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 38,
+    "boardNumber": "138",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 39,
+    "boardNumber": "139",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 40,
+    "boardNumber": "140",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 11A"
+  },
+  {
+    "vehicleId": 41,
+    "boardNumber": "141",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 42,
+    "boardNumber": "142",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 43,
+    "boardNumber": "143",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 44,
+    "boardNumber": "144",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 9E"
+  },
+  {
+    "vehicleId": 45,
+    "boardNumber": "145",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 46,
+    "boardNumber": "146",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 47,
+    "boardNumber": "147",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 48,
+    "boardNumber": "148",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 7D"
+  },
+  {
+    "vehicleId": 49,
+    "boardNumber": "149",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 50,
+    "boardNumber": "150",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 51,
+    "boardNumber": "151",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 52,
+    "boardNumber": "152",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 5C"
+  },
+  {
+    "vehicleId": 53,
+    "boardNumber": "153",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 54,
+    "boardNumber": "154",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 55,
+    "boardNumber": "155",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 56,
+    "boardNumber": "156",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 3B"
+  },
+  {
+    "vehicleId": 57,
+    "boardNumber": "157",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 58,
+    "boardNumber": "158",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 59,
+    "boardNumber": "159",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 60,
+    "boardNumber": "160",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 1A"
+  },
+  {
+    "vehicleId": 61,
+    "boardNumber": "161",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 62,
+    "boardNumber": "162",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 63,
+    "boardNumber": "163",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 64,
+    "boardNumber": "164",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 29E"
+  },
+  {
+    "vehicleId": 65,
+    "boardNumber": "165",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 66,
+    "boardNumber": "166",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 67,
+    "boardNumber": "167",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 68,
+    "boardNumber": "168",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 27D"
+  },
+  {
+    "vehicleId": 69,
+    "boardNumber": "169",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 70,
+    "boardNumber": "170",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 71,
+    "boardNumber": "171",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 72,
+    "boardNumber": "172",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 25C"
+  },
+  {
+    "vehicleId": 73,
+    "boardNumber": "173",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 74,
+    "boardNumber": "174",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 75,
+    "boardNumber": "175",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 76,
+    "boardNumber": "176",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 23B"
+  },
+  {
+    "vehicleId": 77,
+    "boardNumber": "177",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 78,
+    "boardNumber": "178",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 79,
+    "boardNumber": "179",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 80,
+    "boardNumber": "180",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 21A"
+  },
+  {
+    "vehicleId": 81,
+    "boardNumber": "181",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 82,
+    "boardNumber": "182",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 83,
+    "boardNumber": "183",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 84,
+    "boardNumber": "184",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 19E"
+  },
+  {
+    "vehicleId": 85,
+    "boardNumber": "185",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 86,
+    "boardNumber": "186",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 87,
+    "boardNumber": "187",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 88,
+    "boardNumber": "188",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": true,
+    "currentRoute": "Рейс 17D"
+  },
+  {
+    "vehicleId": 89,
+    "boardNumber": "189",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 90,
+    "boardNumber": "190",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 91,
+    "boardNumber": "191",
+    "model": "Etalon A081",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 92,
+    "boardNumber": "192",
+    "model": "Volvo 7900",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 15C"
+  },
+  {
+    "vehicleId": 93,
+    "boardNumber": "193",
+    "model": "Iveco Urbanway",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 94,
+    "boardNumber": "194",
+    "model": "Bogdan T701",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 95,
+    "boardNumber": "195",
+    "model": "Mercedes-Benz Citaro",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 96,
+    "boardNumber": "196",
+    "model": "Solaris Urbino 12",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 13B"
+  },
+  {
+    "vehicleId": 97,
+    "boardNumber": "197",
+    "model": "MAN Lion's City",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 98,
+    "boardNumber": "198",
+    "model": "ElectroLAZ-12",
+    "type": "trolleybus",
+    "hasBatteryAutonomous": true,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 99,
+    "boardNumber": "199",
+    "model": "Ataman A092",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": false,
+    "currentRoute": null
+  },
+  {
+    "vehicleId": 100,
+    "boardNumber": "200",
+    "model": "ZAZ A10C",
+    "type": "bus",
+    "hasBatteryAutonomous": false,
+    "isActive": true,
+    "currentRoute": "Рейс 11A"
+  }
+]
