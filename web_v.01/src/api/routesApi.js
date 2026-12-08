@@ -3,7 +3,7 @@ import stopsSeed from './mockData/stops.json'
 import { httpClient, createMockCollection, migrateLegacyCollection } from './httpClient.js'
 import { routeFromJson, routeToJson, routesListFromJson } from './adapters/routeAdapter.js'
 
-const routesStorageKey = 'rest_mock_routes_v1'
+const routesStorageKey = 'rest_mock_routes_v2'
 const legacyRoutesStorageKey = 'routes-storage-v4'
 const legacyStopsStorageKey = 'stops-storage'
 

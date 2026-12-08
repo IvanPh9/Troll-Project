@@ -40,9 +40,9 @@ export interface RouteItem {
   timeEnd?: number
   depotTravelTimes?: Array<{
     depotTravelTimeId?: number
-    routeId?: number
     depotStopId: number
     controlPointId: number
+    dayPeriodId?: number
     travelTimeMinutes: number
   }>
   graph?: any
@@ -55,7 +55,7 @@ export const useRoutesStore = defineStore('routes', () => {
   // Синхронна початкова гідратація через ER JSON адаптер
   function hydrateInitial() {
     try {
-      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('rest_mock_routes_v1') : null
+      const raw = typeof localStorage !== 'undefined' ? localStorage.getItem('rest_mock_routes_v2') : null
       const source = raw ? JSON.parse(raw) : routesSeed
       routes.value = routesListFromJson(Array.isArray(source) && source.length > 0 ? source : routesSeed)
     } catch {
