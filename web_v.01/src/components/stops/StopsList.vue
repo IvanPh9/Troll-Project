@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useStopsStore } from '@/stores/stops'
 import { Stop } from '@/models/stop'
@@ -228,6 +228,110 @@ const typeDotClass = computed(() => {
   return 'bg-teal-500 shadow-[0_0_4px_#0d9488]'
 })
 
+// === ВИПАДНИЙ СПИСОК ПОШУКУ ЗУПИНКИ ===
+// Підказки беруться з displayedStops — того самого результату, що й маркери на карті,
+// тому список і карта завжди узгоджені (пошук + фільтр типу). Кожен напрямок — окремий рядок.
+const searchInputRef = ref<HTMLInputElement | null>(null)
+const suggestionsListRef = ref<HTMLElement | null>(null)
+const isSuggestOpen = ref(false)
+const activeSuggestionIndex = ref(-1)
+
+const normalizedQuery = computed(() => searchQuery.value.trim().toLowerCase())
+
+const suggestions = computed(() => {
+  const q = normalizedQuery.value
+  if (!q) return []
+  const startsWith = (s: Stop) => s.name.toLowerCase().startsWith(q) ? 0 : 1
+  return [...displayedStops.value].sort((a, b) =>
+    startsWith(a) - startsWith(b) ||
+    a.name.localeCompare(b.name, 'uk') ||
+    a.directionCode - b.directionCode
+  )
+})
+
+const showSuggestions = computed(() => isSuggestOpen.value && normalizedQuery.value.length > 0)
+
+const highlightParts = (text: string) => {
+  const q = normalizedQuery.value
+  const idx = q ? text.toLowerCase().indexOf(q) : -1
+  if (idx === -1) return [{ text, match: false }]
+  return [
+    { text: text.slice(0, idx), match: false },
+    { text: text.slice(idx, idx + q.length), match: true },
+    { text: text.slice(idx + q.length), match: false }
+  ].filter(p => p.text)
+}
+
+const suggestionSubtitle = (stop: Stop) =>
+  stop.directionComment?.trim() || `Напрямок №${stop.directionCode}`
+
+const suggestionDotClass = (stop: Stop) => {
+  if (stop.type === 'depo') return 'bg-slate-500'
+  if (isStopTerminus(stop)) return 'bg-amber-500'
+  return 'bg-teal-500'
+}
+
+const openSuggestions = () => {
+  isSuggestOpen.value = true
+  isTypeMenuOpen.value = false
+}
+
+const closeSuggestions = () => {
+  isSuggestOpen.value = false
+  activeSuggestionIndex.value = -1
+}
+
+const onSearchInput = () => {
+  activeSuggestionIndex.value = -1
+  openSuggestions()
+}
+
+const scrollActiveIntoView = () => {
+  nextTick(() => {
+    suggestionsListRef.value
+      ?.querySelector(`[data-index="${activeSuggestionIndex.value}"]`)
+      ?.scrollIntoView({ block: 'nearest' })
+  })
+}
+
+const onSearchKeydown = (e: KeyboardEvent) => {
+  const count = suggestions.value.length
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault()
+    if (!showSuggestions.value) {
+      openSuggestions()
+      return
+    }
+    if (!count) return
+    const step = e.key === 'ArrowDown' ? 1 : -1
+    const current = activeSuggestionIndex.value
+    activeSuggestionIndex.value = current === -1
+      ? (step === 1 ? 0 : count - 1)
+      : (current + step + count) % count
+    scrollActiveIntoView()
+  } else if (e.key === 'Enter') {
+    if (!showSuggestions.value || !count) return
+    e.preventDefault()
+    const index = activeSuggestionIndex.value === -1 ? 0 : activeSuggestionIndex.value
+    selectSuggestion(suggestions.value[index])
+  } else if (e.key === 'Escape') {
+    if (showSuggestions.value) {
+      e.preventDefault()
+      closeSuggestions()
+    }
+  }
+}
+
+// Вибір зупинки: поле отримує її назву (маркери звужуються до неї),
+// карта наближається до вибраного напрямку й відкриває popup.
+const selectSuggestion = async (stop: Stop) => {
+  searchQuery.value = stop.name
+  closeSuggestions()
+  searchInputRef.value?.blur()
+  await nextTick() // дочекатися перемальовування маркерів
+  focusStopOnMap(stop)
+}
+
 const viewDetail = (name: string) => {
   router.push({ name: 'stop-detail', params: { name }, query: route.query })
 }
@@ -236,6 +340,19 @@ const viewDetail = (name: string) => {
 const mapContainer = ref<HTMLElement | null>(null)
 let leafletMap: any = null
 let markersLayer: any = null
+const markersByName = new Map<string, any>()
+
+const FOCUS_ZOOM = 17
+
+const focusStopOnMap = (stop: Stop) => {
+  if (!leafletMap) return
+  const marker = markersByName.get(stop.name)
+  const hasOwnCoords = stop.latitude && stop.longitude
+  const target = hasOwnCoords ? L.latLng(stop.latitude, stop.longitude) : marker?.getLatLng()
+  if (!target) return
+  if (marker) leafletMap.once('moveend', () => marker.openPopup())
+  leafletMap.setView(target, Math.max(leafletMap.getZoom(), FOCUS_ZOOM), { animate: true })
+}
 
 onMounted(() => {
   window.viewStopDetail = (name: string) => {
@@ -284,6 +401,7 @@ onBeforeUnmount(() => {
     leafletMap = null
   }
   markersLayer = null
+  markersByName.clear()
   delete (window as any).viewStopDetail
 })
 
@@ -305,6 +423,7 @@ const renderMapMarkers = () => {
   if (!leafletMap || !markersLayer || !L) return
   
   markersLayer.clearLayers()
+  markersByName.clear()
 
   groupedStops.value.forEach(group => {
     const firstStop = group.stops.find(s => s.latitude && s.longitude)
@@ -354,6 +473,7 @@ const renderMapMarkers = () => {
       `
       marker.bindPopup(popupHtml)
       markersLayer.addLayer(marker)
+      markersByName.set(group.name, marker)
     }
   })
 }
@@ -390,19 +510,72 @@ watch(isDeleteMode, () => {
         <!-- Рядок пошуку (безваговий, прозорий, обмежений 100px) -->
         <div class="relative flex-shrink-0 w-45">
           <input
+              ref="searchInputRef"
               v-model="searchQuery"
               type="text"
               placeholder="Шукати..."
+              autocomplete="off"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-controls="stop-search-suggestions"
+              :aria-expanded="showSuggestions"
+              :aria-activedescendant="activeSuggestionIndex >= 0 ? `stop-suggestion-${activeSuggestionIndex}` : undefined"
               class="w-full bg-transparent border-none text-gray-700 text-xs pl-7 pr-1 py-1.5 outline-none focus:ring-0 font-medium placeholder-gray-400"
+              @input="onSearchInput"
+              @focus="openSuggestions"
+              @blur="closeSuggestions"
+              @keydown="onSearchKeydown"
           >
           <div class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center justify-center">
             <SvgIcon name="search" class="w-3.5 h-3.5" />
           </div>
+
+          <!-- Випадний список зупинок (кожен напрямок — окремий рядок, видно 8, решта — прокрутка) -->
+          <transition name="menu-fade">
+            <div
+              v-if="showSuggestions"
+              class="absolute left-0 top-full mt-3 w-72 max-w-[calc(100vw-2rem)] bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl overflow-hidden z-[9999]"
+            >
+              <ul
+                v-if="suggestions.length"
+                id="stop-search-suggestions"
+                ref="suggestionsListRef"
+                role="listbox"
+                class="max-h-[22.5rem] overflow-y-auto py-1"
+              >
+                <li
+                  v-for="(stop, index) in suggestions"
+                  :id="`stop-suggestion-${index}`"
+                  :key="stop.stopId"
+                  :data-index="index"
+                  role="option"
+                  :aria-selected="index === activeSuggestionIndex"
+                  class="h-11 px-4 flex items-center gap-2.5 cursor-pointer transition-colors"
+                  :class="index === activeSuggestionIndex ? 'bg-teal-50/80' : 'hover:bg-gray-50'"
+                  @mousedown.prevent="selectSuggestion(stop)"
+                  @mousemove="activeSuggestionIndex = index"
+                >
+                  <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" :class="suggestionDotClass(stop)"></div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs text-gray-700 truncate leading-tight">
+                      <template v-for="(part, i) in highlightParts(stop.name)" :key="i">
+                        <span :class="part.match ? 'font-bold text-gray-900' : 'font-medium'">{{ part.text }}</span>
+                      </template>
+                    </div>
+                    <div class="text-[10px] text-gray-400 truncate leading-tight mt-0.5">{{ suggestionSubtitle(stop) }}</div>
+                  </div>
+                </li>
+              </ul>
+              <div v-else class="px-4 py-3 text-xs text-gray-400 text-center">
+                Зупинок не знайдено
+              </div>
+            </div>
+          </transition>
         </div>
 
         <!-- Вибір типу (круглий, скляний) -->
         <div class="relative w-full md:w-auto flex-shrink-0 border-l border-gray-200/20 pl-2">
-          <button @click="isTypeMenuOpen = !isTypeMenuOpen; isSortMenuOpen = false"
+          <button @click="isTypeMenuOpen = !isTypeMenuOpen; isSortMenuOpen = false; closeSuggestions()"
                   class="w-full md:w-auto h-8 px-4 rounded-full bg-white/50 hover:bg-white/80 border border-white/40 text-[11px] font-semibold text-gray-600 flex items-center justify-between md:justify-start gap-1.5 shadow-xs cursor-pointer transition-all"
                   :class="{ 'border-teal-300/40 text-teal-700 bg-teal-55/20': currentType !== 'all' }">
             <div class="w-1.5 h-1.5 rounded-full" :class="typeDotClass"></div>
