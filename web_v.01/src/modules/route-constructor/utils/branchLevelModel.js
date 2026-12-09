@@ -411,6 +411,104 @@ function getBranchOuterStep(br) {
   return snapClearanceStep(maxLabelPx, true);
 }
 
+/**
+ * Returns only the parent stops and strictly intermediate parent control nodes
+ * that sit vertically inside `sb`'s bypassed span (excluding split/merge junction nodes).
+ */
+export function getBypassedParentContent(sb, parentBr) {
+  if (!sb || !parentBr) {
+    return { bypassesContent: false, stops: [], controlNodes: [] };
+  }
+
+  const pNodes = (parentBr.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
+  const pSections = parentBr.sections || [];
+
+  let startSecIdx = 0;
+  if (sb.parentNodeId) {
+    const startNodeIdx = pNodes.findIndex(n => String(n.id) === String(sb.parentNodeId));
+    if (startNodeIdx !== -1) startSecIdx = startNodeIdx + 1;
+  }
+
+  const stops = [];
+  const controlNodes = [];
+
+  if (!sb.finished) {
+    const startSecStops = pSections[startSecIdx]?.stops || [];
+    stops.push(...startSecStops);
+    if (pNodes[startSecIdx]) {
+      controlNodes.push(pNodes[startSecIdx]);
+    }
+    return {
+      bypassesContent: stops.length > 0 || controlNodes.length > 0,
+      stops,
+      controlNodes
+    };
+  }
+
+  if (sb.targetType === 'current') {
+    const secStops = pSections[startSecIdx]?.stops || [];
+    if (sb.targetStopId) {
+      const mIdx = secStops.findIndex(st => String(st.id) === String(sb.targetStopId));
+      stops.push(...(mIdx !== -1 ? secStops.slice(0, mIdx) : secStops));
+    } else {
+      stops.push(...secStops);
+    }
+    return {
+      bypassesContent: stops.length > 0,
+      stops,
+      controlNodes
+    };
+  }
+
+  if (sb.targetType === 'node' && sb.targetNodeId) {
+    const targetNodeIdx = pNodes.findIndex(n => String(n.id) === String(sb.targetNodeId));
+    if (targetNodeIdx !== -1 && targetNodeIdx >= startSecIdx) {
+      for (let s = startSecIdx; s <= targetNodeIdx; s++) {
+        const secStops = pSections[s]?.stops || [];
+        if (s === targetNodeIdx && sb.targetStopId) {
+          const mIdx = secStops.findIndex(st => String(st.id) === String(sb.targetStopId));
+          stops.push(...(mIdx !== -1 ? secStops.slice(0, mIdx) : secStops));
+        } else {
+          stops.push(...secStops);
+        }
+      }
+      for (let k = startSecIdx; k < targetNodeIdx; k++) {
+        if (pNodes[k]) controlNodes.push(pNodes[k]);
+      }
+      return {
+        bypassesContent: stops.length > 0 || controlNodes.length > 0,
+        stops,
+        controlNodes
+      };
+    }
+  }
+
+  for (let s = startSecIdx; s < pSections.length; s++) {
+    if (pSections[s]?.stops?.length) {
+      stops.push(...pSections[s].stops);
+    }
+  }
+  for (let k = startSecIdx; k < pNodes.length; k++) {
+    if (pNodes[k]) controlNodes.push(pNodes[k]);
+  }
+  return {
+    bypassesContent: stops.length > 0 || controlNodes.length > 0,
+    stops,
+    controlNodes
+  };
+}
+
+function getSubBranchStep(sb, parentBr) {
+  const bypassed = getBypassedParentContent(sb, parentBr);
+  const hasOwnStops = branchHasOwnStops(sb);
+  if (!bypassed.bypassesContent && !hasOwnStops) return 128;
+  const maxLabelPx = Math.max(
+    hasOwnStops ? 96 : 0,
+    getMaxInnerLabelExtent(bypassed.stops, bypassed.controlNodes)
+  );
+  return snapClearanceStep(maxLabelPx, true);
+}
+
 function getRootBranchBaseDx(br, allSegments = [], allNodes = []) {
   const bypassed = getBypassedMainContent(br, allSegments, allNodes);
   const hasOwnStops = branchHasOwnStops(br);
@@ -465,11 +563,9 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
     let subtreeMaxDx = parentDx;
     let subtreeMaxOuterDx = parentOuterDx;
     let subtreeOutermost = parentBr;
-    const baseParentStep = getBranchOuterStep(parentBr);
 
     for (const ci of childItems) {
-      const ownStopFloor = branchHasOwnStops(ci.branch) ? 224 : 128;
-      let dx = parentDx + Math.max(baseParentStep, ownStopFloor);
+      let dx = parentDx + getSubBranchStep(ci.branch, parentBr);
       const overlapping = placedSiblings.filter(prev => doSubSpansOverlap(ci.span, prev.span));
       for (const prev of overlapping) {
         const minSiblingDx = branchHasOwnStops(ci.branch)

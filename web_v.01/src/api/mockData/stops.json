@@ -361,5 +361,49 @@
     "longitude": 34.7885,
     "platformsCount": 1,
     "depotTravelTimes": { "9": 16 }
+  },
+  {
+    "stopId": 34,
+    "name": "Друга Прохідна Хімпром",
+    "type": "normal",
+    "directionCode": 1,
+    "directionComment": "У бік ТОВ ГТВ",
+    "latitude": 50.8888,
+    "longitude": 34.8412,
+    "platformsCount": 1,
+    "depotTravelTimes": { "9": 4 }
+  },
+  {
+    "stopId": 35,
+    "name": "Друга прохідна Хімпром",
+    "type": "normal",
+    "directionCode": 2,
+    "directionComment": "У бік Лінійної",
+    "latitude": 50.8891,
+    "longitude": 34.8408,
+    "platformsCount": 1,
+    "depotTravelTimes": { "9": 4 }
+  },
+  {
+    "stopId": 36,
+    "name": "ТОВ ГТВ",
+    "type": "normal",
+    "directionCode": 1,
+    "directionComment": "Кінцева (ТОВ ГТВ)",
+    "latitude": 50.8869,
+    "longitude": 34.8385,
+    "platformsCount": 1,
+    "depotTravelTimes": { "9": 6 }
+  },
+  {
+    "stopId": 37,
+    "name": "Лінійна",
+    "type": "end",
+    "directionCode": 1,
+    "directionComment": "Кінцева (Лінійна)",
+    "latitude": 50.9195,
+    "longitude": 34.7765,
+    "platformsCount": 1,
+    "depotTravelTimes": { "9": 15 }
   }
 ]

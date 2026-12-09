@@ -600,11 +600,21 @@
                         </div>
                       </div>
 
-                      <StopSelector v-if="routeGraph?.nodes?.[epNode.id]"
-                                    :model-value="routeGraph.nodes[epNode.id]?.realId"
-                                    :stops="availableStops"
-                                    @create="name => $emit('create-node-stop', epNode.id, name)"
-                                    @update:modelValue="id => $emit('assign-node', epNode.id, id)" />
+                      <div v-if="routeGraph?.nodes?.[epNode.id]" class="flex items-center gap-1.5">
+                        <div class="flex-1 min-w-0">
+                          <StopSelector :model-value="routeGraph.nodes[epNode.id]?.realId"
+                                        :stops="availableStops"
+                                        @create="name => $emit('create-node-stop', epNode.id, name)"
+                                        @update:modelValue="id => $emit('assign-node', epNode.id, id)" />
+                        </div>
+                        <button v-if="routeGraph.nodes[epNode.id]?.realId"
+                                type="button"
+                                @click="$emit('edit-stop', routeGraph.nodes[epNode.id].realId)"
+                                class="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-500 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 transition-colors cursor-pointer"
+                                title="Редагувати зупинку в конструкторі (координати, напрямок)">
+                          <SvgIcon name="pencil" class="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     <div class="flex items-center gap-1.5 flex-wrap pt-1.5 border-t border-gray-200/60">
@@ -710,11 +720,22 @@
                           <span class="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Призначення</span>
                           <span class="text-[10.5px] font-medium text-gray-400">Прив’язка до бази</span>
                         </div>
-                        <StopSelector
-                          :model-value="routeGraph.nodes[row.node.id]?.realId"
-                          :stops="availableStops"
-                          @create="name => updateTerminusNodeStop(row, 'create-node-stop', name)"
-                          @update:modelValue="id => updateTerminusNodeStop(row, 'assign-node', id)" />
+                        <div class="flex items-center gap-1.5">
+                          <div class="flex-1 min-w-0">
+                            <StopSelector
+                              :model-value="routeGraph.nodes[row.node.id]?.realId"
+                              :stops="availableStops"
+                              @create="name => updateTerminusNodeStop(row, 'create-node-stop', name)"
+                              @update:modelValue="id => updateTerminusNodeStop(row, 'assign-node', id)" />
+                          </div>
+                          <button v-if="routeGraph.nodes[row.node.id]?.realId"
+                                  type="button"
+                                  @click="$emit('edit-stop', routeGraph.nodes[row.node.id].realId)"
+                                  class="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-500 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 transition-colors cursor-pointer"
+                                  title="Редагувати зупинку в конструкторі (координати, напрямок)">
+                            <SvgIcon name="pencil" class="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
 
                       <button type="button"
@@ -1141,7 +1162,7 @@ const emit = defineEmits([
   'update-node-wait', 'toggle-node-lunch', 'toggle-node-depot',
   'toggle-chain-in-period',
   'add-node', 'delete-segment',
-  'add-stop', 'remove-stop', 'assign-stop', 'create-stop',
+  'add-stop', 'remove-stop', 'assign-stop', 'create-stop', 'edit-stop',
   'assign-node', 'create-node-stop', 'toggle-terminus',
   'add-branch', 'add-branch-node', 'finish-branch', 'delete-branch',
   'focus-in-diagram'

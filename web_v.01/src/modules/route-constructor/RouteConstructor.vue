@@ -4,6 +4,7 @@ import { useRouter, useRoute } from 'vue-router';
 import { useStopsStore } from '@/stores/stops';
 import RouteCanvas from './components/RouteCanvas.vue';
 import StopSelector from './components/StopSelector.vue';
+import StopFormModal from '@/components/stops/StopFormModal.vue';
 import RouteCreateWizard from './components/RouteCreateWizard.vue';
 import RouteTableView from './components/RouteTableView.vue';
 import SvgIcon from '@/components/ui/SvgIcon.vue';
@@ -77,6 +78,9 @@ const availableStops = computed(() => {
     id: s.stopId,
     name: s.name,
     direction: s.directionComment,
+    directionCode: s.directionCode,
+    latitude: s.latitude,
+    longitude: s.longitude,
     type: s.type
   }));
 });
@@ -3597,6 +3601,65 @@ function getNextSequentialStopId() {
   return maxId + 1;
 }
 
+const stopModalState = ref({
+  isOpen: false,
+  mode: 'create',
+  stopData: null,
+  bindKind: null,
+  targetId: null,
+  initialName: '',
+  initialType: 'normal',
+  initialDirectionComment: ''
+});
+
+function closeStopModal() {
+  stopModalState.value.isOpen = false;
+}
+
+function openStopEditModal(realStopId) {
+  if (!realStopId) return;
+  const found = stopsStore.stopsList.find(s => String(s.stopId) === String(realStopId));
+  if (!found) return;
+  stopModalState.value = {
+    isOpen: true,
+    mode: 'edit',
+    stopData: found,
+    bindKind: null,
+    targetId: null,
+    initialName: '',
+    initialType: found.type || 'normal',
+    initialDirectionComment: ''
+  };
+}
+
+function bindRealStopToSegStop(stopId, realStop) {
+  if (!realStop) return;
+  const realId = realStop.stopId ?? realStop.id;
+  const direction = realStop.directionComment ?? realStop.direction ?? '';
+  const type = realStop.type || 'normal';
+  const newId = renameStopIdGraph(routeGraph.value, stopId, realId, realStop.name, {
+    realId,
+    direction,
+    type
+  });
+  if (route.query.stopId === String(stopId) && newId) {
+    router.replace({ query: { ...route.query, stopId: String(newId) } });
+  }
+}
+
+function bindRealStopToNode(nodeId, realStop) {
+  if (!realStop) return;
+  const realId = realStop.stopId ?? realStop.id;
+  const type = realStop.type || 'normal';
+  const newId = renameNodeIdGraph(routeGraph.value, nodeId, realId, realStop.name, {
+    realId,
+    terminusStop: realStop.name
+  });
+  if (newId) {
+    migratePeriodDepotNodeId(nodeId, newId, type === 'depo');
+  }
+}
+
 function assignRealStopToSegStop(stopId, realStopIdStr) {
   const graphStop = routeGraph.value.stops[stopId];
   if (!graphStop) return;
@@ -3608,39 +3671,21 @@ function assignRealStopToSegStop(stopId, realStopIdStr) {
   }
   const realStopId = parseInt(realStopIdStr);
   const realStop = availableStops.value.find(s => String(s.id) === String(realStopId));
-  if (realStop) {
-    const newId = renameStopIdGraph(routeGraph.value, stopId, realStop.id, realStop.name, {
-      realId: realStop.id,
-      direction: realStop.direction,
-      type: realStop.type
-    });
-    if (route.query.stopId === String(stopId) && newId) {
-      router.replace({ query: { ...route.query, stopId: String(newId) } });
-    }
-  }
+  bindRealStopToSegStop(stopId, realStop);
 }
 
 function createNewStopForSegStop(stopId, newName) {
-  takeSnapshot('Створення нової зупинки в базі', { stopId, newName });
-  const newStopId = getNextSequentialStopId();
-  stopsStore.addStop({
-    stopId: newStopId,
-    name: newName,
-    directionComment: 'новий напрямок',
-    type: 'normal',
-    directionCode: 1,
-    latitude: 50.9077,
-    longitude: 34.7981,
-    platformsCount: 1
-  });
-  const newId = renameStopIdGraph(routeGraph.value, stopId, newStopId, newName, {
-    realId: newStopId,
-    direction: 'новий напрямок',
-    type: 'normal'
-  });
-  if (route.query.stopId === String(stopId) && newId) {
-    router.replace({ query: { ...route.query, stopId: String(newId) } });
-  }
+  if (!routeGraph.value.stops?.[stopId]) return;
+  stopModalState.value = {
+    isOpen: true,
+    mode: 'create',
+    stopData: null,
+    bindKind: 'segStop',
+    targetId: stopId,
+    initialName: (newName || '').trim(),
+    initialType: 'normal',
+    initialDirectionComment: ''
+  };
 }
 
 function assignRealStopToNode(nodeOrId, realStopIdStr) {
@@ -3657,15 +3702,7 @@ function assignRealStopToNode(nodeOrId, realStopIdStr) {
   }
   const realStopId = parseInt(realStopIdStr);
   const realStop = availableStops.value.find(s => String(s.id) === String(realStopId));
-  if (realStop) {
-    const newId = renameNodeIdGraph(routeGraph.value, nodeId, realStop.id, realStop.name, {
-      realId: realStop.id,
-      terminusStop: realStop.name
-    });
-    if (newId) {
-      migratePeriodDepotNodeId(nodeId, newId, realStop.type === 'depo');
-    }
-  }
+  bindRealStopToNode(nodeId, realStop);
 }
 
 function createNewStopForNode(nodeOrId, newName) {
@@ -3673,24 +3710,52 @@ function createNewStopForNode(nodeOrId, newName) {
   const graphNode = routeGraph.value.nodes[nodeId];
   if (!graphNode) return;
 
-  takeSnapshot('Створення нової зупинки для вузла', { nodeId, newName });
-  const newStopId = getNextSequentialStopId();
-  stopsStore.addStop({
-    stopId: newStopId,
-    name: newName,
-    directionComment: graphNode.isTerminus ? 'Кінцева' : 'Контрольна точка',
-    type: graphNode.isTerminus ? 'end' : 'normal',
-    directionCode: 1,
-    latitude: 50.9077,
-    longitude: 34.7981,
-    platformsCount: 1
+  stopModalState.value = {
+    isOpen: true,
+    mode: 'create',
+    stopData: null,
+    bindKind: 'node',
+    targetId: nodeId,
+    initialName: (newName || '').trim(),
+    initialType: graphNode.isTerminus ? 'end' : 'normal',
+    initialDirectionComment: graphNode.isTerminus ? 'Кінцева' : ''
+  };
+}
+
+function syncGraphReferencesWithStop(savedStop) {
+  if (!savedStop || !routeGraph.value) return;
+  const sid = String(savedStop.stopId);
+  Object.values(routeGraph.value.stops || {}).forEach(st => {
+    if (String(st?.realId) === sid) {
+      st.name = savedStop.name;
+      st.direction = savedStop.directionComment || '';
+      st.type = savedStop.type || 'normal';
+    }
   });
-  const newId = renameNodeIdGraph(routeGraph.value, nodeId, newStopId, newName, {
-    realId: newStopId,
-    terminusStop: newName
+  Object.values(routeGraph.value.nodes || {}).forEach(node => {
+    if (String(node?.realId) === sid) {
+      node.name = savedStop.name;
+      node.terminusStop = savedStop.name;
+    }
   });
-  if (newId) {
-    migratePeriodDepotNodeId(nodeId, newId, false);
+  if (isViewMode.value) {
+    nextTick(() => initMiniMap());
+  }
+}
+
+function handleStopModalSaved({ mode, stop: savedStop }) {
+  if (!savedStop) return;
+  if (mode === 'edit') {
+    syncGraphReferencesWithStop(savedStop);
+    return;
+  }
+  const { bindKind, targetId } = stopModalState.value;
+  if (bindKind === 'segStop' && targetId && routeGraph.value.stops?.[targetId]) {
+    takeSnapshot('Створення та прив\'язка зупинки з конструктора', { stopId: targetId, savedStopId: savedStop.stopId });
+    bindRealStopToSegStop(targetId, savedStop);
+  } else if (bindKind === 'node' && targetId && routeGraph.value.nodes?.[targetId]) {
+    takeSnapshot('Створення та прив\'язка вузла з конструктора', { nodeId: targetId, savedStopId: savedStop.stopId });
+    bindRealStopToNode(targetId, savedStop);
   }
 }
 
@@ -4031,6 +4096,7 @@ const hierarchicalBranches = computed(() => {
         @create-stop="createNewStopForSegStop"
         @assign-node="assignRealStopToNode"
         @create-node-stop="createNewStopForNode"
+        @edit-stop="openStopEditModal"
         @toggle-terminus="handleTableToggleTerminus"
         @add-branch="handleTableAddBranch"
         @add-branch-node="addBranchNode"
@@ -5553,12 +5619,23 @@ const hierarchicalBranches = computed(() => {
                 <!-- Full-width stop binding selector -->
                 <div>
                   <label class="text-[9px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Прив'язка до бази</label>
-                  <StopSelector
-                    :model-value="routeGraph.nodes[node.id]?.realId"
-                    :stops="availableStops"
-                    @create="name => createNewStopForNode(node.id, name)"
-                    @update:modelValue="id => assignRealStopToNode(node.id, id)"
-                  />
+                  <div class="flex items-center gap-1.5">
+                    <div class="flex-1 min-w-0">
+                      <StopSelector
+                        :model-value="routeGraph.nodes[node.id]?.realId"
+                        :stops="availableStops"
+                        @create="name => createNewStopForNode(node.id, name)"
+                        @update:modelValue="id => assignRealStopToNode(node.id, id)"
+                      />
+                    </div>
+                    <button v-if="routeGraph.nodes[node.id]?.realId"
+                            type="button"
+                            @click.stop="openStopEditModal(routeGraph.nodes[node.id].realId)"
+                            class="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-500 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 transition-colors cursor-pointer"
+                            title="Редагувати зупинку в конструкторі (координати, напрямок)">
+                      <SvgIcon name="pencil" class="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <!-- Rest time + Lunch toggle -->
@@ -6029,12 +6106,21 @@ const hierarchicalBranches = computed(() => {
                            ? 'text-red-600 font-bold underline decoration-red-500 decoration-2 underline-offset-2'
                            : ''"
                          :title="node.name">{{ node.name }}</span>
-                   <StopSelector 
-                     :model-value="routeGraph.nodes[node.id]?.realId" 
-                     :stops="availableStops" 
-                     @create="name => createNewStopForNode(node.id, name)"
-                     @update:modelValue="id => assignRealStopToNode(node.id, id)"
-                   />
+                   <div class="flex-1 min-w-0">
+                     <StopSelector 
+                       :model-value="routeGraph.nodes[node.id]?.realId" 
+                       :stops="availableStops" 
+                       @create="name => createNewStopForNode(node.id, name)"
+                       @update:modelValue="id => assignRealStopToNode(node.id, id)"
+                     />
+                   </div>
+                   <button v-if="routeGraph.nodes[node.id]?.realId"
+                           type="button"
+                           @click.stop="openStopEditModal(routeGraph.nodes[node.id].realId)"
+                           class="shrink-0 text-gray-400 hover:text-teal-700 hover:bg-teal-50 p-1 rounded-lg transition-colors cursor-pointer"
+                           title="Редагувати зупинку в конструкторі (координати, напрямок)">
+                     <SvgIcon name="pencil" class="w-3.5 h-3.5" />
+                   </button>
                    <button v-if="!isViewMode && isNodeDeletableInSegment(node)"
                            @click.stop="openDeleteSegmentModal(activeSegment.id, node.id)"
                            class="shrink-0 text-gray-300 hover:text-red-500 hover:bg-red-50 p-1 rounded-lg transition-colors cursor-pointer"
@@ -6114,12 +6200,23 @@ const hierarchicalBranches = computed(() => {
 
                 <div class="mt-2">
                   <label class="text-[9px] font-bold text-gray-400 uppercase block mb-1">Прив'язка до бази</label>
-                  <StopSelector 
-                    :model-value="routeGraph.stops[stop.id]?.realId" 
-                    :stops="availableStops" 
-                    @create="name => createNewStopForSegStop(stop.id, name)"
-                    @update:modelValue="id => assignRealStopToSegStop(stop.id, id)"
-                  />
+                  <div class="flex items-center gap-1.5">
+                    <div class="flex-1 min-w-0">
+                      <StopSelector 
+                        :model-value="routeGraph.stops[stop.id]?.realId" 
+                        :stops="availableStops" 
+                        @create="name => createNewStopForSegStop(stop.id, name)"
+                        @update:modelValue="id => assignRealStopToSegStop(stop.id, id)"
+                      />
+                    </div>
+                    <button v-if="routeGraph.stops[stop.id]?.realId"
+                            type="button"
+                            @click.stop="openStopEditModal(routeGraph.stops[stop.id].realId)"
+                            class="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-500 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 transition-colors cursor-pointer"
+                            title="Редагувати зупинку в конструкторі (координати, напрямок)">
+                      <SvgIcon name="pencil" class="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                   <div v-if="stop.realId && getStopDirection(stop.realId)" class="mt-1.5 flex items-start gap-1">
                     <svg class="w-3 h-3 text-gray-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                     <span class="text-[9px] text-gray-500 font-semibold uppercase leading-tight">{{ getStopDirection(stop.realId) }}</span>
@@ -6136,6 +6233,17 @@ const hierarchicalBranches = computed(() => {
       </Transition>
       </div>
     </div>
+
+    <StopFormModal
+      :is-open="stopModalState.isOpen"
+      :mode="stopModalState.mode"
+      :stop-data="stopModalState.stopData"
+      :initial-name="stopModalState.initialName"
+      :initial-type="stopModalState.initialType"
+      :initial-direction-comment="stopModalState.initialDirectionComment"
+      @close="closeStopModal"
+      @saved="handleStopModalSaved"
+    />
 
   </div>
 </template>

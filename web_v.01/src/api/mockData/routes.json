@@ -3677,5 +3677,532 @@
         "travelTimeMinutes": 4
       }
     ]
+  },
+  {
+    "routeId": 8,
+    "routeNumber": "1Т",
+    "routeNumberRaw": "1",
+    "routeLetterRaw": "Т",
+    "name": "Універмаг «Київ» – Лінійна (тестовий)",
+    "transportType": "trolleybus",
+    "status": "Активний",
+    "color": "#16A34A",
+    "timeStart": 300,
+    "timeEnd": 1380,
+    "controlPoints": [
+      {
+        "controlPointId": 401,
+        "stopId": 5,
+        "name": "Універмаг «Київ»",
+        "isTerminus": false,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": true
+      },
+      {
+        "controlPointId": 402,
+        "stopId": 9,
+        "name": "Тролейбусне депо (Хімпром)",
+        "isTerminus": false,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": true,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 403,
+        "stopId": 37,
+        "name": "Лінійна",
+        "isTerminus": true,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": true,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 404,
+        "stopId": 12,
+        "name": "Автовокзал",
+        "isTerminus": false,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 405,
+        "stopId": 13,
+        "name": "Автовокзал",
+        "isTerminus": true,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 406,
+        "stopId": 34,
+        "name": "Друга Прохідна Хімпром",
+        "isTerminus": false,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 407,
+        "stopId": 36,
+        "name": "ТОВ ГТВ",
+        "isTerminus": false,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      },
+      {
+        "controlPointId": 408,
+        "stopId": 16,
+        "name": "вул. Білопільський шлях",
+        "isTerminus": true,
+        "waitMin": 0,
+        "waitMax": 0,
+        "canLunch": false,
+        "isDepot": false,
+        "isOrigin": false
+      }
+    ],
+    "dayPeriods": [
+      {
+        "dayPeriodId": 1,
+        "startTime": "05:00",
+        "endTime": "06:00"
+      },
+      {
+        "dayPeriodId": 2,
+        "startTime": "06:00",
+        "endTime": "14:00"
+      },
+      {
+        "dayPeriodId": 3,
+        "startTime": "14:00",
+        "endTime": "23:00"
+      }
+    ],
+    "routeSegments": [
+      {
+        "routeSegmentId": 411,
+        "fromControlPointId": 401,
+        "toControlPointId": 402,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4111,
+            "routeSegmentId": 411,
+            "dayPeriodId": 1,
+            "normTravelTime": 20,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4112,
+            "routeSegmentId": 411,
+            "dayPeriodId": 2,
+            "normTravelTime": 20,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4113,
+            "routeSegmentId": 411,
+            "dayPeriodId": 3,
+            "normTravelTime": 20,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 412,
+        "fromControlPointId": 402,
+        "toControlPointId": 403,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4121,
+            "routeSegmentId": 412,
+            "dayPeriodId": 1,
+            "normTravelTime": 10,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4122,
+            "routeSegmentId": 412,
+            "dayPeriodId": 2,
+            "normTravelTime": 10,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4123,
+            "routeSegmentId": 412,
+            "dayPeriodId": 3,
+            "normTravelTime": 10,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 413,
+        "fromControlPointId": 403,
+        "toControlPointId": 404,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4131,
+            "routeSegmentId": 413,
+            "dayPeriodId": 1,
+            "normTravelTime": 20,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4132,
+            "routeSegmentId": 413,
+            "dayPeriodId": 2,
+            "normTravelTime": 20,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4133,
+            "routeSegmentId": 413,
+            "dayPeriodId": 3,
+            "normTravelTime": 20,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 414,
+        "fromControlPointId": 404,
+        "toControlPointId": 405,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4141,
+            "routeSegmentId": 414,
+            "dayPeriodId": 1,
+            "normTravelTime": 10,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4142,
+            "routeSegmentId": 414,
+            "dayPeriodId": 2,
+            "normTravelTime": 10,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4143,
+            "routeSegmentId": 414,
+            "dayPeriodId": 3,
+            "normTravelTime": 10,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 415,
+        "fromControlPointId": 405,
+        "toControlPointId": 401,
+        "hierarchyLevel": 0,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4151,
+            "routeSegmentId": 415,
+            "dayPeriodId": 1,
+            "normTravelTime": 10,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4152,
+            "routeSegmentId": 415,
+            "dayPeriodId": 2,
+            "normTravelTime": 10,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4153,
+            "routeSegmentId": 415,
+            "dayPeriodId": 3,
+            "normTravelTime": 10,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 416,
+        "fromControlPointId": 402,
+        "toControlPointId": 406,
+        "hierarchyLevel": 1,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4161,
+            "routeSegmentId": 416,
+            "dayPeriodId": 1,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4162,
+            "routeSegmentId": 416,
+            "dayPeriodId": 2,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4163,
+            "routeSegmentId": 416,
+            "dayPeriodId": 3,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 417,
+        "fromControlPointId": 406,
+        "toControlPointId": null,
+        "hierarchyLevel": 1,
+        "segmentStops": [
+          {
+            "segmentStopId": 1,
+            "routeSegmentId": 417,
+            "stopId": 35,
+            "sequenceNumber": 1,
+            "description": "Друга прохідна Хімпром"
+          }
+        ],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4171,
+            "routeSegmentId": 417,
+            "dayPeriodId": 1,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4172,
+            "routeSegmentId": 417,
+            "dayPeriodId": 2,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4173,
+            "routeSegmentId": 417,
+            "dayPeriodId": 3,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 418,
+        "fromControlPointId": 406,
+        "toControlPointId": 407,
+        "hierarchyLevel": 2,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4181,
+            "routeSegmentId": 418,
+            "dayPeriodId": 1,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4182,
+            "routeSegmentId": 418,
+            "dayPeriodId": 2,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4183,
+            "routeSegmentId": 418,
+            "dayPeriodId": 3,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 419,
+        "fromControlPointId": 407,
+        "toControlPointId": null,
+        "targetSegmentStopId": 1,
+        "hierarchyLevel": 2,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4191,
+            "routeSegmentId": 419,
+            "dayPeriodId": 1,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4192,
+            "routeSegmentId": 419,
+            "dayPeriodId": 2,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          },
+          {
+            "routeSegmentRegulationId": 4193,
+            "routeSegmentId": 419,
+            "dayPeriodId": 3,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 420,
+        "fromControlPointId": 404,
+        "toControlPointId": 408,
+        "hierarchyLevel": 1,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4201,
+            "routeSegmentId": 420,
+            "dayPeriodId": 1,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4202,
+            "routeSegmentId": 420,
+            "dayPeriodId": 2,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4203,
+            "routeSegmentId": 420,
+            "dayPeriodId": 3,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          }
+        ]
+      },
+      {
+        "routeSegmentId": 421,
+        "fromControlPointId": 408,
+        "toControlPointId": 405,
+        "hierarchyLevel": 1,
+        "segmentStops": [],
+        "regulations": [
+          {
+            "routeSegmentRegulationId": 4211,
+            "routeSegmentId": 421,
+            "dayPeriodId": 1,
+            "normTravelTime": 5,
+            "minInterval": 30,
+            "maxInterval": 30,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4212,
+            "routeSegmentId": 421,
+            "dayPeriodId": 2,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": false
+          },
+          {
+            "routeSegmentRegulationId": 4213,
+            "routeSegmentId": 421,
+            "dayPeriodId": 3,
+            "normTravelTime": 5,
+            "minInterval": 15,
+            "maxInterval": 20,
+            "isActive": true
+          }
+        ]
+      }
+    ],
+    "depotTravelTimes": []
   }
 ]

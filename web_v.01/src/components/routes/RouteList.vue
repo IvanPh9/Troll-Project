@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useRoutesStore } from '@/stores/routes';
@@ -6,6 +7,10 @@ import { useRoutesStore } from '@/stores/routes';
 const router = useRouter();
 const routesStore = useRoutesStore();
 const { routes } = storeToRefs(routesStore);
+
+onMounted(() => {
+  routesStore.fetchRoutes().catch(() => {});
+});
 
 const viewRoute = (id: number) => {
   router.push({ name: 'route-detail', params: { id } });

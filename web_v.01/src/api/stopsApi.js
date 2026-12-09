@@ -22,10 +22,25 @@ migrateLegacyCollection(stopsStorageKey, legacyStopsStorageKey, items => {
 
 const stopsMock = createMockCollection(stopsStorageKey, stopsSeed, 'stopId')
 
+function ensureExtraStopsSeeded() {
+  if (typeof localStorage === 'undefined' || localStorage.getItem('rest_test_stops_seeded_v1')) return
+  try {
+    const currentList = stopsMock.list()
+    const existingIds = new Set(currentList.map(s => Number(s.stopId)))
+    stopsSeed
+      .filter(s => Number(s.stopId) >= 34 && !existingIds.has(Number(s.stopId)))
+      .forEach(s => stopsMock.create(s))
+    localStorage.setItem('rest_test_stops_seeded_v1', '1')
+  } catch {}
+}
+
+ensureExtraStopsSeeded()
+
 /**
  * REST API для роботи з зупинками (`/api/stops`)
  */
 export async function fetchStopsApi() {
+  ensureExtraStopsSeeded()
   const res = await httpClient.get('/stops', {
     mockHandler: () => ({ data: stopsMock.list(), status: 200 })
   })

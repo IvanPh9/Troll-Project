@@ -148,6 +148,7 @@ export function routeToJson(routeItem, stopsCatalog = []) {
 
   let nextSegmentStopId = 1
   let nextRegulationId = 1
+  const graphStopIdToSegmentStopId = new Map()
 
   const mainBaseSum = (() => {
     let sum = 0
@@ -168,13 +169,19 @@ export function routeToJson(routeItem, stopsCatalog = []) {
   const buildSegmentDto = (seg, fromNodeId, toNodeId, hierarchyLevel) => {
     const routeSegmentId = allocSegId(seg.id)
     const rawStops = collectSegmentStops(graph, seg)
-    const segmentStops = rawStops.map((st, idx) => ({
-      segmentStopId: nextSegmentStopId++,
-      routeSegmentId,
-      stopId: Number(st.realId || st.stopId || st.id || 0) || null,
-      sequenceNumber: idx + 1,
-      description: st.name || ''
-    }))
+    const segmentStops = rawStops.map((st, idx) => {
+      const segmentStopId = nextSegmentStopId++
+      if (st?.id !== undefined && st?.id !== null) {
+        graphStopIdToSegmentStopId.set(String(st.id), segmentStopId)
+      }
+      return {
+        segmentStopId,
+        routeSegmentId,
+        stopId: Number(st.realId || st.stopId || st.id || 0) || null,
+        sequenceNumber: idx + 1,
+        description: st.name || ''
+      }
+    })
 
     const regulations = dayPeriods.map((dp, dpIdx) => {
       const srcPeriod = rawPeriods[dpIdx]
@@ -311,6 +318,7 @@ export function routeToJson(routeItem, stopsCatalog = []) {
     let currFromNodeId = cfg.parentNodeId || anchorNode.id
     const visitedAltSegs = new Set()
 
+    let stepIdx = 0
     while (currSegId && !visitedAltSegs.has(String(currSegId))) {
       visitedAltSegs.add(String(currSegId))
       const seg = segmentsMap[currSegId]
@@ -328,7 +336,16 @@ export function routeToJson(routeItem, stopsCatalog = []) {
         !mainNodeIds.has(String(nextNode.id))
       )
 
-      routeSegments.push(buildSegmentDto(seg, currFromNodeId, seg.nextNodeId, hierarchyLevel))
+      const segDto = buildSegmentDto(seg, currFromNodeId, seg.nextNodeId, hierarchyLevel)
+      if (stepIdx === 0 && cfg.startAfterStopId) {
+        const startSegStopId = graphStopIdToSegmentStopId.get(String(cfg.startAfterStopId))
+        if (startSegStopId !== undefined) segDto.startAfterSegmentStopId = startSegStopId
+      }
+      if (!continues && cfg.targetStopId) {
+        const targetSegStopId = graphStopIdToSegmentStopId.get(String(cfg.targetStopId))
+        if (targetSegStopId !== undefined) segDto.targetSegmentStopId = targetSegStopId
+      }
+      routeSegments.push(segDto)
 
       if (continues) {
         currFromNodeId = nextNode.id
@@ -336,6 +353,7 @@ export function routeToJson(routeItem, stopsCatalog = []) {
       } else {
         currSegId = null
       }
+      stepIdx++
     }
   })
 
@@ -467,13 +485,21 @@ export function routeFromJson(dto) {
 
   const firstPeriodId = dayPeriods[0]?.dayPeriodId ?? 1
   const segIdToGraphKey = new Map()
+  const segmentStopIdToGraphStopId = new Map()
+  const graphStopOwnerByStopId = new Map()
 
-  const populateStopsLinkedList = (segmentStops = [], side = 'right') => {
+  const populateStopsLinkedList = (segmentStops = [], side = 'right', ownerKey = null) => {
     const sorted = [...segmentStops].sort((a, b) => Number(a.sequenceNumber || 0) - Number(b.sequenceNumber || 0))
     let firstStopId = null
     let prevStop = null
     sorted.forEach(st => {
       const stopGraphId = allocGraphStopId(st.stopId)
+      if (st.segmentStopId !== undefined && st.segmentStopId !== null) {
+        segmentStopIdToGraphStopId.set(String(st.segmentStopId), stopGraphId)
+      }
+      if (ownerKey !== null) {
+        graphStopOwnerByStopId.set(String(stopGraphId), ownerKey)
+      }
       const stopNode = {
         id: stopGraphId,
         realId: Number(st.stopId),
@@ -565,8 +591,8 @@ export function routeFromJson(dto) {
   orderedMainSegments.forEach((s, idx) => {
     const side = idx < splitIdx ? 'right' : 'left'
     const reg = getFirstReg(s)
-    const firstStopId = populateStopsLinkedList(s.segmentStops, side)
     const segKey = s.routeSegmentId
+    const firstStopId = populateStopsLinkedList(s.segmentStops, side, { isMain: true, segKey })
     segIdToGraphKey.set(String(s.routeSegmentId), segKey)
 
     graph.segments[segKey] = {
@@ -669,8 +695,8 @@ export function routeFromJson(dto) {
       let firstBrSegKey = null
       chainSegs.forEach((sec, idx) => {
         const reg = getFirstReg(sec)
-        const firstStopId = populateStopsLinkedList(sec.segmentStops, branchSide)
         const segKey = `br_seg_${sec.routeSegmentId}`
+        const firstStopId = populateStopsLinkedList(sec.segmentStops, branchSide, { isMain: false, branchId, segKey })
         segIdToGraphKey.set(String(sec.routeSegmentId), segKey)
 
         graph.segments[segKey] = {
@@ -704,12 +730,35 @@ export function routeFromJson(dto) {
         const endCpId = lastSec.toControlPointId
         let targetType = 'node'
         let targetNodeId = endCpId ?? null
+        let targetStopId = null
+        let startAfterStopId = null
 
-        if (endCpId === null || endCpId === undefined) {
-          targetType = parentBranchId ? 'parent_end' : 'bottom_arc'
-          targetNodeId = null
-        } else if (parentBranchId && mainNodeSet.has(String(endCpId))) {
-          targetType = 'main_node'
+        if (firstSec.startAfterSegmentStopId !== undefined && firstSec.startAfterSegmentStopId !== null) {
+          startAfterStopId = segmentStopIdToGraphStopId.get(String(firstSec.startAfterSegmentStopId)) ?? null
+        }
+
+        if (lastSec.targetSegmentStopId !== undefined && lastSec.targetSegmentStopId !== null) {
+          const resolvedStopId = segmentStopIdToGraphStopId.get(String(lastSec.targetSegmentStopId)) ?? null
+          if (resolvedStopId !== null) {
+            targetStopId = resolvedStopId
+            const stopOwner = graphStopOwnerByStopId.get(String(resolvedStopId))
+            if (parentBranchId && stopOwner && !stopOwner.isMain && String(stopOwner.branchId) === String(parentBranchId)) {
+              targetType = 'current'
+              targetNodeId = endCpId ?? null
+            } else {
+              targetType = 'stop'
+              targetNodeId = endCpId ?? null
+            }
+          }
+        }
+
+        if (!targetStopId) {
+          if (endCpId === null || endCpId === undefined) {
+            targetType = parentBranchId ? 'parent_end' : 'bottom_arc'
+            targetNodeId = null
+          } else if (parentBranchId && mainNodeSet.has(String(endCpId))) {
+            targetType = 'main_node'
+          }
         }
 
         if (!Array.isArray(startNode.altBranches)) startNode.altBranches = []
@@ -722,8 +771,8 @@ export function routeFromJson(dto) {
             parentNodeId,
             targetType,
             targetNodeId,
-            targetStopId: null,
-            startAfterStopId: null,
+            targetStopId,
+            startAfterStopId,
             name: `Альтернатива ${level}`
           }
         })
