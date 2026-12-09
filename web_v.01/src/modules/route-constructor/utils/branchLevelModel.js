@@ -4,10 +4,39 @@
  * Computes topological nesting levels and lateral DX offsets for alternative branches.
  * 
  * Levels:
- * - Level 1: Closest to main rail (baseDx: 128px or 224px when bypassing stops/nodes)
- * - Level 2: Outer layer (384px = 224 + 160)
- * - Level K: Outer layer (224 + (K - 1) * 160)
+ * - Level 1: Closest to main rail (baseDx: 128px when empty, 224px+ when bypassing/displaying stops or nodes)
+ * - Level 2: Outer layer
+ * - Level K: Outer layer
  */
+
+export function splitStopName(name, maxLength = 20) {
+  if (!name || typeof name !== 'string') return [name || ''];
+  const trimmed = name.trim();
+  if (trimmed.length <= maxLength) return [trimmed];
+
+  const words = trimmed.split(/\s+/);
+  if (words.length <= 1) return [trimmed];
+
+  let bestIdx = 1;
+  let minScore = Infinity;
+
+  for (let i = 1; i < words.length; i++) {
+    const l1 = words.slice(0, i).join(' ');
+    const l2 = words.slice(i).join(' ');
+    const overPenalty = l1.length > maxLength ? (l1.length - maxLength) * 3 : 0;
+    const balanceDiff = Math.abs(l1.length - l2.length);
+    const score = overPenalty + balanceDiff;
+
+    if (score < minScore) {
+      minScore = score;
+      bestIdx = i;
+    }
+  }
+
+  const line1 = words.slice(0, bestIdx).join(' ');
+  const line2 = words.slice(bestIdx).join(' ');
+  return [line1, line2];
+}
 
 export function getBranchTargetSegIdx(b, allSegments) {
   if (!b || !allSegments || allSegments.length === 0) return b?.segIdx ?? 0;
@@ -234,59 +263,266 @@ export function calculateBranchLevels(branches = [], segments = [], nodes = []) 
   return levels;
 }
 
-export function doesBranchBypassMainContent(br, allSegments = []) {
-  if (!br || !br.finished || !allSegments || allSegments.length === 0) {
-    return false;
+function getBranchOwnStops(br) {
+  if (!br) return [];
+  const all = [];
+  for (const sec of (br.sections || [])) {
+    if (sec?.stops?.length) all.push(...sec.stops);
+  }
+  if (!(br.sections?.length) && br.stops?.length) {
+    all.push(...br.stops);
+  }
+  return all;
+}
+
+function branchHasOwnStops(br) {
+  return getBranchOwnStops(br).length > 0;
+}
+
+function getMaxInnerLabelExtent(stops = [], controlNodes = []) {
+  let maxPx = 0;
+  for (const st of stops) {
+    const lines = splitStopName(st?.name || '');
+    const maxLen = Math.max(...lines.map(l => l.length), 0);
+    if (maxLen > 0) {
+      maxPx = Math.max(maxPx, 18 + maxLen * 7.2);
+    }
+  }
+  for (const node of controlNodes) {
+    if (!node || !node.name || node.name === 'Контрольна (альтернатива)') continue;
+    if (node.side === 'top' || node.side === 'bottom' || node.type === 'virtual') continue;
+    const label = (node.type === 'end' || node.isTerminus) && node.terminusStop
+      ? node.terminusStop
+      : node.name;
+    if (label) {
+      maxPx = Math.max(maxPx, 18 + label.length * 7.8 + 50);
+    }
+  }
+  return maxPx;
+}
+
+function snapClearanceStep(maxLabelPx, hasContent) {
+  if (!hasContent) return 128;
+  // Minimum 224px clears standard labels and [stop|+] pills;
+  // widen on 32px grid when inner labels approach branch interval text (dx - 80).
+  const minClear = maxLabelPx > 0 ? Math.max(224, maxLabelPx + 92) : 224;
+  return Math.ceil(minClear / 32) * 32;
+}
+
+function isEndNodeSideControl(seg, allSegments, isLeft, nodeById) {
+  if (!seg) return false;
+  if (seg.nextNodeId && nodeById.has(String(seg.nextNodeId))) {
+    const n = nodeById.get(String(seg.nextNodeId));
+    return Boolean(n && (n.side === 'right' || n.side === 'left') && n.type !== 'virtual');
+  }
+  const sideSegs = allSegments.filter(s => isLeft ? s.side === 'left' : (!s.side || s.side === 'right'));
+  const idx = sideSegs.indexOf(seg);
+  if (idx === -1) return false;
+  return isLeft ? (idx > 0) : (idx < sideSegs.length - 1);
+}
+
+export function getBypassedMainContent(br, allSegments = [], allNodes = []) {
+  if (!br || !allSegments || allSegments.length === 0) {
+    return { bypassesContent: false, stops: [], controlNodes: [] };
   }
 
   const startSegIdx = br.segIdx ?? 0;
-  const targetSegIdx = getBranchTargetSegIdx(br, allSegments);
-
-  // If the branch spans across different segments, there is at least one
-  // intermediate control node inside the bypassed main rail section.
-  // Note: a bottom_arc branch on the LAST segment (targetSegIdx === startSegIdx)
-  // has no intermediate control node inside, so it only needs extra width if stops exist.
-  if (targetSegIdx !== startSegIdx) {
-    return true;
+  const startSeg = allSegments[startSegIdx];
+  if (!startSeg) {
+    return { bypassesContent: false, stops: [], controlNodes: [] };
   }
 
-  // Same segment: check if there are any stops on the main rail inside the loop (between split and merge).
-  const seg = allSegments[startSegIdx];
-  const stops = seg?.stops || [];
-  if (stops.length === 0) {
-    return false;
-  }
-
+  const startStops = startSeg.stops || [];
   let splitSlot = 0;
-  if (br.startAfterStopId) {
-    const spIdx = stops.findIndex(st => String(st.id) === String(br.startAfterStopId));
+  if (br.startAfterStopId && startStops.length > 0) {
+    const spIdx = startStops.findIndex(st => String(st.id) === String(br.startAfterStopId));
     if (spIdx !== -1) splitSlot = spIdx + 1;
   }
 
-  if (br.targetStopId) {
-    const mergeStopIdx = stops.findIndex(st => String(st.id) === String(br.targetStopId));
-    if (mergeStopIdx !== -1) {
-      return (mergeStopIdx - splitSlot) > 0;
+  const nodeById = new Map((allNodes || []).filter(n => n && n.id != null).map(n => [String(n.id), n]));
+  const stops = [];
+  const controlNodes = [];
+
+  if (!br.finished) {
+    stops.push(...startStops.slice(splitSlot));
+    const endNode = startSeg.nextNodeId ? nodeById.get(String(startSeg.nextNodeId)) : null;
+    const hasSideEnd = isEndNodeSideControl(startSeg, allSegments, br.side === 'left', nodeById);
+    if (endNode && hasSideEnd) {
+      controlNodes.push(endNode);
+    }
+    return {
+      bypassesContent: stops.length > 0 || hasSideEnd,
+      stops,
+      controlNodes
+    };
+  }
+
+  const targetSegIdx = getBranchTargetSegIdx(br, allSegments);
+  if (targetSegIdx === startSegIdx) {
+    if (br.targetStopId) {
+      const mergeStopIdx = startStops.findIndex(st => String(st.id) === String(br.targetStopId));
+      if (mergeStopIdx !== -1) {
+        if (mergeStopIdx > splitSlot) stops.push(...startStops.slice(splitSlot, mergeStopIdx));
+        return { bypassesContent: stops.length > 0, stops, controlNodes };
+      }
+    }
+    stops.push(...startStops.slice(splitSlot));
+    return { bypassesContent: stops.length > 0, stops, controlNodes };
+  }
+
+  stops.push(...startStops.slice(splitSlot));
+  const dir = targetSegIdx > startSegIdx ? 1 : -1;
+  for (let k = startSegIdx; k !== targetSegIdx; k += dir) {
+    const segK = allSegments[k];
+    if (!segK) continue;
+    if (k !== startSegIdx && segK.stops?.length) {
+      stops.push(...segK.stops);
+    }
+    if (segK.nextNodeId) {
+      const n = nodeById.get(String(segK.nextNodeId));
+      if (n) controlNodes.push(n);
     }
   }
 
-  // If merging into the segment's end control node (or no targetStopId while stops exist on the segment),
-  // all stops after splitSlot are inside the loop.
-  return (stops.length - splitSlot) > 0;
+  const targetStops = allSegments[targetSegIdx]?.stops || [];
+  if (br.targetStopId) {
+    const mergeStopIdx = targetStops.findIndex(st => String(st.id) === String(br.targetStopId));
+    stops.push(...(mergeStopIdx !== -1 ? targetStops.slice(0, mergeStopIdx) : targetStops));
+  } else {
+    stops.push(...targetStops);
+  }
+
+  return { bypassesContent: true, stops, controlNodes };
+}
+
+export function doesBranchBypassMainContent(br, allSegments = [], allNodes = []) {
+  return getBypassedMainContent(br, allSegments, allNodes).bypassesContent;
 }
 
 export function branchHasOwnContent(br) {
   if (!br) return false;
   const hasNodes = (br.nodes || []).some(n => n && n.name !== 'Контрольна (альтернатива)');
-  if (hasNodes) return true;
-  const hasStops = (br.sections || []).some(sec => sec?.stops && sec.stops.length > 0);
-  if (hasStops) return true;
-  return (br.stops || []).length > 0;
+  return hasNodes || branchHasOwnStops(br);
+}
+
+function getBranchOuterStep(br) {
+  if (!branchHasOwnContent(br)) return 128;
+  const maxLabelPx = Math.max(96, getMaxInnerLabelExtent(getBranchOwnStops(br), br.nodes || []));
+  return snapClearanceStep(maxLabelPx, true);
+}
+
+/**
+ * Returns only the parent stops and strictly intermediate parent control nodes
+ * that sit vertically inside `sb`'s bypassed span (excluding split/merge junction nodes).
+ */
+export function getBypassedParentContent(sb, parentBr) {
+  if (!sb || !parentBr) {
+    return { bypassesContent: false, stops: [], controlNodes: [] };
+  }
+
+  const pNodes = (parentBr.nodes || []).filter(n => n && n.name !== 'Контрольна (альтернатива)');
+  const pSections = parentBr.sections || [];
+
+  let startSecIdx = 0;
+  if (sb.parentNodeId) {
+    const startNodeIdx = pNodes.findIndex(n => String(n.id) === String(sb.parentNodeId));
+    if (startNodeIdx !== -1) startSecIdx = startNodeIdx + 1;
+  }
+
+  const stops = [];
+  const controlNodes = [];
+
+  if (!sb.finished) {
+    const startSecStops = pSections[startSecIdx]?.stops || [];
+    stops.push(...startSecStops);
+    if (pNodes[startSecIdx]) {
+      controlNodes.push(pNodes[startSecIdx]);
+    }
+    return {
+      bypassesContent: stops.length > 0 || controlNodes.length > 0,
+      stops,
+      controlNodes
+    };
+  }
+
+  if (sb.targetType === 'current') {
+    const secStops = pSections[startSecIdx]?.stops || [];
+    if (sb.targetStopId) {
+      const mIdx = secStops.findIndex(st => String(st.id) === String(sb.targetStopId));
+      stops.push(...(mIdx !== -1 ? secStops.slice(0, mIdx) : secStops));
+    } else {
+      stops.push(...secStops);
+    }
+    return {
+      bypassesContent: stops.length > 0,
+      stops,
+      controlNodes
+    };
+  }
+
+  if (sb.targetType === 'node' && sb.targetNodeId) {
+    const targetNodeIdx = pNodes.findIndex(n => String(n.id) === String(sb.targetNodeId));
+    if (targetNodeIdx !== -1 && targetNodeIdx >= startSecIdx) {
+      for (let s = startSecIdx; s <= targetNodeIdx; s++) {
+        const secStops = pSections[s]?.stops || [];
+        if (s === targetNodeIdx && sb.targetStopId) {
+          const mIdx = secStops.findIndex(st => String(st.id) === String(sb.targetStopId));
+          stops.push(...(mIdx !== -1 ? secStops.slice(0, mIdx) : secStops));
+        } else {
+          stops.push(...secStops);
+        }
+      }
+      for (let k = startSecIdx; k < targetNodeIdx; k++) {
+        if (pNodes[k]) controlNodes.push(pNodes[k]);
+      }
+      return {
+        bypassesContent: stops.length > 0 || controlNodes.length > 0,
+        stops,
+        controlNodes
+      };
+    }
+  }
+
+  for (let s = startSecIdx; s < pSections.length; s++) {
+    if (pSections[s]?.stops?.length) {
+      stops.push(...pSections[s].stops);
+    }
+  }
+  for (let k = startSecIdx; k < pNodes.length; k++) {
+    if (pNodes[k]) controlNodes.push(pNodes[k]);
+  }
+  return {
+    bypassesContent: stops.length > 0 || controlNodes.length > 0,
+    stops,
+    controlNodes
+  };
+}
+
+function getSubBranchStep(sb, parentBr) {
+  const bypassed = getBypassedParentContent(sb, parentBr);
+  const hasOwnStops = branchHasOwnStops(sb);
+  if (!bypassed.bypassesContent && !hasOwnStops) return 128;
+  const maxLabelPx = Math.max(
+    hasOwnStops ? 96 : 0,
+    getMaxInnerLabelExtent(bypassed.stops, bypassed.controlNodes)
+  );
+  return snapClearanceStep(maxLabelPx, true);
+}
+
+function getRootBranchBaseDx(br, allSegments = [], allNodes = []) {
+  const bypassed = getBypassedMainContent(br, allSegments, allNodes);
+  const hasOwnStops = branchHasOwnStops(br);
+  if (!bypassed.bypassesContent && !hasOwnStops) return 128;
+  const maxLabelPx = Math.max(
+    hasOwnStops ? 96 : 0,
+    getMaxInnerLabelExtent(bypassed.stops, bypassed.controlNodes)
+  );
+  return snapClearanceStep(maxLabelPx, true);
 }
 
 /**
  * Computes compact, content-aware lateral DX offsets for all branches.
- * Empty inner branches (no stops/nodes) only require 144px clearance instead of 224px,
+ * Empty inner branches (no stops/nodes) only require 128px clearance instead of 224px+,
  * eliminating huge empty horizontal gaps while preventing label collisions when content exists.
  */
 export function calculateBranchDxMap(branches = [], segments = [], nodes = [], levels = null) {
@@ -298,14 +534,15 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
   const leftBranches = branches.filter(b => b.side === 'left' && !b.parentBranchId);
 
   function computeSubtreeDx(parentBr, parentDx, visited = new Set()) {
+    const parentOuterDx = parentDx + getBranchOuterStep(parentBr);
     if (visited.has(String(parentBr.id))) {
-      return { maxDx: parentDx, outermostBranch: parentBr };
+      return { maxDx: parentDx, maxOuterDx: parentOuterDx, outermostBranch: parentBr };
     }
     visited.add(String(parentBr.id));
 
     const children = branches.filter(b => b && String(b.parentBranchId) === String(parentBr.id));
     if (children.length === 0) {
-      return { maxDx: parentDx, outermostBranch: parentBr };
+      return { maxDx: parentDx, maxOuterDx: parentOuterDx, outermostBranch: parentBr };
     }
 
     const childItems = children.map(sb => ({
@@ -324,15 +561,17 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
 
     const placedSiblings = [];
     let subtreeMaxDx = parentDx;
+    let subtreeMaxOuterDx = parentOuterDx;
     let subtreeOutermost = parentBr;
-    const baseParentStep = branchHasOwnContent(parentBr) ? 224 : 128;
 
     for (const ci of childItems) {
-      let dx = parentDx + baseParentStep;
+      let dx = parentDx + getSubBranchStep(ci.branch, parentBr);
       const overlapping = placedSiblings.filter(prev => doSubSpansOverlap(ci.span, prev.span));
       for (const prev of overlapping) {
-        const prevStep = branchHasOwnContent(prev.outermostBranch) ? 224 : 128;
-        dx = Math.max(dx, prev.maxDx + prevStep);
+        const minSiblingDx = branchHasOwnStops(ci.branch)
+          ? Math.max(prev.maxOuterDx, prev.maxDx + 224)
+          : prev.maxOuterDx;
+        dx = Math.max(dx, minSiblingDx);
       }
       while (overlapping.some(prev => Math.abs((dxMap[prev.branch.id] ?? 0) - dx) < 96)) {
         dx += 128;
@@ -341,6 +580,7 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
       dxMap[ci.branch.id] = dx;
       const subRes = computeSubtreeDx(ci.branch, dx, visited);
       ci.maxDx = subRes.maxDx;
+      ci.maxOuterDx = subRes.maxOuterDx;
       ci.outermostBranch = subRes.outermostBranch;
       placedSiblings.push(ci);
 
@@ -348,9 +588,12 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
         subtreeMaxDx = subRes.maxDx;
         subtreeOutermost = subRes.outermostBranch;
       }
+      if (subRes.maxOuterDx > subtreeMaxOuterDx) {
+        subtreeMaxOuterDx = subRes.maxOuterDx;
+      }
     }
 
-    return { maxDx: subtreeMaxDx, outermostBranch: subtreeOutermost };
+    return { maxDx: subtreeMaxDx, maxOuterDx: subtreeMaxOuterDx, outermostBranch: subtreeOutermost };
   }
 
   function computeSideDx(sideBranches) {
@@ -362,6 +605,7 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
       level: resolvedLevels[b.id] || 1,
       isBottomArc: b.targetType === 'bottom_arc',
       maxSubtreeDx: 0,
+      maxOuterDx: 0,
       outermostBranch: b
     }));
 
@@ -377,15 +621,12 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
 
     for (const item of items) {
       const b = item.branch;
-      const hasMainContentInside = doesBranchBypassMainContent(b, segments);
-      let dx = hasMainContentInside ? 224 : 128;
+      let dx = getRootBranchBaseDx(b, segments, nodes);
 
       const overlapping = placed.filter(prev => doSpansOverlap(item.span, prev.span));
       for (const prev of overlapping) {
-        const prevMaxDx = prev.maxSubtreeDx ?? dxMap[prev.branch.id] ?? 128;
-        const step = branchHasOwnContent(prev.outermostBranch || prev.branch) ? 224 : 128;
         if (item.level > prev.level || (item.isBottomArc && !prev.isBottomArc)) {
-          dx = Math.max(dx, prevMaxDx + step);
+          dx = Math.max(dx, prev.maxOuterDx);
         }
       }
 
@@ -397,6 +638,7 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
       dxMap[b.id] = dx;
       const subRes = computeSubtreeDx(b, dx, new Set());
       item.maxSubtreeDx = subRes.maxDx;
+      item.maxOuterDx = subRes.maxOuterDx;
       item.outermostBranch = subRes.outermostBranch;
       placed.push(item);
     }
@@ -414,17 +656,17 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
  * @param {Object} br - Branch object
  * @param {Object|number} levelsOrLevel - Level number or levels map
  * @param {Array} allSegments - Segments array
+ * @param {Array} allNodes - Nodes array
  * @returns {number} Lateral offset in pixels
  */
-export function getBranchDxForLevel(br, levelsOrLevel = 1, allSegments = []) {
+export function getBranchDxForLevel(br, levelsOrLevel = 1, allSegments = [], allNodes = []) {
   if (!br) return 128;
   const level = (typeof levelsOrLevel === 'number') 
     ? levelsOrLevel 
     : (levelsOrLevel && br.id && levelsOrLevel[br.id] ? levelsOrLevel[br.id] : 1);
 
   const numericLevel = Number(level) || 1;
-  const hasMainContentInside = doesBranchBypassMainContent(br, allSegments);
-  const baseDx = hasMainContentInside ? 224 : 128;
+  const baseDx = getRootBranchBaseDx(br, allSegments, allNodes);
   return baseDx + Math.round((numericLevel - 1) * 160);
 }
 

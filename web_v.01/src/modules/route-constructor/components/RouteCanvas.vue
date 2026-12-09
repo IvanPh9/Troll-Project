@@ -608,25 +608,34 @@
             </template>
 
             <!-- Branch Control Nodes (Rendered on top of section overlays) -->
-            <g v-for="(bNode, bNIdx) in br.nodes || []" :key="'rbrn-' + bNode.id" style="cursor:pointer;"
-               @click.stop="$emit('edit-branch-node', br.id, bNIdx)">
+            <g v-for="(bNode, bNIdx) in br.nodes || []" :key="'rbrn-' + bNode.id">
               <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
                 <circle :cx="layout.rightX + getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, true)"
-                        r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"/>
+                        r="9" fill="#f5f5f5"
+                        :stroke="getNodeStrokeColor(bNode)"
+                        :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
+                        :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
                 <text :x="layout.rightX + getBranchDx(br) + 18"
                       :y="getBranchNodeY(br, bNIdx, 0, true) + 4"
                       font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : '#111827'">
-                  <tspan>{{ bNode.name }} </tspan>
+                  <tspan>{{ getNodeDisplayName(bNode) }} </tspan>
                   <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
                 </text>
                 <line v-if="getNodeIssueColor(bNode.id)"
                       :x1="layout.rightX + getBranchDx(br) + 18"
                       :y1="getBranchNodeY(br, bNIdx, 0, true) + 9"
-                      :x2="layout.rightX + getBranchDx(br) + 18 + getLabelUnderlineWidth(bNode.name)"
+                      :x2="layout.rightX + getBranchDx(br) + 18 + getLabelUnderlineWidth(getNodeDisplayName(bNode))"
                       :y2="getBranchNodeY(br, bNIdx, 0, true) + 9"
                       :stroke="getNodeIssueColor(bNode.id)" stroke-width="2.5" stroke-linecap="round"
                       style="pointer-events:none;" />
+                <g v-if="bNode.isTerminus && getTerminusIcons(bNode).length > 0"
+                   :transform="'translate(' + (layout.rightX + getBranchDx(br) - 26) + ', ' + (getBranchNodeY(br, bNIdx, 0, true) - 6) + ')'"
+                   :style="{ opacity: isNodeDisabled(bNode.id) ? 0.35 : 1, pointerEvents: 'none' }">
+                  <g v-for="(icon, ii) in getTerminusIcons(bNode)" :key="icon.id" :transform="'translate(' + (-ii * 24) + ', 0)'">
+                    <SvgIcon :name="icon.id" :x="icon.x" :y="icon.y" :width="icon.w" :height="icon.h" class="text-gray-800" />
+                  </g>
+                </g>
               </template>
             </g>
         </template>
@@ -912,25 +921,34 @@
             </template>
 
             <!-- Branch Control Nodes (Rendered on top of section overlays) -->
-            <g v-for="(bNode, bNIdx) in br.nodes || []" :key="'lbrn-' + bNode.id" style="cursor:pointer;"
-               @click.stop="$emit('edit-branch-node', br.id, bNIdx)">
+            <g v-for="(bNode, bNIdx) in br.nodes || []" :key="'lbrn-' + bNode.id">
               <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
                 <circle :cx="layout.leftX - getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, false)"
-                        r="9" fill="#f5f5f5" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"/>
+                        r="9" fill="#f5f5f5"
+                        :stroke="getNodeStrokeColor(bNode)"
+                        :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
+                        :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
                 <text :x="layout.leftX - getBranchDx(br) - 18"
                       :y="getBranchNodeY(br, bNIdx, 0, false) + 4"
                       font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : '#111827'" text-anchor="end">
-                  <tspan>{{ bNode.name }} </tspan>
+                  <tspan>{{ getNodeDisplayName(bNode) }} </tspan>
                   <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
                 </text>
                 <line v-if="getNodeIssueColor(bNode.id)"
-                      :x1="layout.leftX - getBranchDx(br) - 18 - getLabelUnderlineWidth(bNode.name)"
+                      :x1="layout.leftX - getBranchDx(br) - 18 - getLabelUnderlineWidth(getNodeDisplayName(bNode))"
                       :y1="getBranchNodeY(br, bNIdx, 0, false) + 9"
                       :x2="layout.leftX - getBranchDx(br) - 18"
                       :y2="getBranchNodeY(br, bNIdx, 0, false) + 9"
                       :stroke="getNodeIssueColor(bNode.id)" stroke-width="2.5" stroke-linecap="round"
                       style="pointer-events:none;" />
+                <g v-if="bNode.isTerminus && getTerminusIcons(bNode).length > 0"
+                   :transform="'translate(' + (layout.leftX - getBranchDx(br) + 26) + ', ' + (getBranchNodeY(br, bNIdx, 0, false) - 6) + ')'"
+                   :style="{ opacity: isNodeDisabled(bNode.id) ? 0.35 : 1, pointerEvents: 'none' }">
+                  <g v-for="(icon, ii) in getTerminusIcons(bNode)" :key="icon.id" :transform="'translate(' + (ii * 24) + ', 0)'">
+                    <SvgIcon :name="icon.id" :x="icon.x" :y="icon.y" :width="icon.w" :height="icon.h" class="text-gray-800" />
+                  </g>
+                </g>
               </template>
             </g>
         </template>
@@ -1197,9 +1215,10 @@
                 </g>
                 <circle :cx="layout.rightX + getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, true)"
-                        r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"
-                        style="cursor:pointer;"
-                        @click.stop="$emit('edit-branch-node', br.id, bNIdx)"/>
+                        r="9" fill="#f5f5f5"
+                        :stroke="getNodeStrokeColor(bNode)"
+                        :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
+                        :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
                 <g :style="{ opacity: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0, transform: 'translate(' + (layout.rightX + getBranchDx(br) + 32) + 'px, ' + (getBranchNodeY(br, bNIdx, 0, true) + 32) + 'px) scale(' + ((localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 'auto' : 'none' }"
                    style="cursor:pointer;"
                    title="Створити субальтернативу від цієї контрольної точки"
@@ -1239,9 +1258,10 @@
                 </g>
                 <circle :cx="layout.leftX - getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, false)"
-                        r="9" fill="#ffffff" :stroke="isNodeDisabled(bNode.id) ? '#cbd5e1' : color" stroke-width="3"
-                        style="cursor:pointer;"
-                        @click.stop="$emit('edit-branch-node', br.id, bNIdx)"/>
+                        r="9" fill="#f5f5f5"
+                        :stroke="getNodeStrokeColor(bNode)"
+                        :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
+                        :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
                 <g :style="{ opacity: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0, transform: 'translate(' + (layout.leftX - getBranchDx(br) - 32) + 'px, ' + (getBranchNodeY(br, bNIdx, 0, false) - 32) + 'px) scale(' + ((localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !hasSubBranch(br.id, bNode.id)) ? 'auto' : 'none' }"
                    style="cursor:pointer;"
                    title="Створити субальтернативу від цієї контрольної точки"
@@ -1286,10 +1306,10 @@
 
           <!-- Circle only on the correct side (RENDERED SECOND -> OVER LINE) -->
           <circle v-if="node.side === 'left'" :cx="layout.leftX" cy="0" r="9"
-                  fill="#f5f5f5" :stroke="(node.type === 'end' || node.isTerminus) ? '#111827' : (isNodeDisabled(node.id) ? '#cbd5e1' : color)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
+                  fill="#f5f5f5" :stroke="getNodeStrokeColor(node)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
                   :class="{ 'terminus-added': (node.type === 'end' || node.isTerminus) }" />
           <circle v-else :cx="layout.rightX" cy="0" r="9"
-                  fill="#f5f5f5" :stroke="(node.type === 'end' || node.isTerminus) ? '#111827' : (isNodeDisabled(node.id) ? '#cbd5e1' : color)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
+                  fill="#f5f5f5" :stroke="getNodeStrokeColor(node)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
                   :class="{ 'terminus-added': (node.type === 'end' || node.isTerminus) }" />
 
           <!-- Control Node Name Label & Travel Time -->
@@ -1319,7 +1339,9 @@
                 style="pointer-events:none;" />
           
           <!-- Icons for side termini (placed INSIDE the oval) -->
-          <g v-if="node.isTerminus && getTerminusIcons(node).length > 0" :transform="'translate(' + (node.side === 'left' ? layout.leftX + 32 : layout.rightX - 52) + ', -6)'">
+          <g v-if="node.isTerminus && getTerminusIcons(node).length > 0"
+             :transform="'translate(' + (node.side === 'left' ? layout.leftX + 32 : layout.rightX - 52) + ', -6)'"
+             :style="{ opacity: isNodeDisabled(node.id) ? 0.35 : 1, pointerEvents: 'none' }">
             <g v-for="(icon, i) in getTerminusIcons(node)" :key="icon.id" :transform="'translate(' + (node.side === 'left' ? (i * 24) : (-i * 24)) + ', 0)'">
               <SvgIcon :name="icon.id" :x="icon.x" :y="icon.y" :width="icon.w" :height="icon.h" class="text-gray-800" />
             </g>
@@ -1399,7 +1421,7 @@ const emit = defineEmits([
   'add-node', 'remove-node',
   'add-branch', 'add-sub-branch', 'finish-branch', 'config-branch',
   'add-branch-node', 'add-branch-stop', 'extend-branch-with-stop',
-  'edit-branch-stop', 'edit-branch-node',
+  'edit-branch-stop',
   'toggle-branch-mode', 'toggle-chain'
 ]);
 
@@ -2110,7 +2132,7 @@ function isBusArrowDisabled(seg, i, isRight) {
 
 const ISSUE_RED = '#ef4444';
 const ISSUE_YELLOW = '#f59e0b';
-const ISSUE_GREY = '#6b7280';
+const ISSUE_GREY = '#8b5cf6'; // Vivid violet for non-blocking duplicate/conflict notices
 
 function getNodeIssueColor(nodeId) {
   const sev = props.routeData?.validation?.nodeIssues?.[String(nodeId)];
@@ -2148,6 +2170,22 @@ function getBranchIssueColor(br) {
   }
   if (hasYellow) return ISSUE_YELLOW;
   return hasGrey ? ISSUE_GREY : null;
+}
+
+function getNodeDisplayName(node) {
+  if (!node) return '';
+  return (node.type === 'end' || node.isTerminus) && node.terminusStop
+    ? node.terminusStop
+    : node.name;
+}
+
+function getNodeStrokeColor(node) {
+  if (!node) return color.value;
+  const disabled = isNodeDisabled(node.id);
+  if (node.type === 'end' || node.isTerminus) {
+    return disabled ? '#9ca3af' : '#111827';
+  }
+  return disabled ? '#cbd5e1' : color.value;
 }
 
 function getLabelUnderlineWidth(nameStr) {
@@ -2823,7 +2861,7 @@ function getBranchDx(br) {
   if (layout.value && typeof layout.value.getBranchDx === 'function') {
     return layout.value.getBranchDx(br);
   }
-  return getBranchDxForLevel(br, 1, segments.value);
+  return getBranchDxForLevel(br, 1, segments.value, nodes.value);
 }
 
 function getRightBranchFinishedPath(br, i) {
@@ -3089,19 +3127,28 @@ function onWheel(e) {
 
 function focusNode(nodeId) {
   if (!layout.value) return;
-  const idx = nodes.value.findIndex(n => String(n.id) === String(nodeId));
-  if (idx === -1) return;
-  const node = nodes.value[idx];
-  const ny = getNodeY(nodeId);
-  
   let cx = 0;
-  if (node.side === 'left') {
-    cx = layout.value.leftX;
-  } else if (node.side === 'right') {
-    cx = layout.value.rightX;
+  let cy = 0;
+  const idx = nodes.value.findIndex(n => String(n.id) === String(nodeId));
+  if (idx !== -1) {
+    const node = nodes.value[idx];
+    cy = getNodeY(nodeId);
+    if (node.side === 'left') cx = layout.value.leftX;
+    else if (node.side === 'right') cx = layout.value.rightX;
+  } else {
+    let foundBranchNode = false;
+    for (const br of (branches.value || [])) {
+      const bNIdx = (br.nodes || []).findIndex(bn => bn && String(bn.id) === String(nodeId));
+      if (bNIdx !== -1) {
+        const isRight = br.side !== 'left';
+        cx = getBranchX(br, isRight);
+        cy = getBranchNodeY(br, bNIdx, 0, isRight);
+        foundBranchNode = true;
+        break;
+      }
+    }
+    if (!foundBranchNode) return;
   }
-  
-  const cy = ny;
   
   let targetH = 600;
   let targetW = targetH * (800 / 1200);

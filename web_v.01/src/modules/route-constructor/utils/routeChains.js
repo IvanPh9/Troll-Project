@@ -548,6 +548,32 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
     }
   });
 
+  // Propagate disabled state across internal mid-segment vertices (J_seg_*):
+  // when every incoming chain into an internal split/merge vertex is disabled,
+  // outgoing post-merge/post-split chains from that vertex are unreachable and must also be disabled.
+  let jReachChanged = true;
+  while (jReachChanged) {
+    jReachChanged = false;
+    const enabledInAtJ = new Map();
+    chains.forEach(ch => {
+      if (!ch.disabled && String(ch.toVertex || '').startsWith('J_seg_')) {
+        const key = String(ch.toVertex);
+        enabledInAtJ.set(key, (enabledInAtJ.get(key) || 0) + 1);
+      }
+    });
+    chains.forEach(ch => {
+      if (!ch.disabled && String(ch.fromVertex || '').startsWith('J_seg_')) {
+        if ((enabledInAtJ.get(String(ch.fromVertex)) || 0) === 0) {
+          ch.disabled = true;
+          (ch.edges || []).forEach(e => {
+            e.disabled = true;
+          });
+          jReachChanged = true;
+        }
+      }
+    });
+  }
+
   // Also map unfinished branches if any
   (branches || []).filter(b => b && !b.finished).forEach(br => {
     const sections = br.sections || [];
@@ -727,7 +753,7 @@ export function analyzeRouteChains(nodes = [], segments = [], branches = [], dis
     if (!String(e.toVertex).startsWith('J_seg_')) activeLoopNodeIds.add(String(e.toVertex));
   });
 
-  const activeTerminusNodes = nodes.filter(n => n.isTerminus && activeLoopNodeIds.has(String(n.id)));
+  const activeTerminusNodes = [...nodeMap.values()].filter(n => n && n.isTerminus && activeLoopNodeIds.has(String(n.id)));
   const startTerminus = (originNodeId && activeTerminusNodes.find(n => String(n.id) === String(originNodeId)))
     || activeTerminusNodes[0]
     || firstNode;

@@ -116,7 +116,7 @@ export function getAllowedMainNodeTargetsForSubBranch(br, nodes = [], segments =
   if (!br || !br.parentBranchId) return [];
   const byId = new Map((branches || []).filter(Boolean).map(b => [String(b.id), b]));
   const nodeById = new Map((nodes || []).filter(Boolean).map(n => [String(n.id), n]));
-  const checkTurnaround = isTurnaroundFn || (n => !n || n.side === 'top' || n.side === 'bottom' || (!n.side && n.isTerminus));
+  const checkTurnaround = isTurnaroundFn || (n => !n || n.side === 'top' || n.side === 'bottom' || (!n.side && !n.isBranchNode && n.isTerminus));
 
   const ancestors = [];
   let curr = br;
@@ -597,6 +597,90 @@ function getUniqueId(collection, prefix = '') {
   return nextNum;
 }
 
+/**
+ * Migrates root branches whose takeoff slot sits at or beyond a split point onto `newNode`,
+ * along with any dependent top-shoulder sub-branches.
+ */
+function migrateTakeoffsOnSegmentSplit(graph, targetSegId, segStops, splitAt, newNode, includeExactSlot = true) {
+  const startNode = Object.values(graph.nodes).find(
+    n => n && !n.isBranchNode && String(n.nextSegId) === String(targetSegId)
+  );
+  if (!startNode) return;
+  const startEntries = ensureNodeAltBranches(startNode);
+  if (startEntries.length === 0) return;
+
+  const movedIds = new Set();
+  const pendingSub = [];
+  const stayOnStart = [];
+  const moveToNew = ensureNodeAltBranches(newNode);
+  for (const entry of startEntries) {
+    if (entry.branchConfig?.parentBranchId) {
+      pendingSub.push(entry);
+      continue;
+    }
+    const spId = entry.branchConfig?.startAfterStopId;
+    let eSplitSlot = 0;
+    if (spId && segStops.length > 0) {
+      const spIdx = segStops.findIndex(stId => String(stId) === String(spId));
+      if (spIdx !== -1) eSplitSlot = spIdx + 1;
+    }
+    const shouldMove = includeExactSlot ? eSplitSlot >= splitAt : eSplitSlot > splitAt;
+    if (shouldMove) {
+      movedIds.add(String(entry.id));
+      moveToNew.push({
+        id: entry.id,
+        altSegId: entry.altSegId,
+        branchConfig: {
+          ...(entry.branchConfig || {}),
+          startAfterStopId: eSplitSlot === splitAt ? null : spId
+        }
+      });
+    } else {
+      stayOnStart.push(entry);
+    }
+  }
+  let addedSub = true;
+  const remainingSub = [...pendingSub];
+  while (addedSub && remainingSub.length > 0) {
+    addedSub = false;
+    for (let idx = remainingSub.length - 1; idx >= 0; idx--) {
+      const sub = remainingSub[idx];
+      if (movedIds.has(String(sub.branchConfig?.parentBranchId))) {
+        movedIds.add(String(sub.id));
+        moveToNew.push(sub);
+        remainingSub.splice(idx, 1);
+        addedSub = true;
+      }
+    }
+  }
+  remainingSub.forEach(sub => stayOnStart.push(sub));
+  startNode.altBranches = stayOnStart;
+  syncNodeLegacyBranchFields(startNode);
+  syncNodeLegacyBranchFields(newNode);
+}
+
+/**
+ * Updates `targetNodeId` of branches merging onto any stop that remains on `oldSeg`.
+ */
+function retargetMergesForKeptStops(graph, keptStopIds, newNodeId) {
+  if (!keptStopIds || keptStopIds.length === 0) return;
+  const keptSet = new Set(keptStopIds.map(String));
+  Object.values(graph.nodes).forEach(n => {
+    if (!n) return;
+    const entries = ensureNodeAltBranches(n);
+    let touched = false;
+    entries.forEach(entry => {
+      if (entry?.branchConfig?.targetStopId && keptSet.has(String(entry.branchConfig.targetStopId))) {
+        entry.branchConfig.targetNodeId = newNodeId;
+        const { lastSeg } = getBranchChainInfo(graph, entry.id);
+        if (lastSeg) lastSeg.nextNodeId = newNodeId;
+        touched = true;
+      }
+    });
+    if (touched) syncNodeLegacyBranchFields(n);
+  });
+}
+
 export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side = 'right', insertIdx = -1, mergedBranchIds = null) {
   const oldSeg = graph.segments[targetSegId];
   if (!oldSeg) return null;
@@ -656,62 +740,8 @@ export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side
     oldSeg.travelTime = Math.max(1, oldSeg.travelTime - half);
     oldSeg.nextNodeId = newNodeId;
 
-    const startNode = Object.values(graph.nodes).find(
-      n => n && !n.isBranchNode && String(n.nextSegId) === String(targetSegId)
-    );
-    if (startNode) {
-      const startEntries = ensureNodeAltBranches(startNode);
-      if (startEntries.length > 0) {
-        const movedIds = new Set();
-        const pendingSub = [];
-        const stayOnStart = [];
-        const moveToNew = ensureNodeAltBranches(newNode);
-        for (const entry of startEntries) {
-          if (entry.branchConfig?.parentBranchId) {
-            pendingSub.push(entry);
-            continue;
-          }
-          const spId = entry.branchConfig?.startAfterStopId;
-          let eSplitSlot = 0;
-          if (spId && segStops.length > 0) {
-            const spIdx = segStops.findIndex(stId => String(stId) === String(spId));
-            if (spIdx !== -1) eSplitSlot = spIdx + 1;
-          }
-          if (eSplitSlot >= splitAt) {
-            movedIds.add(String(entry.id));
-            moveToNew.push({
-              id: entry.id,
-              altSegId: entry.altSegId,
-              branchConfig: {
-                ...(entry.branchConfig || {}),
-                startAfterStopId: eSplitSlot === splitAt ? null : spId
-              }
-            });
-          } else {
-            stayOnStart.push(entry);
-          }
-        }
-        // Keep any top-shoulder sub-branches attached to the same node as their parent branch
-        let addedSub = true;
-        const remainingSub = [...pendingSub];
-        while (addedSub && remainingSub.length > 0) {
-          addedSub = false;
-          for (let idx = remainingSub.length - 1; idx >= 0; idx--) {
-            const sub = remainingSub[idx];
-            if (movedIds.has(String(sub.branchConfig?.parentBranchId))) {
-              movedIds.add(String(sub.id));
-              moveToNew.push(sub);
-              remainingSub.splice(idx, 1);
-              addedSub = true;
-            }
-          }
-        }
-        remainingSub.forEach(sub => stayOnStart.push(sub));
-        startNode.altBranches = stayOnStart;
-        syncNodeLegacyBranchFields(startNode);
-        syncNodeLegacyBranchFields(newNode);
-      }
-    }
+    migrateTakeoffsOnSegmentSplit(graph, targetSegId, segStops, splitAt, newNode, true);
+    retargetMergesForKeptStops(graph, segStops.slice(0, splitAt), newNodeId);
   } else if (posMode === 'after_bottom_arc') {
     // Insert control node AFTER a bottom_arc merge (between the merge and turnaround terminus)
     // and retarget finished bottom_arc branches on this side to merge into newNode!
@@ -884,6 +914,8 @@ export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side
       oldSeg.travelTime = Math.max(1, oldSeg.travelTime - half);
       oldSeg.nextNodeId = newNodeId;
     }
+    migrateTakeoffsOnSegmentSplit(graph, targetSegId, segStops, insertIdx, newNode, false);
+    retargetMergesForKeptStops(graph, segStops.slice(0, insertIdx), newNodeId);
   } else if (posMode === 'before') {
     // FIRST ARROW (posMode === 'before'):
     // Add new control node after existing stops of this segment.
@@ -904,21 +936,7 @@ export function addControlNodeGraph(graph, targetSegId, posMode = 'before', side
     oldSeg.nextNodeId = newNodeId;
 
     // Keep any branch merging into a stop of oldSeg synced with oldSeg's new end node
-    const oldSegStopIdSet = new Set(segStops.map(String));
-    Object.values(graph.nodes).forEach(n => {
-      if (!n) return;
-      const entries = ensureNodeAltBranches(n);
-      let touched = false;
-      entries.forEach(entry => {
-        if (entry?.branchConfig?.targetStopId && oldSegStopIdSet.has(String(entry.branchConfig.targetStopId))) {
-          entry.branchConfig.targetNodeId = newNodeId;
-          const { lastSeg } = getBranchChainInfo(graph, entry.id);
-          if (lastSeg) lastSeg.nextNodeId = newNodeId;
-          touched = true;
-        }
-      });
-      if (touched) syncNodeLegacyBranchFields(n);
-    });
+    retargetMergesForKeptStops(graph, segStops, newNodeId);
   } else if (posMode === 'bypassed_split') {
     // Find the branch that bypasses this segment
     const brNodeId = Object.keys(graph.nodes).find(nId => {
@@ -1151,7 +1169,7 @@ export function removeStopGraph(graph, segId, stopId) {
 }
 
 function isTurnaroundNode(graph, node) {
-  if (!node) return false;
+  if (!node || node.isBranchNode) return false;
   if (node.side === 'top' || node.side === 'bottom') return true;
   if (!node.side && (String(node.id) === String(graph.startNodeId) || node.isTerminus)) return true;
   return false;
