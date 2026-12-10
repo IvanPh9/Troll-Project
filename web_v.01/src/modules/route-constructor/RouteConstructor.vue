@@ -10,6 +10,7 @@ import RouteTableView from './components/RouteTableView.vue';
 import SvgIcon from '@/components/ui/SvgIcon.vue';
 import { useRoutesStore } from '@/stores/routes';
 import { useWorkModesStore } from '@/stores/workModes';
+import { defaultWorkModeCounts, routeWorkModeCounts, buildWorkModeCounts } from '@/models/workMode.js';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -161,7 +162,10 @@ const routeTransportType = ref('trolleybus'); // 'trolleybus' | 'bus'
 const showCreateWizard   = ref(isCreatingNew.value);
 const selectedWorkMode   = ref(1);
 const workModes = computed(() => workModesStore.workModes);
-const workModeCounts = ref({ 1: 1, 2: 0, 3: 0 });
+// Лічильники випусків { [workModeId]: кількість } — будуються за поточним списком режимів
+// (адміністратор може додавати/видаляти режими, тож id не фіксовані).
+const workModeCounts = ref(defaultWorkModeCounts(workModesStore.workModes));
+const firstWorkModeId = () => workModes.value?.[0]?.id ?? 1;
 const workModeRawInputs = ref({});
 
 function isValidWorkModeCountValue(rawVal) {
@@ -174,7 +178,8 @@ function isValidWorkModeCountValue(rawVal) {
 
 function getWorkModeIssue(modeId) {
   const hasRaw = Object.prototype.hasOwnProperty.call(workModeRawInputs.value, modeId);
-  const valToCheck = hasRaw ? workModeRawInputs.value[modeId] : workModeCounts.value[modeId];
+  // Режим, доданий адміністратором після відкриття маршруту, ще не має ключа — це 0 випусків
+  const valToCheck = hasRaw ? workModeRawInputs.value[modeId] : (workModeCounts.value[modeId] ?? 0);
   if (!isValidWorkModeCountValue(valToCheck)) {
     return 'Вкажіть ціле число ≥ 0';
   }
@@ -779,9 +784,9 @@ function handleWizardCreate(wizardData) {
   }
 
   routeGraph.value = migrateToGraph(emptyNodes, emptySegments, []);
-  workModeCounts.value = { 1: 1, 2: 0, 3: 0 };
+  workModeCounts.value = defaultWorkModeCounts(workModes.value);
   workModeRawInputs.value = {};
-  selectedWorkMode.value = 1;
+  selectedWorkMode.value = firstWorkModeId();
   const wizardSeedPeriods = buildPeriodSegmentsMap(routeGraph.value, [
     {
       period: pStr,
@@ -827,8 +832,8 @@ function initStateForCurrentRoute() {
     routeNumber.value = '1';
     routeLetter.value = 'А';
     routeColor.value = '#1D43EF';
-    selectedWorkMode.value = 1;
-    workModeCounts.value = { 1: 1, 2: 0, 3: 0 };
+    selectedWorkMode.value = firstWorkModeId();
+    workModeCounts.value = defaultWorkModeCounts(workModes.value);
     workModeRawInputs.value = {};
     routeGraph.value = migrateToGraph(initialNodesCreation, initialSegmentsCreation, []);
     const defaultCreationPeriods = buildPeriodSegmentsMap(routeGraph.value, [
@@ -857,14 +862,8 @@ function initStateForCurrentRoute() {
   routeNumber.value = num;
   routeLetter.value = letStr;
   routeColor.value = r.color || '#1D43EF';
-  selectedWorkMode.value = r.selectedWorkMode || 1;
-  workModeCounts.value = r.workModeCounts
-    ? {
-        1: Math.max(0, Number(r.workModeCounts[1] ?? 0) || 0),
-        2: Math.max(0, Number(r.workModeCounts[2] ?? 0) || 0),
-        3: Math.max(0, Number(r.workModeCounts[3] ?? 0) || 0)
-      }
-    : { 1: 1, 2: 2, 3: 5 };
+  selectedWorkMode.value = r.selectedWorkMode || firstWorkModeId();
+  workModeCounts.value = routeWorkModeCounts(r, workModes.value);
   workModeRawInputs.value = {};
 
   if (r.graph && r.graph.nodes && r.graph.segments) {
@@ -1730,13 +1729,9 @@ async function saveCurrentRoute() {
     }
   });
 
-  const cleanWorkModeCounts = {
-    1: Math.max(0, Math.floor(Number(workModeCounts.value[1]) || 0)),
-    2: Math.max(0, Math.floor(Number(workModeCounts.value[2]) || 0)),
-    3: Math.max(0, Math.floor(Number(workModeCounts.value[3]) || 0))
-  };
+  const cleanWorkModeCounts = buildWorkModeCounts(workModes.value, workModeCounts.value);
   const activeWorkModeId = Number(
-    Object.entries(cleanWorkModeCounts).find(([, cnt]) => cnt > 0)?.[0] || selectedWorkMode.value || 1
+    (workModes.value || []).find(m => cleanWorkModeCounts[m.id] > 0)?.id || selectedWorkMode.value || firstWorkModeId()
   );
 
   if (editingRouteId.value && routesStore.routes.some(r => r.id === editingRouteId.value)) {
@@ -5302,7 +5297,7 @@ const hierarchicalBranches = computed(() => {
           <!-- Work modes (from SvgIcon 'wmode') -->
           <div class="inline-flex items-center gap-1.5" title="Режими роботи (кількість випусків)">
             <SvgIcon name="wmode" class="w-4 h-3.5 text-gray-900" />
-            <span class="tracking-widest tabular-nums">{{ workModeCounts[1] ?? 0 }} {{ workModeCounts[2] ?? 0 }} {{ workModeCounts[3] ?? 0 }}</span>
+            <span class="tracking-widest tabular-nums">{{ workModes.map(m => workModeCounts[m.id] ?? 0).join(' ') }}</span>
           </div>
 
           <!-- Rest / Lunch / Depot counts (from SvgIcon 'bed', 'lunch', 'depot') -->

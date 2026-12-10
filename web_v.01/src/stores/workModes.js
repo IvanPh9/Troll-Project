@@ -8,6 +8,8 @@ import {
   updateWorkModeApi,
   deleteWorkModeApi
 } from '../api/workModesApi.js'
+import { routeWorkModeCounts } from '../models/workMode.js'
+import { useRoutesStore } from './routes'
 
 export const useWorkModesStore = defineStore('workModes', () => {
   const workModes = ref([])
@@ -48,9 +50,16 @@ export const useWorkModesStore = defineStore('workModes', () => {
     return saved
   }
 
+  // Спершу запит, потім локальна зміна: при 403/400 список лишається як був
   async function deleteWorkMode(id) {
-    workModes.value = workModes.value.filter(m => m.id !== id)
     await deleteWorkModeApi(id)
+    workModes.value = workModes.value.filter(m => m.id !== id)
+  }
+
+  /** Маршрути, у яких цей режим має хоча б один випуск. Такий режим видаляти не можна. */
+  function findRoutesUsingWorkMode(id) {
+    const routesStore = useRoutesStore()
+    return routesStore.routes.filter(r => (routeWorkModeCounts(r, workModes.value)[id] || 0) > 0)
   }
 
   fetchWorkModes().catch(() => {})
@@ -61,6 +70,7 @@ export const useWorkModesStore = defineStore('workModes', () => {
     fetchWorkModes,
     addWorkMode,
     updateWorkMode,
-    deleteWorkMode
+    deleteWorkMode,
+    findRoutesUsingWorkMode
   }
 })
