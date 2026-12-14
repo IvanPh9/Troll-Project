@@ -136,7 +136,13 @@ function getSubBranchLocalSpan(sb, parentBr) {
       const tIdx = pNodes.findIndex(n => String(n.id) === String(sb.targetNodeId));
       if (tIdx !== -1) endSec = tIdx + 1;
     } else if (sb.targetType === 'current') {
-      endSec = startSec + 0.5;
+      if (sb.targetStopId) {
+        const pSections = parentBr?.sections || [];
+        const tSec = pSections.findIndex(sec => (sec?.stops || []).some(st => String(st.id) === String(sb.targetStopId)));
+        endSec = (tSec !== -1 ? Math.max(startSec, tSec) : startSec) + 0.5;
+      } else {
+        endSec = startSec + 0.5;
+      }
     } else if (sb.targetType === 'bottom_arc' || sb.targetType === 'main_node') {
       endSec = pNodes.length + 2;
     }
@@ -302,7 +308,7 @@ function getMaxInnerLabelExtent(stops = [], controlNodes = []) {
 }
 
 function snapClearanceStep(maxLabelPx, hasContent) {
-  if (!hasContent) return 128;
+  if (!hasContent) return 192;
   // Minimum 224px clears standard labels and [stop|+] pills;
   // widen on 32px grid when inner labels approach branch interval text (dx - 80).
   const minClear = maxLabelPx > 0 ? Math.max(224, maxLabelPx + 92) : 224;
@@ -406,7 +412,7 @@ export function branchHasOwnContent(br) {
 }
 
 function getBranchOuterStep(br) {
-  if (!branchHasOwnContent(br)) return 128;
+  if (!branchHasOwnContent(br)) return 192;
   const maxLabelPx = Math.max(96, getMaxInnerLabelExtent(getBranchOwnStops(br), br.nodes || []));
   return snapClearanceStep(maxLabelPx, true);
 }
@@ -446,15 +452,25 @@ export function getBypassedParentContent(sb, parentBr) {
   }
 
   if (sb.targetType === 'current') {
-    const secStops = pSections[startSecIdx]?.stops || [];
+    let targetSecIdx = startSecIdx;
     if (sb.targetStopId) {
-      const mIdx = secStops.findIndex(st => String(st.id) === String(sb.targetStopId));
-      stops.push(...(mIdx !== -1 ? secStops.slice(0, mIdx) : secStops));
-    } else {
-      stops.push(...secStops);
+      const foundSec = pSections.findIndex(sec => (sec?.stops || []).some(st => String(st.id) === String(sb.targetStopId)));
+      if (foundSec !== -1 && foundSec >= startSecIdx) targetSecIdx = foundSec;
+    }
+    for (let s = startSecIdx; s <= targetSecIdx; s++) {
+      const secStops = pSections[s]?.stops || [];
+      if (s === targetSecIdx && sb.targetStopId) {
+        const mIdx = secStops.findIndex(st => String(st.id) === String(sb.targetStopId));
+        stops.push(...(mIdx !== -1 ? secStops.slice(0, mIdx) : secStops));
+      } else {
+        stops.push(...secStops);
+      }
+    }
+    for (let k = startSecIdx; k < targetSecIdx; k++) {
+      if (pNodes[k]) controlNodes.push(pNodes[k]);
     }
     return {
-      bypassesContent: stops.length > 0,
+      bypassesContent: stops.length > 0 || controlNodes.length > 0,
       stops,
       controlNodes
     };
@@ -501,7 +517,7 @@ export function getBypassedParentContent(sb, parentBr) {
 function getSubBranchStep(sb, parentBr) {
   const bypassed = getBypassedParentContent(sb, parentBr);
   const hasOwnStops = branchHasOwnStops(sb);
-  if (!bypassed.bypassesContent && !hasOwnStops) return 128;
+  if (!bypassed.bypassesContent && !hasOwnStops) return 192;
   const maxLabelPx = Math.max(
     hasOwnStops ? 96 : 0,
     getMaxInnerLabelExtent(bypassed.stops, bypassed.controlNodes)
@@ -512,7 +528,7 @@ function getSubBranchStep(sb, parentBr) {
 function getRootBranchBaseDx(br, allSegments = [], allNodes = []) {
   const bypassed = getBypassedMainContent(br, allSegments, allNodes);
   const hasOwnStops = branchHasOwnStops(br);
-  if (!bypassed.bypassesContent && !hasOwnStops) return 128;
+  if (!bypassed.bypassesContent && !hasOwnStops) return 192;
   const maxLabelPx = Math.max(
     hasOwnStops ? 96 : 0,
     getMaxInnerLabelExtent(bypassed.stops, bypassed.controlNodes)
@@ -660,7 +676,7 @@ export function calculateBranchDxMap(branches = [], segments = [], nodes = [], l
  * @returns {number} Lateral offset in pixels
  */
 export function getBranchDxForLevel(br, levelsOrLevel = 1, allSegments = [], allNodes = []) {
-  if (!br) return 128;
+  if (!br) return 192;
   const level = (typeof levelsOrLevel === 'number') 
     ? levelsOrLevel 
     : (levelsOrLevel && br.id && levelsOrLevel[br.id] ? levelsOrLevel[br.id] : 1);

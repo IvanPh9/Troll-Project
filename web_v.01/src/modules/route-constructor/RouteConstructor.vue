@@ -1609,6 +1609,7 @@ const TABLE_SCALE_MAX = 1.5;
 const TABLE_SCALE_STEP = 0.1;
 const tableScale = ref(1);
 const tableScalePct = computed(() => Math.round(tableScale.value * 100));
+const showTableTree = ref(true);
 
 function clampTableScale(val) {
   const n = Number(val);
@@ -2233,9 +2234,9 @@ function confirmFinishBranch() {
   finishBranchTarget.value = null;
 }
 
-function addBranchNode(brId, sectionIdx = 0, posMode = 'after') {
-  takeSnapshot('Додавання точки на розгалуженні', { brId, sectionIdx, posMode });
-  addBranchNodeGraph(routeGraph.value, brId, sectionIdx, posMode);
+function addBranchNode(brId, sectionIdx = 0, posMode = 'after', insertIdx = -1) {
+  takeSnapshot('Додавання точки на розгалуженні', { brId, sectionIdx, posMode, insertIdx });
+  addBranchNodeGraph(routeGraph.value, brId, sectionIdx, posMode, insertIdx);
 }
 
 function extendBranchWithStop(brId) {
@@ -2249,11 +2250,11 @@ function extendBranchWithStop(brId) {
   }
 }
 
-function addBranchStop(brId, sectionIdx = 0) {
+function addBranchStop(brId, sectionIdx = 0, insertIdx = -1) {
   const br = branches.value.find(b => b.id === brId);
   if (br && br.sections[sectionIdx]) {
-    takeSnapshot('Додавання зупинки на розгалуженні', { brId, sectionIdx });
-    addStopGraph(routeGraph.value, br.sections[sectionIdx].id, br.sections[sectionIdx].side || 'right');
+    takeSnapshot('Додавання зупинки на розгалуженні', { brId, sectionIdx, insertIdx });
+    addStopGraph(routeGraph.value, br.sections[sectionIdx].id, br.sections[sectionIdx].side || 'right', insertIdx);
   }
 }
 
@@ -2541,10 +2542,10 @@ function handleTableAddStop(segId, isBranch, insertIdx = -1, mode = null, branch
     const br = branches.value.find(b => String(b.id) === String(branchId));
     const secIdx = br ? (br.sections || []).findIndex(s => String(s.id) === String(segId)) : -1;
     if (br && secIdx !== -1) {
-      addBranchStop(br.id, secIdx);
+      addBranchStop(br.id, secIdx, insertIdx);
     } else {
-      takeSnapshot('Додавання зупинки на альтернативі', { segId });
-      addStopGraph(routeGraph.value, segId, 'right');
+      takeSnapshot('Додавання зупинки на альтернативі', { segId, insertIdx });
+      addStopGraph(routeGraph.value, segId, 'right', insertIdx);
     }
     return;
   }
@@ -4025,8 +4026,8 @@ const hierarchicalBranches = computed(() => {
         @finish-branch="(brId) => finishBranch(brId)"
         @config-branch="(br) => configBranch(br)"
         @add-node="(side, segIdx, pos, insertIdx, pill) => addControlNode(side, segIdx, pos, insertIdx, pill)"
-        @add-branch-node="(brId, sIdx, pos) => addBranchNode(brId, sIdx, pos)"
-        @add-branch-stop="(brId, si) => addBranchStop(brId, si)"
+        @add-branch-node="(brId, sIdx, pos, insertIdx) => addBranchNode(brId, sIdx, pos, insertIdx)"
+        @add-branch-stop="(brId, si, insertIdx) => addBranchStop(brId, si, insertIdx)"
         @extend-branch-with-stop="extendBranchWithStop"
         @edit-branch-stop="editBranchStop"
         @toggle-branch-mode="isBranchMode = !isBranchMode"
@@ -4065,6 +4066,8 @@ const hierarchicalBranches = computed(() => {
         :validation-pill-width="validationPillWidth"
         :table-scale="tableScale"
         @update:table-scale="val => tableScale = clampTableScale(val)"
+        :show-tree="showTableTree"
+        @update:show-tree="val => showTableTree = Boolean(val)"
         @close="isTableViewOpen = false"
         @undo="performUndo"
         @redo="performRedo"
@@ -4589,11 +4592,11 @@ const hierarchicalBranches = computed(() => {
                 </button>
               </div>
 
-              <!-- Pill 2: Rotate 180° / Table View -->
-              <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1.5">
+              <!-- Pill 2: Rotate 180° / Table View / Show-Hide Route Tree -->
+              <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm overflow-hidden">
                 <!-- Rotate 180° -->
                 <button @click="handleRotate180"
-                        class="w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs"
+                        class="w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0"
                         :class="isRotated180 ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
                         :style="isRotated180 ? { backgroundColor: routeColor } : {}"
                         title="Перевернути схему на 180°">
@@ -4604,7 +4607,7 @@ const hierarchicalBranches = computed(() => {
                 </button>
                 <!-- Table View Toggle Button -->
                 <button @click="isTableViewOpen = !isTableViewOpen"
-                        class="w-7 h-7 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs"
+                        class="w-7 h-7 ml-1.5 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0"
                         :class="isTableViewOpen ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
                         :style="isTableViewOpen ? { backgroundColor: routeColor } : {}"
                         :title="isTableViewOpen ? 'Перейти на схему' : 'Табличний вигляд'">
@@ -4615,6 +4618,34 @@ const hierarchicalBranches = computed(() => {
                     <line x1="9" y1="3" x2="9" y2="21"></line>
                     <line x1="15" y1="3" x2="15" y2="21"></line>
                   </svg>
+                </button>
+                <!-- Hide/Show Route Tree Diagram Button (smoothly expands in Table View) -->
+                <button type="button"
+                        @click="showTableTree = !showTableTree"
+                        :tabindex="isTableViewOpen ? 0 : -1"
+                        :aria-hidden="!isTableViewOpen"
+                        class="relative h-7 rounded-full flex items-center justify-center overflow-hidden shrink-0 transition-[width,margin,opacity,transform,background-color,border-color,color] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="isTableViewOpen
+                          ? (!showTableTree
+                              ? 'w-7 ml-1.5 border text-white border-transparent shadow-xs cursor-pointer opacity-100 scale-100'
+                              : 'w-7 ml-1.5 border bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer opacity-100 scale-100')
+                          : 'w-0 ml-0 border-0 opacity-0 scale-50 pointer-events-none'"
+                        :style="(isTableViewOpen && !showTableTree) ? { backgroundColor: routeColor } : undefined"
+                        :title="showTableTree ? 'Сховати схемку' : 'Показати схемку'">
+                  <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="!showTableTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-12 pointer-events-none'">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                      <line x1="1" y1="1" x2="23" y2="23"></line>
+                    </svg>
+                  </span>
+                  <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                        :class="showTableTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 -rotate-12 pointer-events-none'">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                      <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                  </span>
                 </button>
               </div>
             </div>
@@ -5231,6 +5262,8 @@ const hierarchicalBranches = computed(() => {
               :all-route-control-nodes="allRouteControlNodes"
               :table-scale="tableScale"
               @update:table-scale="val => tableScale = clampTableScale(val)"
+              :show-tree="showTableTree"
+              @update:show-tree="val => showTableTree = Boolean(val)"
               @close="isTableViewOpen = false"
               @edit-route="isTableViewOpen = false; enterEditMode()"
               @select-period="selectPeriodByIndex"

@@ -240,6 +240,7 @@ export class OvalLayout {
       nodeRelYs: [],
       stopRelYs: [[]],
       pillRelYs: [64],
+      sectionPills: [[{ id: 'brpill-fallback-0-after', relY: 64, insertIdx: 0, isBeforeMerge: false, title: 'Додати зупинку на альтернативі' }]],
       endpointRelY: 64,
       childStartRelY: new Map(),
       subMergesRelY: new Map(),
@@ -271,6 +272,7 @@ export class OvalLayout {
     const nodeRelYs = [];
     const stopRelYs = [];
     const pillRelYs = [];
+    const sectionPills = [];
 
     let relY = 64;
 
@@ -285,6 +287,7 @@ export class OvalLayout {
 
       const secStops = sections[si]?.stops || [];
       const secStopRel = [];
+      const secPills = [];
 
       for (let stIdx = 0; stIdx < secStops.length; stIdx++) {
         const st = secStops[stIdx];
@@ -292,6 +295,17 @@ export class OvalLayout {
           sb => sb.finished && sb.targetStopId && String(sb.targetStopId) === String(st.id)
         );
         if (mergingHere.length > 0) {
+          if (isEditable) {
+            secPills.push({
+              id: `brpill-${br.id}-${si}-${stIdx}-before`,
+              relY,
+              insertIdx: stIdx,
+              isBeforeMerge: true,
+              mergedBranchIds: mergingHere.map(sb => sb.id),
+              title: 'Додати зупинку (до злиття)'
+            });
+            relY += 32;
+          }
           let sharedMRel = relY + 32;
           for (const sb of mergingHere) {
             const sbStart = childStartRelY.get(String(sb.id)) ?? 0;
@@ -311,6 +325,14 @@ export class OvalLayout {
       }
       stopRelYs.push(secStopRel);
 
+      secPills.push({
+        id: `brpill-${br.id}-${si}-after`,
+        relY,
+        insertIdx: secStops.length,
+        isBeforeMerge: false,
+        title: 'Додати зупинку на альтернативі'
+      });
+      sectionPills.push(secPills);
       pillRelYs.push(relY);
       if (isEditable) relY += 32;
 
@@ -368,6 +390,7 @@ export class OvalLayout {
       nodeRelYs,
       stopRelYs,
       pillRelYs,
+      sectionPills,
       endpointRelY,
       childStartRelY,
       subMergesRelY,

@@ -1,6 +1,7 @@
-import { defineStore } from 'pinia'
+import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import { loginApi, logoutApi, verifyTokenApi } from '@/api/authApi'
+import { hasPermission } from '@/auth/permissions.js'
 
 export const useAuthStore = defineStore('auth', () => {
   // 1. Стан (State)
@@ -22,6 +23,10 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => Boolean(token.value))
   const currentUser = computed(() => user.value)
   const userRole = computed(() => user.value?.role || 'guest')
+
+  function can(permission) {
+    return hasPermission(userRole.value, permission)
+  }
 
   // 3. Дії (Actions)
 
@@ -104,8 +109,13 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     currentUser,
     userRole,
+    can,
     login,
     logout,
     checkAuth
   }
 })
+
+if (import.meta.hot) {
+  import.meta.hot.accept(acceptHMRUpdate(useAuthStore, import.meta.hot))
+}

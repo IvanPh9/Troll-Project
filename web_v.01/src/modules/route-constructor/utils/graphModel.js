@@ -1845,7 +1845,7 @@ export function addBranchGraph(graph, parentSegId) {
   return brSegId;
 }
 
-export function addBranchNodeGraph(graph, brIdOrNodeId, sectionIdx = 0, posMode = 'after') {
+export function addBranchNodeGraph(graph, brIdOrNodeId, sectionIdx = 0, posMode = 'after', insertIdx = -1) {
   const found = findBranchEntry(graph, brIdOrNodeId);
   if (!found || !found.entry?.altSegId) return null;
 
@@ -1892,7 +1892,42 @@ export function addBranchNodeGraph(graph, brIdOrNodeId, sectionIdx = 0, posMode 
   const endNodeId = targetSeg.nextNodeId;
   const endNode = endNodeId ? graph.nodes[endNodeId] : null;
 
-  if (posMode === 'after' && endNode && canContinueBranchChain(endNode, found.entry) && graph.segments[endNode.nextSegId]) {
+  // Collect ordered stops belonging to targetSeg in case insertIdx splits before a sub-branch merge
+  const segStops = [];
+  let sId = targetSeg.firstStopId;
+  const visitedSt = new Set();
+  const ownerTargetStopId = found.entry.branchConfig?.targetStopId;
+  while (sId && !visitedSt.has(sId)) {
+    if (ownerTargetStopId && String(sId) === String(ownerTargetStopId)) break;
+    visitedSt.add(sId);
+    if (!graph.stops[sId]) break;
+    segStops.push(sId);
+    sId = graph.stops[sId].nextStopId;
+  }
+
+  if (insertIdx !== -1 && insertIdx < segStops.length) {
+    const half = Math.max(1, Math.floor((targetSeg.travelTime || 5) / 2));
+    const splitFirstStopId = segStops[insertIdx];
+    if (insertIdx === 0) {
+      targetSeg.firstStopId = null;
+    } else if (segStops[insertIdx - 1] && graph.stops[segStops[insertIdx - 1]]) {
+      graph.stops[segStops[insertIdx - 1]].nextStopId = null;
+    }
+
+    graph.segments[brSegId] = {
+      id: brSegId,
+      isBranch: true,
+      travelTime: half,
+      interval: targetSeg.interval,
+      intervalMax: targetSeg.intervalMax,
+      side: targetSeg.side,
+      nextNodeId: targetSeg.nextNodeId,
+      firstStopId: splitFirstStopId
+    };
+    graph.nodes[brNodeId].nextSegId = brSegId;
+    targetSeg.travelTime = Math.max(1, (targetSeg.travelTime || 5) - half);
+    targetSeg.nextNodeId = brNodeId;
+  } else if (posMode === 'after' && endNode && canContinueBranchChain(endNode, found.entry) && graph.segments[endNode.nextSegId]) {
     // Add after endNode (intermediate branch node)
     const segAfter = graph.segments[endNode.nextSegId];
     const newSeg = {

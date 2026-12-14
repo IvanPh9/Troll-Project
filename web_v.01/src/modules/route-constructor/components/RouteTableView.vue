@@ -25,6 +25,27 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button type="button"
+                @click="toggleLocalShowTree"
+                class="relative w-7 h-7 rounded-full border flex items-center justify-center transition-[background-color,border-color,color,transform] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer shadow-2xs"
+                :class="!localShowTree ? 'text-white border-transparent' : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'"
+                :style="!localShowTree ? { backgroundColor: routeColor } : undefined"
+                :title="localShowTree ? 'Сховати схемку' : 'Показати схемку'">
+          <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                :class="!localShowTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-12 pointer-events-none'">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </span>
+          <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                :class="localShowTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 -rotate-12 pointer-events-none'">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+        </button>
         <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-0.5 shadow-2xs gap-0.5 mr-1">
           <button type="button"
                   @click="stepLocalScale(0.1)"
@@ -160,12 +181,14 @@
                @wheel="onDeckHeaderWheel">
             <div ref="headerTransformRef" class="w-max will-change-transform">
               <div class="w-max flex items-end pl-[8px]"
+                   @mouseleave="hoveredPeriodCol = null"
                    :class="[
                      editable ? 'pr-[8px]' : 'pr-[6px]',
                      { 'deck-pills-shuffle': isDeckSwitching }
                    ]"
                    :style="{ zoom: effectiveScale !== 1 ? effectiveScale : undefined }">
               <div v-for="(col, colIdx) in activeColumns" :key="'hdr-' + (col.id || colIdx)"
+                   @mouseenter="hoveredPeriodCol = colIdx"
                    :style="{ width: colTrackPx + 'px' }"
                    class="shrink-0 pr-[8px] relative group/colhdr">
                 <div data-period-pill="true"
@@ -176,7 +199,9 @@
                          ? 'border-blue-500 ring-2 ring-blue-100'
                          : columnHasError(colIdx)
                            ? 'border-red-400 bg-red-50/20'
-                           : (isColumnActive(colIdx) ? 'border-gray-600' : 'border-[#BDBDBD] hover:border-gray-500')
+                           : hoveredPeriodCol === colIdx
+                             ? 'border-emerald-500 bg-emerald-50/35 shadow-2xs'
+                             : (isColumnActive(colIdx) ? 'border-gray-600' : 'border-[#BDBDBD] hover:border-gray-500')
                      ]">
 
                   <button v-if="editable"
@@ -344,40 +369,210 @@
             <!-- SEGMENT ROW -->
             <template v-if="row.kind === 'segment'">
               <div class="relative flex-1 min-h-[42px]">
-                <!-- Pass-through Ancestor Vertical Guide Rails -->
+                <Transition name="tree-rails-fade">
+                <div v-if="localShowTree" class="absolute inset-0 pointer-events-none">
+                <!-- Pass-through Ancestor & Merging Branch Vertical Guide Rails (all SVG-aligned at left: 0px) -->
                 <div v-for="anc in renderedRowRails[rIdx]?.passThroughCols || []"
                      :key="'anc-' + row.rowKey + '-' + anc.col"
-                     class="absolute opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: anc.leftPx + 'px', width: anc.widthPx + 'px', top: '0px', bottom: '0px', backgroundColor: routeColor }"></div>
+                     class="absolute left-0 right-0 top-0 bottom-0 overflow-hidden pointer-events-none"
+                     :class="anc.zClass">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="anc.leftPx" y="0" :width="anc.widthPx" height="100%"
+                          :fill="anc.color" :fill-opacity="anc.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(anc.leftPx, anc.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                  </svg>
+                </div>
+                <div v-for="mRail in renderedRowRails[rIdx]?.passThroughMergeCols || []"
+                     :key="'mrail-' + row.rowKey + '-' + mRail.col"
+                     class="absolute left-0 right-0 top-0 overflow-hidden pointer-events-none"
+                     :class="mRail.zClass"
+                     :style="{ bottom: mRail.bottomPx + 'px' }">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="mRail.leftPx" y="0" :width="mRail.widthPx" height="100%"
+                          :fill="mRail.color" :fill-opacity="mRail.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(mRail.leftPx, mRail.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                  </svg>
+                </div>
 
                 <!-- Top Continuation Stem (when resuming a column after sub-rows) -->
                 <div v-if="renderedRowRails[rIdx]?.continuesFromAboveRail"
-                     class="absolute opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '0px', height: '21px', backgroundColor: routeColor }"></div>
+                     class="absolute left-0 right-0 top-0 h-[21px] overflow-hidden pointer-events-none"
+                     :class="renderedRowRails[rIdx].continuesFromAboveVis.zClass">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="renderedRowRails[rIdx].guideLeftPx" y="0" :width="renderedRowRails[rIdx].barWidth" height="21"
+                          :fill="renderedRowRails[rIdx].continuesFromAboveVis.color"
+                          :fill-opacity="renderedRowRails[rIdx].continuesFromAboveVis.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="21" fill="#ffffff" />
+                  </svg>
+                </div>
 
                 <!-- Bottom Continuation Stem (when column branches before continuing or forking below) -->
                 <div v-if="renderedRowRails[rIdx]?.continuesBelowRail"
-                     class="absolute opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '21px', bottom: '0px', backgroundColor: routeColor }"></div>
+                     class="absolute left-0 right-0 top-[21px] bottom-0 overflow-hidden pointer-events-none"
+                     :class="renderedRowRails[rIdx].continuesBelowVis.zClass">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="renderedRowRails[rIdx].guideLeftPx" y="0" :width="renderedRowRails[rIdx].barWidth" height="100%"
+                          :fill="renderedRowRails[rIdx].continuesBelowVis.color"
+                          :fill-opacity="renderedRowRails[rIdx].continuesBelowVis.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                  </svg>
+                </div>
+
+                <!-- Merge Stem (bridges branch end dot down to merge curve or next row pass-through rail) -->
+                <div v-if="renderedRowRails[rIdx]?.hasPaleMergeStem"
+                     class="absolute left-0 right-0 top-[21px] overflow-hidden pointer-events-none"
+                     :class="renderedRowRails[rIdx].paleMergeStemVis.zClass"
+                     :style="{ bottom: renderedRowRails[rIdx].paleMergeStemBottomPx + 'px' }">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="renderedRowRails[rIdx].guideLeftPx" y="0" :width="renderedRowRails[rIdx].barWidth" height="100%"
+                          :fill="renderedRowRails[rIdx].paleMergeStemVis.color"
+                          :fill-opacity="renderedRowRails[rIdx].paleMergeStemVis.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                  </svg>
+                </div>
 
                 <!-- Smooth Fork Curve (ONLY on first section of a branch/sub-branch) -->
                 <svg v-if="renderedRowRails[rIdx]?.forkCurve"
-                     class="absolute pointer-events-none overflow-visible z-[10]"
+                     class="absolute pointer-events-none overflow-visible"
+                     :class="renderedRowRails[rIdx].forkCurve.zClass"
                      style="left: 0px; top: 0px;"
                      :width="renderedRowRails[rIdx].forkCurve.svgWidth"
                      height="25"
                      :viewBox="'0 0 ' + renderedRowRails[rIdx].forkCurve.svgWidth + ' 25'">
                   <path :d="renderedRowRails[rIdx].forkCurve.path"
-                        :fill="routeColor" />
+                        :fill="renderedRowRails[rIdx].forkCurve.color"
+                        :fill-opacity="renderedRowRails[rIdx].forkCurve.opacity" />
+                  <path v-if="isBusRoute && renderedRowRails[rIdx].forkCurve.corePath"
+                        :d="renderedRowRails[rIdx].forkCurve.corePath"
+                        fill="none"
+                        stroke="#ffffff"
+                        :stroke-width="BUS_CORE_WIDTH"
+                        stroke-linecap="butt"
+                        stroke-linejoin="round" />
                 </svg>
 
-                <!-- Active Column Vertical Route Stripe (`z-[10]`, strictly above row dividers) -->
-                <div class="absolute z-[10] pointer-events-none"
-                     :style="getActiveStripeStyle(renderedRowRails[rIdx])"></div>
+                <!-- Smooth Incoming Merge Curves -->
+                <svg v-for="(mCurve, mIdx) in renderedRowRails[rIdx]?.incomingMergeCurves || []"
+                     :key="'mcurve-' + row.rowKey + '-' + mIdx"
+                     class="absolute pointer-events-none overflow-visible"
+                     :class="mCurve.zClass"
+                     style="left: 0px; top: 0px;"
+                     :width="mCurve.svgWidth"
+                     height="25"
+                     :viewBox="'0 0 ' + mCurve.svgWidth + ' 25'">
+                  <path :d="mCurve.path"
+                        :fill="mCurve.color"
+                        :fill-opacity="mCurve.opacity" />
+                  <path v-if="isBusRoute && mCurve.corePath"
+                        :d="mCurve.corePath"
+                        fill="none"
+                        stroke="#ffffff"
+                        :stroke-width="BUS_CORE_WIDTH"
+                        stroke-linecap="butt"
+                        stroke-linejoin="round" />
+                </svg>
+
+                <!-- Outgoing Merge Curve (jump past a sibling branch below) -->
+                <svg v-if="renderedRowRails[rIdx]?.outgoingMergeCurve"
+                     class="absolute pointer-events-none overflow-visible"
+                     :class="renderedRowRails[rIdx].outgoingMergeCurve.zClass"
+                     style="left: 0px; top: 0px;"
+                     :width="renderedRowRails[rIdx].outgoingMergeCurve.svgWidth"
+                     :height="renderedRowRails[rIdx].outgoingMergeCurve.svgHeight"
+                     :viewBox="'0 0 ' + renderedRowRails[rIdx].outgoingMergeCurve.svgWidth + ' ' + renderedRowRails[rIdx].outgoingMergeCurve.svgHeight">
+                  <path :d="renderedRowRails[rIdx].outgoingMergeCurve.path"
+                        :fill="renderedRowRails[rIdx].outgoingMergeCurve.color"
+                        :fill-opacity="renderedRowRails[rIdx].outgoingMergeCurve.opacity" />
+                  <path v-if="isBusRoute && renderedRowRails[rIdx].outgoingMergeCurve.corePath"
+                        :d="renderedRowRails[rIdx].outgoingMergeCurve.corePath"
+                        fill="none"
+                        stroke="#ffffff"
+                        :stroke-width="BUS_CORE_WIDTH"
+                        stroke-linecap="butt"
+                        stroke-linejoin="round" />
+                </svg>
+
+                <!-- Active Column Vertical Route Stripe (`z-[10]` when active, `z-[8]` when dimmed in preview, SVG-aligned) -->
+                <template v-if="renderedRowRails[rIdx]">
+                  <div v-if="renderedRowRails[rIdx].heightPx !== null && renderedRowRails[rIdx].heightPx !== undefined"
+                       class="absolute left-0 right-0 overflow-hidden pointer-events-none"
+                       :class="renderedRowRails[rIdx].activeStripeZClass || 'z-[10]'"
+                       :style="{ top: renderedRowRails[rIdx].topPx + 'px', height: renderedRowRails[rIdx].heightPx + 'px' }">
+                    <svg class="block w-full h-full pointer-events-none">
+                      <g :opacity="renderedRowRails[rIdx].activeStripeOpacity ?? 1">
+                        <circle v-if="renderedRowRails[rIdx].roundTop"
+                                :cx="renderedRowRails[rIdx].cx" :cy="renderedRowRails[rIdx].barRadius" :r="renderedRowRails[rIdx].barRadius"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                style="transition: fill 150ms;" />
+                        <rect :x="renderedRowRails[rIdx].barLeft"
+                              :y="getActiveLeafBodyRectY(renderedRowRails[rIdx])"
+                              :width="renderedRowRails[rIdx].barWidth"
+                              :height="getActiveLeafBodyRectHeight(renderedRowRails[rIdx])"
+                              :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                              style="transition: fill 150ms;" />
+                        <circle v-if="renderedRowRails[rIdx].roundBottom"
+                                :cx="renderedRowRails[rIdx].cx"
+                                :cy="renderedRowRails[rIdx].heightPx - renderedRowRails[rIdx].barRadius"
+                                :r="renderedRowRails[rIdx].barRadius"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                style="transition: fill 150ms;" />
+                      </g>
+                      <rect v-if="isBusRoute && getActiveLeafBusCoreHeight(renderedRowRails[rIdx]) > 0"
+                            :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
+                            :y="getActiveLeafBodyRectY(renderedRowRails[rIdx])"
+                            :width="BUS_CORE_WIDTH"
+                            :height="getActiveLeafBusCoreHeight(renderedRowRails[rIdx])"
+                            fill="#ffffff" />
+                    </svg>
+                  </div>
+                  <template v-else>
+                    <div class="absolute left-0 right-0 overflow-hidden pointer-events-none"
+                         :class="renderedRowRails[rIdx].activeStripeZClass || 'z-[10]'"
+                         :style="getActiveStripeBodyBoxStyle(renderedRowRails[rIdx])">
+                      <svg class="block w-full h-full pointer-events-none">
+                        <g :opacity="renderedRowRails[rIdx].activeStripeOpacity ?? 1">
+                          <circle v-if="renderedRowRails[rIdx].roundTop"
+                                  :cx="renderedRowRails[rIdx].cx" :cy="renderedRowRails[rIdx].barRadius" :r="renderedRowRails[rIdx].barRadius"
+                                  :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                  style="transition: fill 150ms;" />
+                          <rect :x="renderedRowRails[rIdx].barLeft"
+                                :y="renderedRowRails[rIdx].roundTop ? renderedRowRails[rIdx].barRadius : 0"
+                                :width="renderedRowRails[rIdx].barWidth" height="100%"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                style="transition: fill 150ms;" />
+                        </g>
+                        <rect v-if="isBusRoute"
+                              :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
+                              :y="renderedRowRails[rIdx].roundTop ? renderedRowRails[rIdx].barRadius : 0"
+                              :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                      </svg>
+                    </div>
+                    <div v-if="renderedRowRails[rIdx].roundBottom"
+                         class="absolute left-0 right-0 overflow-hidden pointer-events-none"
+                         :class="renderedRowRails[rIdx].activeStripeZClass || 'z-[10]'"
+                         :style="{ bottom: renderedRowRails[rIdx].bottomPx + 'px', height: (renderedRowRails[rIdx].barRadius * 2) + 'px' }">
+                      <svg class="block w-full h-full pointer-events-none">
+                        <circle :cx="renderedRowRails[rIdx].cx" :cy="renderedRowRails[rIdx].barRadius" :r="renderedRowRails[rIdx].barRadius"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                :fill-opacity="renderedRowRails[rIdx].activeStripeOpacity ?? 1"
+                                style="transition: fill 150ms;" />
+                        <rect v-if="isBusRoute && (renderedRowRails[rIdx].hasPaleMergeStem || renderedRowRails[rIdx].continuesBelowRail)"
+                              :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
+                              y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                      </svg>
+                    </div>
+                  </template>
+                </template>
 
                 <!-- Node Dot inside Stripe -->
                 <div v-if="row.fromNodeId && nodeById.get(String(row.fromNodeId))?.isTerminus"
-                     class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] border-black z-[12] pointer-events-none"
+                     class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] z-[12] pointer-events-none transition-colors duration-150"
+                     :class="renderedRowRails[rIdx]?.dimmedDotBorder ? 'border-neutral-400' : 'border-black'"
                      :style="{
                        left: renderedRowRails[rIdx].terminusDotLeftPx + 'px',
                        top: '15px'
@@ -388,14 +583,17 @@
                        left: renderedRowRails[rIdx].controlDotLeftPx + 'px',
                        top: '17.5px'
                      }"></div>
+                </div>
+                </Transition>
 
                 <!-- Content Column -->
-                <div class="py-[9px] pr-3 flex flex-col"
-                     :style="{ paddingLeft: renderedRowRails[rIdx].contentPaddingLeftPx + 'px' }">
+                <div class="py-[9px] pr-3 flex flex-col transition-[padding] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                     :style="{ paddingLeft: (localShowTree ? renderedRowRails[rIdx].contentPaddingLeftPx : 14) + 'px' }">
 
                   <div class="flex items-start justify-between gap-1.5 min-h-[24px]">
                     <div @click="toggleStopsRow(row.rowKey)"
-                         class="flex items-start gap-1.5 min-w-0 flex-1 cursor-pointer">
+                         class="flex items-start gap-1.5 min-w-0 flex-1 cursor-pointer transition-opacity duration-150"
+                         :class="renderedRowRails[rIdx]?.dimmedContent ? 'opacity-40' : ''">
                       <SvgIcon v-if="activeTableTab === 'intervals' && row.fromNodeId && nodeById.get(String(row.fromNodeId))?.isTerminus"
                                name="bed"
                                class="w-[17px] h-[14px] text-black shrink-0 mt-[3px]" />
@@ -460,7 +658,8 @@
                        data-drawer-kind="stops">
                   <div class="pt-2 pb-0.5 flex flex-col gap-2 relative">
                     <div v-if="row.stops.length === 0"
-                         class="text-[13px] text-gray-400 italic flex items-center gap-2 py-0.5">
+                         class="text-[13px] text-gray-400 italic flex items-center gap-2 py-0.5 transition-opacity duration-150"
+                         :class="renderedRowRails[rIdx]?.dimmedContent ? 'opacity-40' : ''">
                       <span>Без зупинок</span>
                       <button v-if="editable"
                               type="button"
@@ -472,16 +671,18 @@
 
                     <div v-for="(st, stIdx) in row.stops" :key="'st-tick-' + row.rowKey + '-' + st.id + '-' + stIdx"
                          class="relative flex items-start justify-between gap-1.5 group/stop min-h-[23px]">
-                      <span class="absolute pointer-events-none z-[5]"
+                      <span v-if="localShowTree"
+                            class="absolute pointer-events-none z-[5] transition-colors duration-150"
                             :style="{
-                              left: '-17px',
+                              left: -(renderedRowRails[rIdx].contentPaddingLeftPx - renderedRowRails[rIdx].cx) + 'px',
                               top: '9.5px',
-                              width: '13px',
+                              width: Math.max(13, renderedRowRails[rIdx].contentPaddingLeftPx - renderedRowRails[rIdx].cx - 4) + 'px',
                               height: '4px',
-                              backgroundColor: routeColor
+                              backgroundColor: renderedRowRails[rIdx]?.activeStripeColor || routeColor
                             }"></span>
 
-                      <div class="flex-1 min-w-0 pl-1">
+                      <div class="flex-1 min-w-0 pl-1 transition-opacity duration-150"
+                           :class="renderedRowRails[rIdx]?.dimmedContent ? 'opacity-40' : ''">
                         <Transition name="fade-scale" mode="out-in" @after-enter="measureAllSpineHeights" @after-leave="measureAllSpineHeights">
                         <div v-if="editable && activeStopEditorId === (row.rowKey + ':' + st.id)"
                              key="stop-editor"
@@ -535,16 +736,24 @@
                     <!-- Bottom Arrival Node -->
                     <div v-if="row.toId || row.toLabel"
                          class="pt-1 flex items-start gap-1.5 text-[14px] font-bold leading-[18px] text-[#111827] relative min-h-[22px]">
+                      <template v-if="localShowTree && !renderedRowRails[rIdx]?.hasPaleMergeStem">
                       <span v-if="row.toNodeId && nodeById.get(String(row.toNodeId))?.isTerminus"
-                            class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] border-black z-[12] pointer-events-none"
-                            style="left: -23px; top: 8px;"></span>
+                            class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] z-[12] pointer-events-none transition-colors duration-150"
+                            :class="renderedRowRails[rIdx]?.dimmedDotBorder ? 'border-neutral-400' : 'border-black'"
+                            :style="{ left: -(renderedRowRails[rIdx].contentPaddingLeftPx - renderedRowRails[rIdx].terminusDotLeftPx) + 'px', top: '8px' }"></span>
                       <span v-else
                             class="absolute w-[7px] h-[7px] rounded-full bg-white z-[12] pointer-events-none"
-                            style="left: -20.5px; top: 10.5px;"></span>
-                      <SvgIcon v-if="activeTableTab === 'intervals' && row.toNodeId && nodeById.get(String(row.toNodeId))?.isTerminus"
-                               name="bed"
-                               class="w-[17px] h-[14px] text-black shrink-0 mt-[2px]" />
-                      <span class="whitespace-normal break-words min-w-0">{{ row.toLabel }}</span>
+                            :style="{ left: -(renderedRowRails[rIdx].contentPaddingLeftPx - renderedRowRails[rIdx].controlDotLeftPx) + 'px', top: '10.5px' }"></span>
+                      </template>
+                      <span class="flex items-start gap-1.5 min-w-0 transition-opacity duration-150"
+                            :class="renderedRowRails[rIdx]?.dimmedContent ? 'opacity-40' : ''">
+                        <span v-if="renderedRowRails[rIdx]?.hasPaleMergeStem"
+                              class="text-gray-400 font-semibold leading-[18px] shrink-0">↳</span>
+                        <SvgIcon v-if="activeTableTab === 'intervals' && row.toNodeId && nodeById.get(String(row.toNodeId))?.isTerminus"
+                                 name="bed"
+                                 class="w-[17px] h-[14px] text-black shrink-0 mt-[2px]" />
+                        <span class="whitespace-normal break-words min-w-0">{{ row.toLabel }}</span>
+                      </span>
                     </div>
                   </div>
                   </div>
@@ -651,24 +860,152 @@
 
             <!-- TERMINUS REST ROW (`Час проходження` tab) -->
             <template v-else-if="row.kind === 'terminus_rest'">
-              <div class="row-reveal group/row relative flex-1 min-h-[42px] flex flex-col justify-center py-[10px] pr-3"
-                   :style="{ paddingLeft: renderedRowRails[rIdx].contentPaddingLeftPx + 'px' }">
+              <div class="row-reveal group/row relative flex-1 min-h-[42px] flex flex-col justify-center py-[10px] pr-3 transition-[padding] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                   :style="{ paddingLeft: (localShowTree ? renderedRowRails[rIdx].contentPaddingLeftPx : 14) + 'px' }">
+                <Transition name="tree-rails-fade">
+                <div v-if="localShowTree" class="absolute inset-0 pointer-events-none">
                 <div v-for="anc in renderedRowRails[rIdx]?.passThroughCols || []"
                      :key="'anc-rest-' + row.rowKey + '-' + anc.col"
-                     class="absolute opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: anc.leftPx + 'px', width: anc.widthPx + 'px', top: '0px', bottom: '0px', backgroundColor: routeColor }"></div>
+                     class="absolute left-0 right-0 top-0 bottom-0 overflow-hidden pointer-events-none"
+                     :class="anc.zClass">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="anc.leftPx" y="0" :width="anc.widthPx" height="100%"
+                          :fill="anc.color" :fill-opacity="anc.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(anc.leftPx, anc.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                  </svg>
+                </div>
+                <div v-for="mRail in renderedRowRails[rIdx]?.passThroughMergeCols || []"
+                     :key="'mrail-rest-' + row.rowKey + '-' + mRail.col"
+                     class="absolute left-0 right-0 top-0 overflow-hidden pointer-events-none"
+                     :class="mRail.zClass"
+                     :style="{ bottom: mRail.bottomPx + 'px' }">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="mRail.leftPx" y="0" :width="mRail.widthPx" height="100%"
+                          :fill="mRail.color" :fill-opacity="mRail.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(mRail.leftPx, mRail.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                  </svg>
+                </div>
                 <div v-if="renderedRowRails[rIdx]?.continuesFromAboveRail"
-                     class="absolute opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '0px', height: '21px', backgroundColor: routeColor }"></div>
+                     class="absolute left-0 right-0 top-0 h-[21px] overflow-hidden pointer-events-none"
+                     :class="renderedRowRails[rIdx].continuesFromAboveVis.zClass">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="renderedRowRails[rIdx].guideLeftPx" y="0" :width="renderedRowRails[rIdx].barWidth" height="21"
+                          :fill="renderedRowRails[rIdx].continuesFromAboveVis.color"
+                          :fill-opacity="renderedRowRails[rIdx].continuesFromAboveVis.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="21" fill="#ffffff" />
+                  </svg>
+                </div>
                 <div v-if="renderedRowRails[rIdx]?.continuesBelowRail"
-                     class="absolute opacity-30 z-[8] pointer-events-none"
-                     :style="{ left: renderedRowRails[rIdx].guideLeftPx + 'px', width: renderedRowRails[rIdx].barWidth + 'px', top: '21px', bottom: '0px', backgroundColor: routeColor }"></div>
-                <div class="absolute z-[10] pointer-events-none"
-                     :style="getActiveStripeStyle(renderedRowRails[rIdx])"></div>
-                <div class="absolute w-[12px] h-[12px] rounded-full border-[2.4px] border-black bg-white z-[12] pointer-events-none"
+                     class="absolute left-0 right-0 top-[21px] bottom-0 overflow-hidden pointer-events-none"
+                     :class="renderedRowRails[rIdx].continuesBelowVis.zClass">
+                  <svg class="block w-full h-full pointer-events-none">
+                    <rect :x="renderedRowRails[rIdx].guideLeftPx" y="0" :width="renderedRowRails[rIdx].barWidth" height="100%"
+                          :fill="renderedRowRails[rIdx].continuesBelowVis.color"
+                          :fill-opacity="renderedRowRails[rIdx].continuesBelowVis.opacity"
+                          style="transition: fill 150ms, fill-opacity 150ms;" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                  </svg>
+                </div>
+                <svg v-for="(mCurve, mIdx) in renderedRowRails[rIdx]?.incomingMergeCurves || []"
+                     :key="'mcurve-rest-' + row.rowKey + '-' + mIdx"
+                     class="absolute pointer-events-none overflow-visible"
+                     :class="mCurve.zClass"
+                     style="left: 0px; top: 0px;"
+                     :width="mCurve.svgWidth"
+                     height="25"
+                     :viewBox="'0 0 ' + mCurve.svgWidth + ' 25'">
+                  <path :d="mCurve.path"
+                        :fill="mCurve.color"
+                        :fill-opacity="mCurve.opacity" />
+                  <path v-if="isBusRoute && mCurve.corePath"
+                        :d="mCurve.corePath"
+                        fill="none"
+                        stroke="#ffffff"
+                        :stroke-width="BUS_CORE_WIDTH"
+                        stroke-linecap="butt"
+                        stroke-linejoin="round" />
+                </svg>
+                <template v-if="renderedRowRails[rIdx]">
+                  <div v-if="renderedRowRails[rIdx].heightPx !== null && renderedRowRails[rIdx].heightPx !== undefined"
+                       class="absolute left-0 right-0 overflow-hidden pointer-events-none"
+                       :class="renderedRowRails[rIdx].activeStripeZClass || 'z-[10]'"
+                       :style="{ top: renderedRowRails[rIdx].topPx + 'px', height: renderedRowRails[rIdx].heightPx + 'px' }">
+                    <svg class="block w-full h-full pointer-events-none">
+                      <g :opacity="renderedRowRails[rIdx].activeStripeOpacity ?? 1">
+                        <circle v-if="renderedRowRails[rIdx].roundTop"
+                                :cx="renderedRowRails[rIdx].cx" :cy="renderedRowRails[rIdx].barRadius" :r="renderedRowRails[rIdx].barRadius"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                style="transition: fill 150ms;" />
+                        <rect :x="renderedRowRails[rIdx].barLeft"
+                              :y="getActiveLeafBodyRectY(renderedRowRails[rIdx])"
+                              :width="renderedRowRails[rIdx].barWidth"
+                              :height="getActiveLeafBodyRectHeight(renderedRowRails[rIdx])"
+                              :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                              style="transition: fill 150ms;" />
+                        <circle v-if="renderedRowRails[rIdx].roundBottom"
+                                :cx="renderedRowRails[rIdx].cx"
+                                :cy="renderedRowRails[rIdx].heightPx - renderedRowRails[rIdx].barRadius"
+                                :r="renderedRowRails[rIdx].barRadius"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                style="transition: fill 150ms;" />
+                      </g>
+                      <rect v-if="isBusRoute && getActiveLeafBusCoreHeight(renderedRowRails[rIdx]) > 0"
+                            :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
+                            :y="getActiveLeafBodyRectY(renderedRowRails[rIdx])"
+                            :width="BUS_CORE_WIDTH"
+                            :height="getActiveLeafBusCoreHeight(renderedRowRails[rIdx])"
+                            fill="#ffffff" />
+                    </svg>
+                  </div>
+                  <template v-else>
+                    <div class="absolute left-0 right-0 overflow-hidden pointer-events-none"
+                         :class="renderedRowRails[rIdx].activeStripeZClass || 'z-[10]'"
+                         :style="getActiveStripeBodyBoxStyle(renderedRowRails[rIdx])">
+                      <svg class="block w-full h-full pointer-events-none">
+                        <g :opacity="renderedRowRails[rIdx].activeStripeOpacity ?? 1">
+                          <circle v-if="renderedRowRails[rIdx].roundTop"
+                                  :cx="renderedRowRails[rIdx].cx" :cy="renderedRowRails[rIdx].barRadius" :r="renderedRowRails[rIdx].barRadius"
+                                  :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                  style="transition: fill 150ms;" />
+                          <rect :x="renderedRowRails[rIdx].barLeft"
+                                :y="renderedRowRails[rIdx].roundTop ? renderedRowRails[rIdx].barRadius : 0"
+                                :width="renderedRowRails[rIdx].barWidth" height="100%"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                style="transition: fill 150ms;" />
+                        </g>
+                        <rect v-if="isBusRoute"
+                              :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
+                              :y="renderedRowRails[rIdx].roundTop ? renderedRowRails[rIdx].barRadius : 0"
+                              :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                      </svg>
+                    </div>
+                    <div v-if="renderedRowRails[rIdx].roundBottom"
+                         class="absolute left-0 right-0 overflow-hidden pointer-events-none"
+                         :class="renderedRowRails[rIdx].activeStripeZClass || 'z-[10]'"
+                         :style="{ bottom: renderedRowRails[rIdx].bottomPx + 'px', height: (renderedRowRails[rIdx].barRadius * 2) + 'px' }">
+                      <svg class="block w-full h-full pointer-events-none">
+                        <circle :cx="renderedRowRails[rIdx].cx" :cy="renderedRowRails[rIdx].barRadius" :r="renderedRowRails[rIdx].barRadius"
+                                :fill="renderedRowRails[rIdx].activeStripeColor || routeColor"
+                                :fill-opacity="renderedRowRails[rIdx].activeStripeOpacity ?? 1"
+                                style="transition: fill 150ms;" />
+                        <rect v-if="isBusRoute && (renderedRowRails[rIdx].hasPaleMergeStem || renderedRowRails[rIdx].continuesBelowRail)"
+                              :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
+                              y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                      </svg>
+                    </div>
+                  </template>
+                </template>
+                <div class="absolute w-[12px] h-[12px] rounded-full border-[2.4px] bg-white z-[12] pointer-events-none transition-colors duration-150"
+                     :class="renderedRowRails[rIdx]?.dimmedDotBorder ? 'border-neutral-400' : 'border-black'"
                      :style="{ left: renderedRowRails[rIdx].terminusDotLeftPx + 'px', top: '15px' }"></div>
+                </div>
+                </Transition>
 
-                <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start justify-between gap-2 transition-opacity duration-150"
+                     :class="renderedRowRails[rIdx]?.dimmedContent ? 'opacity-40' : ''">
                   <div class="flex items-start gap-1.5 min-w-0 flex-1">
                     <SvgIcon name="bed" class="w-[17px] h-[14px] text-black shrink-0 mt-[2px]" />
                     <span class="text-[14px] font-bold leading-[18px] text-[#111827] whitespace-normal break-words min-w-0">
@@ -883,6 +1220,7 @@
 
               <!-- Foreground Matrix Card (`border-[#BDBDBD]`, synced row heights!) -->
               <div class="relative w-max flex flex-col rounded-[16px] bg-white"
+                   @mouseleave="hoveredPeriodCol = null"
                    :class="isDeckSwitching ? 'deck-card-deal z-[3]' : 'z-[2]'">
                 <div v-for="(row, rIdx) in renderedRows" :key="'mx-' + row.rowKey"
                      :ref="el => setMatrixRowRef(row.rowKey, el)"
@@ -890,6 +1228,7 @@
                      class="flex items-stretch box-border">
 
                   <div v-for="(col, colIdx) in activeColumns" :key="row.rowKey + '-m-' + colIdx"
+                       @mouseenter="hoveredPeriodCol = colIdx"
                        :style="{ width: colTrackPx + 'px' }"
                        class="shrink-0 px-2.5 py-1.5 flex items-center justify-center transition-colors box-border"
                        :class="[
@@ -1006,11 +1345,12 @@
                      :style="{ height: (tailHeight ? tailHeight + 'px' : undefined), minHeight: tailMinHeight }"
                      class="flex items-stretch box-border">
                   <div v-for="(col, colIdx) in activeColumns" :key="'tail-' + colIdx"
+                       @mouseenter="hoveredPeriodCol = colIdx"
                        :style="{ width: colTrackPx + 'px' }"
                        class="shrink-0 flex flex-col transition-colors box-border"
                        :class="[
                          getMatrixCellBorderClass(renderedRows.length, colIdx, true),
-                         isColumnActive(colIdx) ? 'bg-[#FAFBFD]' : 'bg-white',
+                         hoveredPeriodCol === colIdx ? 'bg-emerald-50/40' : (isColumnActive(colIdx) ? 'bg-[#FAFBFD]' : 'bg-white'),
                          activeTableTab === 'travel' ? 'justify-center' : 'justify-end'
                        ]">
                     <div v-if="activeTableTab === 'travel'"
@@ -1150,11 +1490,12 @@ const props = defineProps({
   allRouteControlNodes: { type: Array, default: () => [] },
   isViewMode: { type: Boolean, default: false },
   validationPillWidth: { type: Number, default: 0 },
-  tableScale: { type: Number, default: 1 }
+  tableScale: { type: Number, default: 1 },
+  showTree: { type: Boolean, default: true }
 });
 
 const emit = defineEmits([
-  'close', 'edit-route', 'undo', 'redo', 'rotate', 'open-errors', 'update:table-scale',
+  'close', 'edit-route', 'undo', 'redo', 'rotate', 'open-errors', 'update:table-scale', 'update:show-tree',
   'select-period', 'toggle-separate-schedules',
   'add-schedule-period', 'remove-schedule-period', 'split-schedule-period',
   'merge-schedule-periods', 'coalesce-schedule-periods', 'update-schedule-boundary',
@@ -1173,6 +1514,7 @@ const expandedStopKeys = ref(new Set());
 const editingRowKey = ref(null);
 const activeStopEditorId = ref(null);
 const editingPeriodCol = ref(null);
+const hoveredPeriodCol = ref(null);
 const periodEditorAnchor = ref({ left: 16, top: 80 });
 
 function clampScale(v) {
@@ -1197,6 +1539,20 @@ function stepLocalScale(delta) {
 function resetLocalScale() {
   localTableScale.value = 1;
   emit('update:table-scale', 1);
+}
+
+const localShowTree = ref(props.showTree !== false);
+watch(() => props.showTree, (v) => {
+  localShowTree.value = v !== false;
+});
+watch(localShowTree, () => {
+  nextTick(measureAllSpineHeights);
+});
+
+function toggleLocalShowTree() {
+  const next = !localShowTree.value;
+  localShowTree.value = next;
+  emit('update:show-tree', next);
 }
 
 /* ─── Pixel-locked Row Height Sync (Fixed Left Spine -> Horizontally Scrolling Right Deck) ─── */
@@ -1794,6 +2150,7 @@ let deckSwitchTimer = null;
 function toggleTableDeck() {
   activeTableTab.value = activeTableTab.value === 'intervals' ? 'travel' : 'intervals';
   editingPeriodCol.value = null;
+  hoveredPeriodCol.value = null;
   isDeckSwitching.value = false;
   if (deckSwitchTimer) clearTimeout(deckSwitchTimer);
   nextTick(() => {
@@ -2326,6 +2683,59 @@ function getRowContentPaddingLeft(depth) {
   return 35 + Math.max(0, Number(depth) || 0) * RAIL_STEP_X;
 }
 
+const BUS_CORE_WIDTH = 3;
+const isBusRoute = computed(() => props.routeTransportType === 'bus');
+
+function getBusCoreX(leftPx, widthPx) {
+  return Math.max(0, Number(leftPx || 0) + (Number(widthPx || 10) - BUS_CORE_WIDTH) / 2);
+}
+
+function getActiveLeafBodyRectY(rail) {
+  if (!rail) return 0;
+  return rail.roundTop ? rail.barRadius : 0;
+}
+
+function getActiveLeafBodyRectHeight(rail) {
+  if (!rail || rail.heightPx === null || rail.heightPx === undefined) return 0;
+  const topTrim = rail.roundTop ? rail.barRadius : 0;
+  const bottomTrim = rail.roundBottom ? rail.barRadius : 0;
+  return Math.max(0, rail.heightPx - topTrim - bottomTrim);
+}
+
+function getActiveLeafBusCoreHeight(rail) {
+  if (!rail || rail.heightPx === null || rail.heightPx === undefined) return 0;
+  const topTrim = rail.roundTop ? rail.barRadius : 0;
+  const bottomTrim = (rail.roundBottom && !rail.hasPaleMergeStem && !rail.continuesBelowRail) ? rail.barRadius : 0;
+  return Math.max(0, rail.heightPx - topTrim - bottomTrim);
+}
+
+function getActiveStripeBodyBoxStyle(rail) {
+  if (!rail) return {};
+  return {
+    top: rail.topPx + 'px',
+    bottom: ((rail.roundBottom ? rail.barRadius : 0) + Number(rail.bottomPx || 0)) + 'px'
+  };
+}
+
+const paleRailAppearance = computed(() => {
+  const raw = String(props.routeColor || '').trim();
+  const m6 = raw.match(/^#?([0-9a-f]{6})$/i);
+  const m3 = raw.match(/^#?([0-9a-f]{3})$/i);
+  let hex = m6 ? m6[1] : null;
+  if (!hex && m3) {
+    hex = m3[1].split('').map(c => c + c).join('');
+  }
+  if (hex) {
+    const n = parseInt(hex, 16);
+    const a = 0.3;
+    const r = Math.round(((n >> 16) & 255) * a + 255 * (1 - a));
+    const g = Math.round(((n >> 8) & 255) * a + 255 * (1 - a));
+    const b = Math.round((n & 255) * a + 255 * (1 - a));
+    return { color: `rgb(${r}, ${g}, ${b})`, opacity: 1 };
+  }
+  return { color: raw, opacity: 0.3 };
+});
+
 const renderedRowRails = computed(() => {
   const rows = renderedRows.value;
 
@@ -2354,6 +2764,349 @@ const renderedRowRails = computed(() => {
 
   const getRailBarWidth = (col) => (col === 0 ? 12 : 10);
 
+  const getMergeTargetCol = (row) => {
+    if (!row || row.kind !== 'segment' || !row.isBranch || !row.branch?.finished) return null;
+    const rd = Math.max(0, Number(row.depth) || 0);
+    if (rd === 0) return null;
+    const br = row.branch;
+    if (!br.parentBranchId) return 0;
+    const targetStopKey = br.targetStopId ? String(br.targetStopId) : null;
+    const isExplicitNodeTarget = br.targetType === 'node' || br.targetType === 'main_node';
+    if (br.targetType === 'bottom_arc' || br.targetType === 'main_node') return 0;
+    if (targetStopKey && !isExplicitNodeTarget && (props.segments || []).some(s => s.stops?.some(st => String(st.id) === targetStopKey))) {
+      return 0;
+    }
+    if (br.targetType === 'node' && br.targetNodeId) {
+      const tNode = nodeById.value.get(String(br.targetNodeId));
+      if (tNode && !tNode.isBranchNode) return 0;
+    }
+    return Math.max(0, rd - 1);
+  };
+
+  const cubicVal = (t, p0, p1, p2, p3) => {
+    const u = 1 - t;
+    return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3;
+  };
+
+  const cubicDeriv = (t, p0, p1, p2, p3) => {
+    const u = 1 - t;
+    return 3 * u * u * (p1 - p0) + 6 * u * t * (p2 - p1) + 3 * t * t * (p3 - p2);
+  };
+
+  const sampleRibbonSegment = (
+    x0, y0, x1, y1, x2, y2, x3, y3,
+    hwAt, steps, startIdx = 0,
+    rightPts, leftPts
+  ) => {
+    for (let i = startIdx; i <= steps; i++) {
+      const t = i / steps;
+      const cx = cubicVal(t, x0, x1, x2, x3);
+      const cy = cubicVal(t, y0, y1, y2, y3);
+      const tx = cubicDeriv(t, x0, x1, x2, x3);
+      const ty = cubicDeriv(t, y0, y1, y2, y3);
+      const len = Math.hypot(tx, ty) || 1;
+      const nx = ty / len;
+      const ny = -tx / len;
+      const hw = hwAt(t);
+      rightPts.push(`${(cx + nx * hw).toFixed(2)} ${(cy + ny * hw).toFixed(2)}`);
+      leftPts.push(`${(cx - nx * hw).toFixed(2)} ${(cy - ny * hw).toFixed(2)}`);
+    }
+  };
+
+  const buildMergeRibbonGeometry = (xTop, topHalf, yStart, xBot, botHalf, yEnd, k1 = 0.48, k2 = 0.48, yTailEnd = yEnd) => {
+    const dy = Math.max(1, yEnd - yStart);
+    const y1 = yStart + dy * k1;
+    const y2 = yEnd - dy * k2;
+    const rightPts = [];
+    const leftPts = [];
+    sampleRibbonSegment(
+      xTop, yStart, xTop, y1, xBot, y2, xBot, yEnd,
+      (t) => topHalf + (botHalf - topHalf) * (t * t * (3 - 2 * t)),
+      20, 0, rightPts, leftPts
+    );
+    const topAnchor = (yStart - 2).toFixed(2);
+    const tailExt = yTailEnd > yEnd
+      ? ` L ${(xBot + botHalf).toFixed(2)} ${yTailEnd.toFixed(2)} L ${(xBot - botHalf).toFixed(2)} ${yTailEnd.toFixed(2)}`
+      : '';
+    const path = `M ${(xTop + topHalf).toFixed(2)} ${topAnchor} L ${rightPts.join(' L ')}${tailExt} L ${leftPts.reverse().join(' L ')} L ${(xTop - topHalf).toFixed(2)} ${topAnchor} Z`;
+    const coreTail = yTailEnd > yEnd ? ` L ${xBot.toFixed(2)} ${yTailEnd.toFixed(2)}` : '';
+    const corePath = `M ${xTop.toFixed(2)} ${topAnchor} L ${xTop.toFixed(2)} ${yStart.toFixed(2)} C ${xTop.toFixed(2)} ${y1.toFixed(2)}, ${xBot.toFixed(2)} ${y2.toFixed(2)}, ${xBot.toFixed(2)} ${yEnd.toFixed(2)}${coreTail}`;
+    return { path, corePath };
+  };
+
+  // Builds a crisp vertical-to-45deg-straight merge ribbon (smooth rounded corner + straight ramp into toCx, yEnd)
+  // so outer and inner cascade rails align cleanly along one straight diagonal line without S-bend bulges.
+  const buildStraightMergeGeometry = (fromCx, hw, yTop, yStart, toCx, yEnd, dCorner = 12) => {
+    const dx = fromCx - toCx;
+    if (Math.abs(dx) < 0.5) {
+      return {
+        path: `M ${(fromCx + hw).toFixed(2)} ${yTop.toFixed(2)} L ${(fromCx + hw).toFixed(2)} ${yEnd.toFixed(2)} L ${(fromCx - hw).toFixed(2)} ${yEnd.toFixed(2)} L ${(fromCx - hw).toFixed(2)} ${yTop.toFixed(2)} Z`,
+        corePath: `M ${fromCx.toFixed(2)} ${yTop.toFixed(2)} L ${fromCx.toFixed(2)} ${yEnd.toFixed(2)}`
+      };
+    }
+    const yCorner = Math.max(yStart + 6, yEnd - Math.abs(dx));
+    const vx = toCx - fromCx;
+    const vy = yEnd - yCorner;
+    const segLen = Math.hypot(vx, vy) || 1;
+    const ux = vx / segLen;
+    const uy = vy / segLen;
+    const d = Math.min(dCorner, Math.max(4, yCorner - yStart), segLen * 0.45);
+
+    const p0x = fromCx;
+    const p0y = yCorner - d;
+    const p2x = fromCx + ux * d;
+    const p2y = yCorner + uy * d;
+    const q1x = p0x + (fromCx - p0x) * (2 / 3);
+    const q1y = p0y + (yCorner - p0y) * (2 / 3);
+    const q2x = p2x + (fromCx - p2x) * (2 / 3);
+    const q2y = p2y + (yCorner - p2y) * (2 / 3);
+
+    const rightPts = [];
+    const leftPts = [];
+    sampleRibbonSegment(
+      p0x, p0y, q1x, q1y, q2x, q2y, p2x, p2y,
+      () => hw, 18, 0, rightPts, leftPts
+    );
+    const nx = uy;
+    const ny = -ux;
+    rightPts.push(`${(toCx + nx * hw).toFixed(2)} ${(yEnd + ny * hw).toFixed(2)}`);
+    leftPts.push(`${(toCx - nx * hw).toFixed(2)} ${(yEnd - ny * hw).toFixed(2)}`);
+    const path = `M ${(fromCx + hw).toFixed(2)} ${yTop.toFixed(2)} L ${rightPts.join(' L ')} L ${leftPts.reverse().join(' L ')} L ${(fromCx - hw).toFixed(2)} ${yTop.toFixed(2)} Z`;
+    const corePath = `M ${fromCx.toFixed(2)} ${yTop.toFixed(2)} L ${p0x.toFixed(2)} ${p0y.toFixed(2)} C ${q1x.toFixed(2)} ${q1y.toFixed(2)}, ${q2x.toFixed(2)} ${q2y.toFixed(2)}, ${p2x.toFixed(2)} ${p2y.toFixed(2)} L ${toCx.toFixed(2)} ${yEnd.toFixed(2)}`;
+    return { path, corePath };
+  };
+
+  // Straight-diagonal cascade merge path from (fromCx, -28) down-left into (toCx, 21)
+  const buildCascadeMergeGeometry = (fromCx, fromHalf, _innerCx, _innerHalf, toCx, _toHalf) => {
+    return buildStraightMergeGeometry(fromCx, fromHalf, -30, -28, toCx, 21, 15);
+  };
+
+  const previewCol = hoveredPeriodCol.value;
+  const isPreviewMode = previewCol !== null && Boolean(activeColumns.value[previewCol]);
+  const activeVis = { color: props.routeColor, opacity: 1, zClass: 'z-[10]' };
+  const paleVis = { color: paleRailAppearance.value.color, opacity: paleRailAppearance.value.opacity, zClass: 'z-[8]' };
+  const pickSecondaryVis = (isActive) => (isPreviewMode ? (isActive ? activeVis : paleVis) : paleVis);
+  const pickPrimaryVis = (isActive) => (isPreviewMode ? (isActive ? activeVis : paleVis) : activeVis);
+
+  const rowActive = rows.map((row) => {
+    if (!isPreviewMode) return true;
+    if (row.kind === 'terminus_rest') {
+      return !isNodeDisabledInTravelCol(row.node.id, previewCol);
+    }
+    return activeTableTab.value === 'intervals'
+      ? !isRowDisabledInIntervalCol(row, previewCol)
+      : !isRowDisabledInTravelCol(row, previewCol);
+  });
+
+  const findHostRowIdxAbove = (rIdx, col, branchAncestors) => {
+    const ownerId = col > 0 ? branchAncestors?.[col - 1] : null;
+    for (let p = rIdx - 1; p >= 0; p--) {
+      const pr = rows[p];
+      const pd = Math.max(0, Number(pr.depth) || 0);
+      if (pd < col) break;
+      if (pd === col && (col === 0 || pr.branchId === ownerId)) return p;
+    }
+    return -1;
+  };
+
+  const findResumeRowIdxBelow = (rIdx, col, branchAncestors) => {
+    const ownerId = col > 0 ? branchAncestors?.[col - 1] : null;
+    for (let k = rIdx + 1; k < rows.length; k++) {
+      const kr = rows[k];
+      const kd = Math.max(0, Number(kr.depth) || 0);
+      if (kd < col) return rows.length;
+      if (kd === col && (col === 0 || kr.branchId === ownerId)) return k;
+    }
+    return rows.length;
+  };
+
+  const hasActiveForkInSpan = (startExclusiveIdx, endExclusiveIdx, col) => {
+    for (let s = Math.max(0, startExclusiveIdx + 1); s < endExclusiveIdx; s++) {
+      if (rows[s]?.forkFromDepth === col && rowActive[s]) return true;
+    }
+    return false;
+  };
+
+  // A vertical continuation on `col` carries active flow past `checkAfterIdx`
+  // only when flow enters `hostIdx` upstream AND still uses `col` below `checkAfterIdx`
+  // (either via `rowActive[resumeIdx]` or an active fork strictly below `checkAfterIdx`).
+  const isColContinuationFlowActive = (hostIdx, checkAfterIdx, resumeIdx, col) => {
+    if (hostIdx === -1) return false;
+    const hostNext = hostIdx + 1 < rows.length ? rows[hostIdx + 1] : null;
+    const hostForksImmediately = Boolean(hostNext && hostNext.forkFromDepth === col);
+    const upstreamActive = Boolean(
+      rowActive[hostIdx] || hasActiveForkInSpan(hostForksImmediately ? hostIdx + 1 : hostIdx, resumeIdx, col)
+    );
+    if (!upstreamActive) return false;
+    const downstreamResumes = resumeIdx < rows.length && Boolean(rowActive[resumeIdx]);
+    return downstreamResumes || hasActiveForkInSpan(checkAfterIdx, resumeIdx, col);
+  };
+
+  // Resolve exact merge spans (`fromIdx` branch ending -> downstream `toIdx` node row)
+  const incomingMergeSpecsByRow = new Map();
+  const passThroughMergeColsByRow = new Map();
+  const mergeStemByRow = new Map();
+  const outgoingSiblingMergeByRow = new Set();
+
+  rows.forEach((row, rIdx) => {
+    const d = Math.max(0, Number(row.depth) || 0);
+    if (d === 0 || row.kind !== 'segment' || !row.isBranch || !row.branch?.finished) return;
+    const nextRow = rIdx < rows.length - 1 ? rows[rIdx + 1] : null;
+    const sameColNext = Boolean(
+      nextRow &&
+      nextRow.depth === d &&
+      nextRow.branchId === row.branchId
+    );
+    if (sameColNext || hasRailBelow(rIdx, d)) return;
+
+    const targetNodeId = row.toNodeId ? String(row.toNodeId) : null;
+    let mergeReceiverIdx = -1;
+    let blockedBySiblingCol = false;
+
+    for (let k = rIdx + 1; k < rows.length; k++) {
+      const kRow = rows[k];
+      const kDepth = Math.max(0, Number(kRow.depth) || 0);
+      if (kDepth >= d) {
+        blockedBySiblingCol = true;
+        break;
+      }
+      if (kRow.forkFromDepth !== null && kRow.forkFromDepth !== undefined) {
+        continue;
+      }
+      const kEligibleCol = kDepth === 0 || (row.branchAncestors || []).includes(kRow.branchId);
+      if (!kEligibleCol) continue;
+      const kStartNodeId = kRow.kind === 'terminus_rest'
+        ? String(kRow.node?.id || '')
+        : String(kRow.fromNodeId || '');
+      if (!targetNodeId || kStartNodeId === targetNodeId) {
+        mergeReceiverIdx = k;
+        break;
+      }
+    }
+
+    const spanVis = pickSecondaryVis(rowActive[rIdx]);
+
+    if (mergeReceiverIdx !== -1) {
+      const receiverRow = rows[mergeReceiverIdx];
+      const toDepth = Math.max(0, Number(receiverRow.depth) || 0);
+      const fromCx = getRailCenterX(d);
+      const fromHalf = getRailBarWidth(d) / 2;
+      const toCx = getRailCenterX(toDepth);
+      const toHalf = getRailBarWidth(toDepth) / 2;
+
+      mergeStemByRow.set(rIdx, {
+        bottomPx: mergeReceiverIdx > rIdx + 1 ? 0 : 18,
+        vis: spanVis
+      });
+
+      for (let m = rIdx + 1; m < mergeReceiverIdx; m++) {
+        if (!passThroughMergeColsByRow.has(m)) passThroughMergeColsByRow.set(m, []);
+        const existingCols = passThroughMergeColsByRow.get(m);
+        const railBottomPx = (m === mergeReceiverIdx - 1) ? 18 : 0;
+        const already = existingCols.find(item => item.col === d);
+        if (!already) {
+          existingCols.push({
+            col: d,
+            widthPx: getRailBarWidth(d),
+            leftPx: getRailCenterX(d) - getRailBarWidth(d) / 2,
+            bottomPx: railBottomPx,
+            color: spanVis.color,
+            opacity: spanVis.opacity,
+            zClass: spanVis.zClass
+          });
+        } else {
+          if (railBottomPx === 0) already.bottomPx = 0;
+          if (rowActive[rIdx]) {
+            already.color = spanVis.color;
+            already.opacity = spanVis.opacity;
+            already.zClass = spanVis.zClass;
+          }
+        }
+      }
+
+      if (!incomingMergeSpecsByRow.has(mergeReceiverIdx)) {
+        incomingMergeSpecsByRow.set(mergeReceiverIdx, []);
+      }
+      incomingMergeSpecsByRow.get(mergeReceiverIdx).push({
+        rowIdx: rIdx,
+        fromCol: d,
+        toDepth,
+        fromCx,
+        fromHalf,
+        toCx,
+        toHalf,
+        vis: spanVis
+      });
+    } else if (blockedBySiblingCol && nextRow) {
+      outgoingSiblingMergeByRow.add(rIdx);
+    }
+  });
+
+  const incomingMergeCurvesByRow = new Map();
+  incomingMergeSpecsByRow.forEach((specs, targetIdx) => {
+    const sorted = [...specs].sort((a, b) => Math.abs(b.fromCx - b.toCx) - Math.abs(a.fromCx - a.toCx));
+    const cascadeInnerBySpec = new Map();
+    sorted.forEach((spec) => {
+      const innerSpec = sorted.find(
+        s => s.fromCol === spec.fromCol - 1 && s.toDepth === spec.toDepth && s.rowIdx === targetIdx - 1
+      );
+      if (innerSpec) {
+        cascadeInnerBySpec.set(spec, innerSpec);
+        const aboveCols = passThroughMergeColsByRow.get(targetIdx - 1) || [];
+        const entry = aboveCols.find(c => c.col === spec.fromCol);
+        if (entry) entry.bottomPx = 28;
+      }
+    });
+
+    const cascadeInnerSet = new Set(cascadeInnerBySpec.values());
+    const nonCascade = sorted.filter(spec => !cascadeInnerBySpec.has(spec));
+    const nonCascadeTotal = nonCascade.length;
+
+    incomingMergeCurvesByRow.set(
+      targetIdx,
+      sorted.map((spec) => {
+        const innerSpec = cascadeInnerBySpec.get(spec);
+        if (innerSpec) {
+          const geom = buildCascadeMergeGeometry(spec.fromCx, spec.fromHalf, innerSpec.fromCx, innerSpec.fromHalf, spec.toCx, spec.toHalf);
+          return {
+            svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
+            path: geom.path,
+            corePath: geom.corePath,
+            color: spec.vis.color,
+            opacity: spec.vis.opacity,
+            zClass: spec.vis.zClass
+          };
+        }
+        if (cascadeInnerSet.has(spec)) {
+          const geom = buildStraightMergeGeometry(spec.fromCx, spec.fromHalf, -20, -18, spec.toCx, 21, 4);
+          return {
+            svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
+            path: geom.path,
+            corePath: geom.corePath,
+            color: spec.vis.color,
+            opacity: spec.vis.opacity,
+            zClass: spec.vis.zClass
+          };
+        }
+        const ncIdx = nonCascade.indexOf(spec);
+        const rank = nonCascadeTotal - 1 - ncIdx;
+        const frac = nonCascadeTotal > 1 ? rank / (nonCascadeTotal - 1) : 0.5;
+        const laneYEnd = nonCascadeTotal > 1 ? Math.round(15 + frac * 6) : 21;
+        const k1 = nonCascadeTotal > 1 ? 0.40 + frac * 0.16 : 0.48;
+        const k2 = nonCascadeTotal > 1 ? 0.56 - frac * 0.14 : 0.48;
+        const geom = buildMergeRibbonGeometry(spec.fromCx, spec.fromHalf, -18, spec.toCx, spec.toHalf, laneYEnd, k1, k2, 21);
+        return {
+          svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
+          path: geom.path,
+          corePath: geom.corePath,
+          color: spec.vis.color,
+          opacity: spec.vis.opacity,
+          zClass: spec.vis.zClass
+        };
+      })
+    );
+  });
+
   return rows.map((row, rIdx) => {
     const d = Math.max(0, Number(row.depth) || 0);
     const prevRow = rIdx > 0 ? rows[rIdx - 1] : null;
@@ -2367,33 +3120,50 @@ const renderedRowRails = computed(() => {
     for (let a = 0; a < d; a++) {
       if (hasRailBelow(rIdx, a)) {
         const ancWidth = getRailBarWidth(a);
+        const hostIdx = findHostRowIdxAbove(rIdx, a, row.branchAncestors);
+        const resumeIdx = findResumeRowIdxBelow(rIdx, a, row.branchAncestors);
+        const ancActive = isColContinuationFlowActive(hostIdx, rIdx, resumeIdx, a);
+        const ancVis = pickSecondaryVis(ancActive);
         passThroughCols.push({
           col: a,
           widthPx: ancWidth,
-          leftPx: getRailCenterX(a) - ancWidth / 2
+          leftPx: getRailCenterX(a) - ancWidth / 2,
+          color: ancVis.color,
+          opacity: ancVis.opacity,
+          zClass: ancVis.zClass
         });
       }
     }
+    const passThroughMergeCols = (passThroughMergeColsByRow.get(rIdx) || []).filter(
+      mRail => !passThroughCols.some(p => p.col === mRail.col)
+    );
 
+    const forkVis = pickPrimaryVis(rowActive[rIdx]);
     const forkCurve = row.forkFromDepth !== null && row.forkFromDepth !== undefined
       ? (() => {
           const parentCol = Math.max(0, Number(row.forkFromDepth) || 0);
           const parentCx = getRailCenterX(parentCol);
           const parentHalf = getRailBarWidth(parentCol) / 2;
           const childHalf = barWidth / 2;
-          const directlyBelowCollapsedParent = Boolean(
+          const directlyBelowParent = Boolean(
             prevRow &&
             prevRow.kind === 'segment' &&
-            prevRow.depth === row.forkFromDepth &&
-            !expandedStopKeys.value.has(prevRow.rowKey)
+            prevRow.depth === row.forkFromDepth
           );
-          const path = directlyBelowCollapsedParent
-            ? `M ${parentCx + parentHalf} -18 C ${parentCx + parentHalf} -5, ${cx + childHalf} -2, ${cx + childHalf} 21 L ${cx - childHalf} 21 C ${cx - childHalf} 2, ${parentCx - parentHalf} 0, ${parentCx - parentHalf} -18 Z`
+          const path = directlyBelowParent
+            ? `M ${parentCx + parentHalf} -19 L ${parentCx + parentHalf} -18 C ${parentCx + parentHalf} -5, ${cx + childHalf} -2, ${cx + childHalf} 21 L ${cx - childHalf} 21 C ${cx - childHalf} 2, ${parentCx - parentHalf} 0, ${parentCx - parentHalf} -18 L ${parentCx - parentHalf} -19 Z`
             : `M ${parentCx + parentHalf} -1 L ${parentCx + parentHalf} 0 C ${parentCx + parentHalf} 3, ${cx + childHalf} 6, ${cx + childHalf} 21 L ${cx - childHalf} 21 C ${cx - childHalf} 11, ${parentCx - parentHalf} 9, ${parentCx - parentHalf} 0 L ${parentCx - parentHalf} -1 Z`;
+          const corePath = directlyBelowParent
+            ? `M ${parentCx} -19 L ${parentCx} -18 C ${parentCx} -2.5, ${cx} 0, ${cx} 21`
+            : `M ${parentCx} -1 L ${parentCx} 0 C ${parentCx} 6, ${cx} 8.5, ${cx} 21`;
           return {
             svgWidth: cx + 12,
-            directlyBelowCollapsedParent,
-            path
+            directlyBelowParent,
+            path,
+            corePath,
+            color: forkVis.color,
+            opacity: forkVis.opacity,
+            zClass: forkVis.zClass
           };
         })()
       : null;
@@ -2409,6 +3179,10 @@ const renderedRowRails = computed(() => {
       !sameColPrev &&
       (d === 0 || prevRow.branchAncestors?.[d - 1] === row.branchAncestors?.[d - 1])
     );
+    const hostAboveIdx = continuesFromAboveRail ? findHostRowIdxAbove(rIdx, d, row.branchAncestors) : -1;
+    const continuesFromAboveVis = pickSecondaryVis(
+      continuesFromAboveRail && isColContinuationFlowActive(hostAboveIdx, Math.max(hostAboveIdx, rIdx - 1), rIdx, d)
+    );
 
     const nextRow = rIdx < rows.length - 1 ? rows[rIdx + 1] : null;
     const sameColNext = Boolean(
@@ -2418,8 +3192,78 @@ const renderedRowRails = computed(() => {
     );
     const hasOwnContinuationBelow = hasRailBelow(rIdx, d);
     const continuesBelowRail = Boolean(!sameColNext && hasOwnContinuationBelow);
+    const resumeBelowIdx = continuesBelowRail ? findResumeRowIdxBelow(rIdx, d, row.branchAncestors) : rows.length;
+    const forksBelow = Boolean(
+      !sameColNext &&
+      nextRow &&
+      nextRow.forkFromDepth === d &&
+      row.kind === 'segment'
+    );
+    const siblingForkCheckStart = forksBelow ? rIdx + 1 : rIdx;
+    const hasSiblingForkActiveBelow = continuesBelowRail && hasActiveForkInSpan(siblingForkCheckStart, resumeBelowIdx, d);
+    const continuesBelowVis = pickSecondaryVis(
+      continuesBelowRail && isColContinuationFlowActive(rIdx, siblingForkCheckStart, resumeBelowIdx, d)
+    );
     const topPx = (sameColPrev && !forkCurve) ? 0 : dotTopAnchor;
-    const bottomPx = sameColNext ? 0 : 12;
+
+    const incomingMergeCurves = incomingMergeCurvesByRow.get(rIdx) || [];
+
+    const mergeTargetCol = outgoingSiblingMergeByRow.has(rIdx) ? getMergeTargetCol(row) : null;
+    const outgoingMergeVis = pickSecondaryVis(rowActive[rIdx]);
+    const outgoingMergeCurve = (mergeTargetCol !== null && nextRow)
+      ? (() => {
+          const h = Math.max(42, Number(rowHeights.value[row.rowKey]) || 42);
+          const yStart = Math.max(21, h - 18);
+          const yEnd = h + 1;
+          const targetCx = getRailCenterX(mergeTargetCol);
+          const targetHalf = getRailBarWidth(mergeTargetCol) / 2;
+          const geom = buildMergeRibbonGeometry(cx, barWidth / 2, yStart, targetCx, targetHalf, yEnd);
+          return {
+            svgWidth: Math.max(cx, targetCx) + 12,
+            svgHeight: yEnd + 2,
+            path: geom.path,
+            corePath: geom.corePath,
+            color: outgoingMergeVis.color,
+            opacity: outgoingMergeVis.opacity,
+            zClass: outgoingMergeVis.zClass
+          };
+        })()
+      : null;
+
+    const rowExpanded = row.kind === 'segment' && expandedStopKeys.value.has(row.rowKey);
+    const mergeStemEntry = mergeStemByRow.get(rIdx);
+    const hasPaleMergeStem = Boolean(mergeStemEntry || outgoingMergeCurve);
+    const paleMergeStemBottomPx = mergeStemEntry ? mergeStemEntry.bottomPx : 18;
+    const paleMergeStemVis = mergeStemEntry ? mergeStemEntry.vis : outgoingMergeVis;
+
+    const selfStripeActive = rowActive[rIdx]
+      || Boolean(forksBelow && nextRow && rowActive[rIdx + 1])
+      || hasSiblingForkActiveBelow;
+    const activeStripeVis = pickPrimaryVis(selfStripeActive);
+
+    let bottomPx = null;
+    let heightPx = null;
+    let roundBottom = false;
+    if (sameColNext) {
+      bottomPx = 0;
+    } else if (forksBelow) {
+      bottomPx = 18;
+      roundBottom = false;
+    } else if (rowExpanded) {
+      bottomPx = Math.max(8, 19 - barRadius);
+      roundBottom = true;
+    } else {
+      heightPx = Math.max(barWidth, 21 + barRadius - topPx);
+      roundBottom = true;
+    }
+
+    const maxRailCol = Math.max(
+      d,
+      ...passThroughCols.map(item => item.col),
+      ...passThroughMergeCols.map(item => item.col)
+    );
+    const dimmedContent = isPreviewMode && !rowActive[rIdx];
+    const dimmedDotBorder = dimmedContent && !selfStripeActive;
 
     return {
       depth: d,
@@ -2429,34 +3273,33 @@ const renderedRowRails = computed(() => {
       barRadius,
       topPx,
       bottomPx,
+      heightPx,
       roundTop: topPx > 0,
-      roundBottom: bottomPx > 0,
+      roundBottom,
       continuesFromAboveRail,
+      continuesFromAboveVis,
       continuesBelowRail,
+      continuesBelowVis,
+      hasPaleMergeStem,
+      paleMergeStemBottomPx,
+      paleMergeStemVis,
+      activeStripeColor: activeStripeVis.color,
+      activeStripeOpacity: activeStripeVis.opacity,
+      activeStripeZClass: activeStripeVis.zClass,
+      dimmedContent,
+      dimmedDotBorder,
       guideLeftPx: barLeft,
       terminusDotLeftPx: cx - 6,
       controlDotLeftPx: cx - 3.5,
       passThroughCols,
+      passThroughMergeCols,
       forkCurve,
-      contentPaddingLeftPx: getRowContentPaddingLeft(d)
+      incomingMergeCurves,
+      outgoingMergeCurve,
+      contentPaddingLeftPx: getRowContentPaddingLeft(maxRailCol)
     };
   });
 });
-
-function getActiveStripeStyle(rail) {
-  if (!rail) return {};
-  return {
-    left: rail.barLeft + 'px',
-    width: rail.barWidth + 'px',
-    top: rail.topPx + 'px',
-    bottom: rail.bottomPx + 'px',
-    borderTopLeftRadius: rail.roundTop ? rail.barRadius + 'px' : '0px',
-    borderTopRightRadius: rail.roundTop ? rail.barRadius + 'px' : '0px',
-    borderBottomLeftRadius: rail.roundBottom ? rail.barRadius + 'px' : '0px',
-    borderBottomRightRadius: rail.roundBottom ? rail.barRadius + 'px' : '0px',
-    backgroundColor: props.routeColor
-  };
-}
 
 watch(renderedRows, () => {
   nextTick(measureAllSpineHeights);
@@ -2804,15 +3647,17 @@ function getMatrixCellBorderClass(
 }
 
 function getMatrixCellBgClass(row, colIdx, tab = activeTableTab.value) {
+  const isForegroundHovered = tab === activeTableTab.value && hoveredPeriodCol.value === colIdx;
   if (row.kind === 'segment') {
     const isOff = tab === 'intervals'
       ? isRowDisabledInIntervalCol(row, colIdx)
       : isRowDisabledInTravelCol(row, colIdx);
-    if (isOff) return 'bg-[#F9FAFB]';
+    if (isOff) return isForegroundHovered ? 'bg-[#F3F4F6]' : 'bg-[#F9FAFB]';
   }
   if (row.kind === 'terminus_rest' && isNodeDisabledInTravelCol(row.node.id, colIdx)) {
-    return 'bg-[#F9FAFB]';
+    return isForegroundHovered ? 'bg-[#F3F4F6]' : 'bg-[#F9FAFB]';
   }
+  if (isForegroundHovered) return 'bg-emerald-50/40';
   return isColumnActive(colIdx, tab) ? 'bg-[#FAFBFD]' : 'bg-white';
 }
 
@@ -3108,5 +3953,15 @@ function isNodeDeletable(n) {
 .backcard-shell:hover .backcard-ghost-data {
   color: rgba(156, 163, 175, 0.68);
   filter: blur(1.4px);
+}
+
+.tree-rails-fade-enter-active,
+.tree-rails-fade-leave-active {
+  transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tree-rails-fade-enter-from,
+.tree-rails-fade-leave-to {
+  opacity: 0;
+  transform: translateX(-6px);
 }
 </style>
