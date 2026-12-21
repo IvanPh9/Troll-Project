@@ -18,10 +18,9 @@ const router = createRouter({
             component: WelcomeView
         },
         {
+            // Старий шлях — сторінку перенесено в інформаційну базу
             path: '/users',
-            name: 'users',
-            component: () => import('../views/UsersView.vue'),
-            meta: { permission: PERMISSIONS.USERS_MANAGE }
+            redirect: '/base/users'
         },
         {
             path: '/symbols',
@@ -80,6 +79,12 @@ const router = createRouter({
                 {
                     path: 'wmode',
                     component: () => import('@/components/routes/WorkingModelList.vue')
+                },
+                {
+                    path: 'users',
+                    name: 'users',
+                    component: () => import('../views/UsersView.vue'),
+                    meta: { permission: PERMISSIONS.USERS_MANAGE }
                 }
             ]
         }

@@ -1,13 +1,11 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUsersStore } from '@/stores/users'
 import { User, isReservedLogin, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '@/models/user'
 import { ROLES, ROLE_LABELS } from '@/auth/permissions'
 
-const router = useRouter()
 const authStore = useAuthStore()
 const usersStore = useUsersStore()
 
@@ -186,20 +184,11 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-50/50 px-4 sm:px-6 pb-20">
-    <div class="w-full max-w-5xl mx-auto pt-6">
+  <div class="pb-20">
+    <div class="w-full max-w-5xl mx-auto">
 
       <!-- Шапка -->
       <div class="flex flex-wrap items-center gap-4 mb-8">
-        <button
-          type="button"
-          @click="router.push('/')"
-          title="На головну"
-          class="flex flex-shrink-0 items-center justify-center w-11 h-11 rounded-full bg-white/55 backdrop-blur-xl border border-[rgb(222,222,227)] shadow-[0_8px_8px_rgba(31,38,135,0.04),_inset_0_1px_1px_rgba(255,255,255,0.6)] hover:bg-red-50/70 hover:border-red-300/80 hover:text-red-600 hover:scale-105 active:scale-95 text-gray-700 transition-all duration-300 cursor-pointer"
-        >
-          <SvgIcon name="arrow-left" class="w-5 h-5" />
-        </button>
-
         <div class="flex-1 min-w-[200px]">
           <h1 class="text-2xl font-bold text-gray-900">Користувачі системи</h1>
           <p class="text-sm text-gray-500 mt-0.5">Облікові записи працівників служби руху. Доступно лише адміністратору.</p>

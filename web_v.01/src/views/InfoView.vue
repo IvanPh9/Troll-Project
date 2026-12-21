@@ -97,7 +97,20 @@ const navLinks = [
     activeTextClass: 'text-amber-700',
     icon: 'wmode'
   },
+  {
+    path: '/base/users',
+    label: 'Користувачі',
+    activeBgClass: 'bg-teal-50/80 border-teal-400',
+    activeTextClass: 'text-teal-700',
+    icon: 'user-add',
+    permission: PERMISSIONS.USERS_MANAGE
+  },
 ]
+
+// Вкладки з permission показуються лише ролям, які мають це право (вкладка «Користувачі» — тільки адмін)
+const visibleNavLinks = computed(() =>
+  navLinks.filter(link => !link.permission || authStore.can(link.permission))
+)
 
 const route = useRoute()
 const isBaseRoute = computed(() => route.path === '/base' || route.path === '/base/')
@@ -217,16 +230,6 @@ const textSpring = {
           :transition="textSpring"
         >
           <div class="flex items-center gap-2.5 pl-1 pr-2.5 whitespace-nowrap">
-            <router-link
-              v-if="authStore.can(PERMISSIONS.USERS_MANAGE)"
-              to="/users"
-              title="Користувачі системи"
-              class="h-8 px-2.5 rounded-full text-gray-500 hover:text-teal-700 hover:bg-teal-50/90 active:scale-95 transition-all duration-200 flex items-center gap-1.5 text-xs font-medium"
-            >
-              <SvgIcon name="user-add" class="w-4 h-4 flex-shrink-0" />
-              <span>Користувачі</span>
-            </router-link>
-
             <button
               type="button"
               @click="handleLogout"
@@ -289,7 +292,7 @@ const textSpring = {
           :transition="liquidSpring"
       >
         <motion.div
-            v-for="link in navLinks"
+            v-for="link in visibleNavLinks"
             :key="link.path"
             :while-tap="{ scale: 0.94 }"
             :transition="liquidSpring"
