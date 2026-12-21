@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import WelcomeView from '../views/WelcomeView.vue'
+import { useAuthStore } from '@/stores/auth'
+import { PERMISSIONS } from '@/auth/permissions'
 
 const router = createRouter({
     history: createWebHistory(import.meta.env.BASE_URL),
@@ -14,6 +16,12 @@ const router = createRouter({
             path: '/',
             name: 'welcome',
             component: WelcomeView
+        },
+        {
+            path: '/users',
+            name: 'users',
+            component: () => import('../views/UsersView.vue'),
+            meta: { permission: PERMISSIONS.USERS_MANAGE }
         },
         {
             path: '/symbols',
@@ -98,6 +106,12 @@ router.beforeEach((to, from, next) => {
             name: 'login',
             query: { redirect: to.fullPath }
         })
+    }
+
+    // Перевірка прав доступу (RBAC): сторінки з meta.permission — лише для ролей із цим правом
+    const requiredPermission = to.matched.map(r => r.meta?.permission).find(Boolean)
+    if (requiredPermission && !useAuthStore().can(requiredPermission)) {
+        return next({ name: 'welcome' })
     }
 
     next()

@@ -1,7 +1,7 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import { loginApi, logoutApi, verifyTokenApi } from '@/api/authApi'
-import { hasPermission } from '@/auth/permissions.js'
+import { hasPermission, ROLE_LABELS } from '@/auth/permissions'
 
 export const useAuthStore = defineStore('auth', () => {
   // 1. Стан (State)
@@ -23,9 +23,11 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => Boolean(token.value))
   const currentUser = computed(() => user.value)
   const userRole = computed(() => user.value?.role || 'guest')
+  const userRoleLabel = computed(() => ROLE_LABELS[userRole.value] || 'Користувач')
 
+  /** Чи має поточний користувач право (див. src/auth/permissions.js) */
   function can(permission) {
-    return hasPermission(userRole.value, permission)
+    return Boolean(token.value) && hasPermission(userRole.value, permission)
   }
 
   // 3. Дії (Actions)
@@ -57,6 +59,17 @@ export const useAuthStore = defineStore('auth', () => {
       throw err
     } finally {
       isLoading.value = false
+    }
+  }
+
+  /**
+   * Оновлення даних поточного користувача в сесії (після редагування власного запису)
+   */
+  function updateCurrentUser(data) {
+    if (!user.value) return
+    user.value = { ...user.value, ...data }
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('auth_user', JSON.stringify(user.value))
     }
   }
 
@@ -109,10 +122,12 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     currentUser,
     userRole,
+    userRoleLabel,
     can,
     login,
     logout,
-    checkAuth
+    checkAuth,
+    updateCurrentUser
   }
 })
 

@@ -9,6 +9,8 @@ export const MOCK_USERS = [
     id: 1,
     login: 'admin',
     password: 'admin123',
+    firstName: 'Адміністратор',
+    lastName: 'Системи',
     name: 'Адміністратор Системи',
     role: 'admin',
     email: 'admin@sumy-eat.gov.ua'
@@ -17,6 +19,8 @@ export const MOCK_USERS = [
     id: 2,
     login: 'dispatcher',
     password: 'disp123',
+    firstName: 'Диспетчер',
+    lastName: 'Мартиненко',
     name: 'Диспетчер Мартиненко',
     role: 'dispatcher',
     email: 'disp@sumy-eat.gov.ua'
@@ -25,6 +29,8 @@ export const MOCK_USERS = [
     id: 3,
     login: 'driver',
     password: 'driver123',
+    firstName: 'Іван',
+    lastName: 'Пищик',
     name: 'Водій Пищик Іван',
     role: 'driver',
     email: 'driver@sumy-eat.gov.ua'

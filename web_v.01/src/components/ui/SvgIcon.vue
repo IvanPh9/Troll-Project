@@ -11,6 +11,7 @@ export const iconNames = [
   'chevron-left',
   'arrow-left',
   'driver-add',
+  'user-add',
   'driver-id',
   'email',
   'clock',
@@ -114,6 +115,10 @@ const icons: Record<string, { viewBox: string; fill?: string; stroke?: string; s
     stroke: 'currentColor',
     strokeWidth: '2',
     content: '<path stroke-linecap="round" stroke-linejoin="round" d="M19 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zM4 19.235v-.11a6.375 6.375 0 0112.75 0v.109A12.318 12.318 0 0110.374 21c-2.331 0-4.512-.645-6.374-1.766z" />'
+  },
+  'user-add': {
+    viewBox: '0 0 24 24',
+    content: '<circle cx="14.6" cy="6.9" r="3.6" stroke="currentColor" stroke-width="2.1"/><path d="M11.9 13.45C12.75 13.15 13.65 13 14.6 13C17.75 13 20.25 14.9 20.95 17.55C21.2 18.55 20.6 19.45 19.55 19.45H13.35" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path fill="currentColor" fill-rule="evenodd" d="M6.5 11.75a5.25 5.25 0 1 1 0 10.5a5.25 5.25 0 1 1 0-10.5ZM5.75 14.4a.75.75 0 0 1 1.5 0v1.85h1.85a.75.75 0 0 1 0 1.5h-1.85v1.85a.75.75 0 0 1-1.5 0v-1.85h-1.85a.75.75 0 0 1 0-1.5h1.85Z"/>'
   },
   'driver-id': {
     viewBox: '0 0 24 24',

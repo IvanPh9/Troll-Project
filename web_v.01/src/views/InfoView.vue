@@ -7,6 +7,7 @@ import { useDriversStore } from '@/stores/drivers'
 import { useVehiclesStore } from '@/stores/vehicles'
 import { useStopsStore } from '@/stores/stops'
 import { useAuthStore } from '@/stores/auth'
+import { PERMISSIONS } from '@/auth/permissions'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -216,6 +217,16 @@ const textSpring = {
           :transition="textSpring"
         >
           <div class="flex items-center gap-2.5 pl-1 pr-2.5 whitespace-nowrap">
+            <router-link
+              v-if="authStore.can(PERMISSIONS.USERS_MANAGE)"
+              to="/users"
+              title="Користувачі системи"
+              class="h-8 px-2.5 rounded-full text-gray-500 hover:text-teal-700 hover:bg-teal-50/90 active:scale-95 transition-all duration-200 flex items-center gap-1.5 text-xs font-medium"
+            >
+              <SvgIcon name="user-add" class="w-4 h-4 flex-shrink-0" />
+              <span>Користувачі</span>
+            </router-link>
+
             <button
               type="button"
               @click="handleLogout"

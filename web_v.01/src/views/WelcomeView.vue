@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
+import { PERMISSIONS } from '@/auth/permissions'
+import SvgIcon from '@/components/ui/SvgIcon.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -24,7 +26,7 @@ const handleLogout = async () => {
             {{ authStore.currentUser?.name || authStore.currentUser?.login || 'Користувач' }}
           </div>
           <div class="text-[10px] text-gray-500 uppercase">
-            {{ authStore.currentUser?.role || 'користувач' }}
+            {{ authStore.userRoleLabel }}
           </div>
         </div>
       </div>
@@ -61,6 +63,18 @@ const handleLogout = async () => {
         <h3 class="text-2xl font-semibold">Аналіз та редагування розкладу</h3>
         <p>Регулювання створених розкладів</p>
       </div>
+
+      <router-link
+        v-if="authStore.can(PERMISSIONS.USERS_MANAGE)"
+        to="/users"
+        class="bg-white border border-teal-300 p-5 rounded-2xl shadow-xs transition-all transform hover:scale-102 hover:shadow-md duration-300 ease-in-out mr-8 ml-8 text-slate-700 hover:text-slate-900 flex items-center justify-center gap-3"
+      >
+        <SvgIcon name="user-add" class="w-7 h-7 text-teal-700" />
+        <div class="text-left">
+          <h3 class="text-lg font-semibold leading-tight">Користувачі системи</h3>
+          <p class="text-sm text-gray-500">Створення облікових записів диспетчерів</p>
+        </div>
+      </router-link>
 
       <router-link to="/symbols" class="bg-white/80 border border-slate-300 p-4 rounded-2xl shadow-xs text-center transition-all transform hover:scale-102 hover:shadow-md duration-300 ease-in-out mr-8 ml-8 text-slate-700 hover:text-slate-900 flex items-center justify-center gap-2 text-sm font-medium">
         <span>📋</span>

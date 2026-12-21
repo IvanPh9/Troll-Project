@@ -24,6 +24,12 @@ function setStorage(key, value) {
   }
 }
 
+// Не виводимо паролі у консоль під час логування запитів заглушки
+function maskSecrets(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return body
+  return 'password' in body ? { ...body, password: '***' } : body
+}
+
 class RestHttpClient {
   constructor() {
     const envUrl = typeof import.meta !== 'undefined' && import.meta.env
@@ -66,7 +72,7 @@ class RestHttpClient {
     if (this.useMock) {
       console.info(`[REST Mock] ${method} ${fullPath}`, {
         headers,
-        ...(body !== undefined ? { body } : {})
+        ...(body !== undefined ? { body: maskSecrets(body) } : {})
       })
       if (typeof mockHandler === 'function') {
         const result = await mockHandler()

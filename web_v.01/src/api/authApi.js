@@ -7,8 +7,9 @@
  * - Приймаємо JWT-токен або викидаємо помилку (наприклад, 401 Unauthorized)
  */
 
-import { MOCK_USERS, generateMockJwt, decodeMockJwt } from './mockDb.js'
+import { generateMockJwt, decodeMockJwt } from './mockDb.js'
 import { httpClient } from './httpClient.js'
+import { findMockUserByCredentials, findMockUserById } from './usersApi.js'
 
 /**
  * Запит на авторизацію (Login)
@@ -18,8 +19,8 @@ import { httpClient } from './httpClient.js'
  * @returns {Promise<{ success: boolean, token: string, user: Object }>}
  */
 export async function loginApi({ login, password }) {
-  // Логуємо виклик через HTTP-клієнт
-  await httpClient.post('/auth/login', { login, password: '***' })
+  // Логуємо виклик через HTTP-клієнт (пароль маскується в лозі заглушки)
+  await httpClient.post('/auth/login', { login, password })
 
   // Невелика штучна затримка для реалістичності роботи інтерфейсу (імітація мережі)
   await new Promise(resolve => setTimeout(resolve, 300))
@@ -30,10 +31,8 @@ export async function loginApi({ login, password }) {
     throw error
   }
 
-  const cleanLogin = login.trim().toLowerCase()
-  const user = MOCK_USERS.find(
-    u => u.login.toLowerCase() === cleanLogin && u.password === password
-  )
+  // Облікові записи беруться з колекції користувачів (включно зі створеними адміністратором)
+  const user = findMockUserByCredentials(login, password)
 
   if (!user) {
     const error = new Error('Невірний логін або пароль')
@@ -48,13 +47,7 @@ export async function loginApi({ login, password }) {
   return {
     success: true,
     token,
-    user: {
-      id: user.id,
-      login: user.login,
-      name: user.name,
-      role: user.role,
-      email: user.email
-    }
+    user
   }
 }
 
@@ -75,15 +68,17 @@ export async function verifyTokenApi(token) {
     throw error
   }
 
+  // Повертаємо актуальні дані з колекції: ім'я/логін могли змінитися після видачі токена
+  const user = findMockUserById(payload.sub)
+  if (!user) {
+    const error = new Error('Обліковий запис більше не існує')
+    error.status = 401
+    throw error
+  }
+
   return {
     success: true,
-    user: {
-      id: payload.sub,
-      login: payload.login,
-      name: payload.name,
-      role: payload.role,
-      email: payload.email
-    }
+    user
   }
 }
 

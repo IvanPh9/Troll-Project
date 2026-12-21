@@ -159,6 +159,14 @@ const iconsDocumentation: IconDoc[] = [
     type: 'stroke'
   },
   {
+    name: 'user-add',
+    title: 'Додати користувача',
+    category: 'Дії та кнопки',
+    description: 'Силует користувача з круглим знаком плюс — створення нового облікового запису.',
+    usageContext: 'Керування користувачами системи (доступно лише адміністратору)',
+    type: 'fill'
+  },
+  {
     name: 'driver-id',
     title: 'Посвідчення / ID',
     category: 'Картки та форми',
