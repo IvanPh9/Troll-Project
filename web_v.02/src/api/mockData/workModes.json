@@ -1,0 +1,79 @@
+[
+  {
+    "workModeId": 1,
+    "modeCode": "1",
+    "name": "Змінний",
+    "description": "Робота 2 водіїв на одному ТЗ; перезміна на маршруті біля депо, обід в депо",
+    "driversCount": 2,
+    "isLunchRequired": true,
+    "lunchesCount": 1,
+    "minLunchDuration": 45,
+    "maxLunchDuration": 60,
+    "minBreakDuration": 3,
+    "shiftIntervals": [
+      {
+        "shiftIntervalId": 1,
+        "workModeId": 1,
+        "shiftNumber": 1,
+        "startTime": "05:00",
+        "endTime": "14:00"
+      },
+      {
+        "shiftIntervalId": 2,
+        "workModeId": 1,
+        "shiftNumber": 2,
+        "startTime": "14:00",
+        "endTime": "22:00"
+      }
+    ]
+  },
+  {
+    "workModeId": 2,
+    "modeCode": "2",
+    "name": "Одинарний \"Пік\"",
+    "description": "Робота 1 водія у розривну зміну з заїздом у депо та перервою понад 2 години",
+    "driversCount": 1,
+    "isLunchRequired": true,
+    "lunchesCount": 1,
+    "minLunchDuration": 120,
+    "maxLunchDuration": 180,
+    "minBreakDuration": 3,
+    "shiftIntervals": [
+      {
+        "shiftIntervalId": 3,
+        "workModeId": 2,
+        "shiftNumber": 1,
+        "startTime": "05:00",
+        "endTime": "11:00"
+      },
+      {
+        "shiftIntervalId": 4,
+        "workModeId": 2,
+        "shiftNumber": 2,
+        "startTime": "14:00",
+        "endTime": "19:00"
+      }
+    ]
+  },
+  {
+    "workModeId": 3,
+    "modeCode": "5",
+    "name": "10 Годинний",
+    "description": "Робота 1 водія 9-10 годин з наданням двох обідніх перерв",
+    "driversCount": 1,
+    "isLunchRequired": true,
+    "lunchesCount": 2,
+    "minLunchDuration": 15,
+    "maxLunchDuration": 60,
+    "minBreakDuration": 3,
+    "shiftIntervals": [
+      {
+        "shiftIntervalId": 5,
+        "workModeId": 3,
+        "shiftNumber": 1,
+        "startTime": "05:00",
+        "endTime": "19:00"
+      }
+    ]
+  }
+]
