@@ -1,0 +1,60 @@
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: troll_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${TROLL_DB_NAME:-troll_db}
+      POSTGRES_USER: ${TROLL_DB_USER:-troll_admin}
+      POSTGRES_PASSWORD: ${TROLL_DB_PASSWORD:-troll_dev_pass}
+    ports:
+      - "${TROLL_DB_PORT:-5433}:5432"
+    volumes:
+      # Official PostgreSQL 18 VOLUME root (PGDATA = /var/lib/postgresql/18/docker)
+      - troll_pg_data:/var/lib/postgresql
+      - ./db_v01/init:/docker-init-dump:ro
+      - ./db_v01/scripts:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${TROLL_DB_USER:-troll_admin} -d ${TROLL_DB_NAME:-troll_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ${BACKEND_DIR:-./back_v01}
+    container_name: troll_backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${TROLL_DB_NAME:-troll_db}
+      SPRING_DATASOURCE_USERNAME: ${TROLL_DB_USER:-troll_admin}
+      SPRING_DATASOURCE_PASSWORD: ${TROLL_DB_PASSWORD:-troll_dev_pass}
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: ${TROLL_DB_NAME:-troll_db}
+      DB_USER: ${TROLL_DB_USER:-troll_admin}
+      DB_PASSWORD: ${TROLL_DB_PASSWORD:-troll_dev_pass}
+      DB_JDBC_URL: jdbc:postgresql://db:5432/${TROLL_DB_NAME:-troll_db}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ${FRONTEND_DIR:-./web_v01}
+      args:
+        VITE_API_URL: ${VITE_API_URL:-}
+    container_name: troll_frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_started
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+
+volumes:
+  troll_pg_data:
+    name: troll_pg_data

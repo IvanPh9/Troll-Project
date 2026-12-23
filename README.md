@@ -23,16 +23,16 @@
 
 | Гілка / Папка | Призначення | Поточний стан |
 | :--- | :--- | :--- |
-| **`master`** | Інтегрована базова версія проєкту | Актуальна версія з `web_v.01` |
-| **`frontend`** → `web_v.02/` | Подальший розвиток клієнтської частини | Ініціалізовано `web_v.02` (копія `web_v.01`) |
-| **`backend`** | Серверне ядро бізнес-логіки, REST API та БД | Відгалужено від `master`, старт розробки |
-| `web_v.01/` | Зафіксований базовий прототип інтерфейсу v0.1 | Збережено як стабільну точку відліку |
+| **`master`** | Інтегрована базова версія проєкту | Актуальна база проєкту |
+| **`frontend`** → `web_v.02/` | Подальший розвиток клієнтської частини | Ініціалізовано `web_v.02` |
+| **`backend`** → `back_v01/`, `db_v01/` | Серверне ядро (Spring Boot / Java 21), БД PostgreSQL 18 і Docker | Активна розробка бекенду |
+| `web_v01/` | Базовий прототип інтерфейсу v0.1 | Обгорнуто в Docker (`nginx:alpine`) |
 
 ### Технологічний стек
 
-- **Frontend** (`web_v.01`, `web_v.02`): Vue 3 (`vue`, `vue-router`, `pinia`), Vite, Tailwind CSS v4, Leaflet, jsPDF / html2canvas.
-- **Backend та інфраструктура (за ТЗ 4.0)**: Java (JRE 17+), PostgreSQL 14+, Docker Engine & Docker Compose.
-- **Взаємодія Frontend ↔ Backend**: клієнт [`src/api/httpClient.js`](web_v.01/src/api/httpClient.js) працює через REST JSON + JWT (`Authorization: Bearer <token>`).
+- **Frontend** (`web_v01`, `web_v.02`): Vue 3 (`vue`, `vue-router`, `pinia`), Vite, Tailwind CSS v4, Leaflet, jsPDF / html2canvas.
+- **Backend та інфраструктура (за ТЗ 4.0)**: Java 21 + Spring Boot (`back_v01`), PostgreSQL 18 (`db_v01`), Docker Engine & Docker Compose.
+- **Взаємодія Frontend ↔ Backend**: клієнт [`src/api/httpClient.js`](web_v01/src/api/httpClient.js) працює через REST JSON + JWT (`Authorization: Bearer <token>`).
   - Без `VITE_API_URL` фронтенд автономно працює у режимі REST-заглушок (`useMock = true`).
   - Після задання `VITE_API_URL` клієнт перемикається на реальні HTTP-запити до бекенду без змін у компонентах UI.
 
@@ -73,11 +73,68 @@
 
 ---
 
-## Локальний запуск фронтенду
+## Запуск через Docker Compose (БД + Backend + Frontend)
+
+У корені репозиторію налаштовано [`docker-compose.yml`](docker-compose.yml), який в один клік піднімає:
+- **`troll_db`** (`postgres:18-alpine`) — на порту **`5433`** із постійним volume `troll_pg_data` (усі дані зберігаються між перезапусками). При першому порожньому старті скрипт [`db_v01/scripts/01_restore.sh`](db_v01/scripts/01_restore.sh) автоматично розгортає структуру з дампа `db_v01/init/22.12.sql`.
+- **`troll_backend`** (`back_v01`) — Spring Boot застосунок на порту **`8080`** (усередині Docker-мережі звертається до `db:5432/troll_db`).
+- **`troll_frontend`** (`web_v01`) — зібраний фронтенд через `nginx:alpine` на **`http://localhost:5173`**.
+
+### Налаштування та підключення до БД (ER-візуалізатор / IDE)
+
+Параметри конфігурації зберігаються в `.env` (ігнорується Git) за шаблоном [`.env.example`](.env.example). Використано префікс `TROLL_DB_*`, щоб уникнути конфлікту з системною змінною `POSTGRES_PASSWORD` у Windows:
+
+| Параметр | Значення (локально з хоста / DBeaver) | Всередині Docker-мережі |
+| :--- | :--- | :--- |
+| **Host** | `localhost` | `db` |
+| **Port** | `5433` | `5432` |
+| **Database** | `troll_db` | `troll_db` |
+| **Username** | `troll_admin` | `troll_admin` |
+| **Password** | `troll_dev_pass` | `troll_dev_pass` |
+| **JDBC URL** | `jdbc:postgresql://localhost:5433/troll_db` | `jdbc:postgresql://db:5432/troll_db` |
+
+### Шпаргалка по Docker-командах (з кореня репозиторію)
+
+- **Запуск в 1 клік (Windows)**: подвійний клік по [`start.bat`](start.bat) (автоматично створить `.env` із `.env.example`, якщо потрібно).
+- **Зупинка в 1 клік (зі збереженням БД)**: [`stop.bat`](stop.bat).
+
+```powershell
+# Підняти без перезбірки (якщо код не змінювався)
+docker compose up -d
+
+# Перезібрати й підняти все після змін у коді
+docker compose up -d --build
+
+# Перезібрати лише один сервіс (не чіпаючи БД)
+docker compose up -d --build backend
+docker compose up -d --build frontend
+
+# Перевірити статус і дивитися логи
+docker compose ps
+docker compose logs -f backend
+docker compose logs -f db
+
+# Зупинити контейнери, ЗБЕРЕГШИ всі дані в БД (НЕ додавайте -v!)
+docker compose down
+
+# Прибрати старі невикористані шари Docker після частих збірок (безпечно для БД)
+docker image prune -f
+```
+
+> ⚠️ **Важливо:** команда `docker compose down -v` видаляє volume `troll_pg_data` (повне скидання БД до стану початкового дампа `22.12.sql`). Для звичайної зупинки використовуйте `docker compose down` або [`stop.bat`](stop.bat).
+
+### Порада для розробки `back_v01` в Eclipse
+
+- У [`back_v01/pom.xml`](back_v01/pom.xml) використовується **Java 21 (`JavaSE-21`)** і Spring Boot `4.2.1` — переконайтеся, що в налаштуваннях Eclipse (*Installed JREs* / *Build Path*) обрано саме **JDK 21**.
+- Після зовнішніх змін на диску оновіть проєкт в Eclipse: **`F5`** (Refresh) та **`Alt + F5`** (*Maven → Update Project*).
+- При запуску з IDE бекенд за замовчуванням підключається до Docker-БД на `jdbc:postgresql://localhost:5433/troll_db` (через [`application.properties`](back_v01/src/main/resources/application.properties)).
+
+---
+
+## Локальний запуск фронтенду (без Docker)
 
 ```bash
-# Для базової версії v0.1 (на master / backend) або v0.2 (на гілці frontend)
-cd web_v.01   # або cd web_v.02
+cd web_v01   # або cd web_v.02 на гілці frontend
 npm install
 npm run dev
 ```
