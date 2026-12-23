@@ -463,8 +463,8 @@
                      :class="mCurve.zClass"
                      style="left: 0px; top: 0px;"
                      :width="mCurve.svgWidth"
-                     height="25"
-                     :viewBox="'0 0 ' + mCurve.svgWidth + ' 25'">
+                     :height="mCurve.svgHeight || 25"
+                     :viewBox="'0 0 ' + mCurve.svgWidth + ' ' + (mCurve.svgHeight || 25)">
                   <path :d="mCurve.path"
                         :fill="mCurve.color"
                         :fill-opacity="mCurve.opacity" />
@@ -569,7 +569,8 @@
                   </template>
                 </template>
 
-                <!-- Node Dot inside Stripe -->
+                <!-- Node Dot inside Stripe (hidden on disabled rows during period hover preview) -->
+                <template v-if="!renderedRowRails[rIdx]?.dimmedContent">
                 <div v-if="row.fromNodeId && nodeById.get(String(row.fromNodeId))?.isTerminus"
                      class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] z-[12] pointer-events-none transition-colors duration-150"
                      :class="renderedRowRails[rIdx]?.dimmedDotBorder ? 'border-neutral-400' : 'border-black'"
@@ -583,6 +584,7 @@
                        left: renderedRowRails[rIdx].controlDotLeftPx + 'px',
                        top: '17.5px'
                      }"></div>
+                </template>
                 </div>
                 </Transition>
 
@@ -736,7 +738,7 @@
                     <!-- Bottom Arrival Node -->
                     <div v-if="row.toId || row.toLabel"
                          class="pt-1 flex items-start gap-1.5 text-[14px] font-bold leading-[18px] text-[#111827] relative min-h-[22px]">
-                      <template v-if="localShowTree && !renderedRowRails[rIdx]?.hasPaleMergeStem">
+                      <template v-if="localShowTree && !renderedRowRails[rIdx]?.hasPaleMergeStem && !renderedRowRails[rIdx]?.dimmedContent">
                       <span v-if="row.toNodeId && nodeById.get(String(row.toNodeId))?.isTerminus"
                             class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] z-[12] pointer-events-none transition-colors duration-150"
                             :class="renderedRowRails[rIdx]?.dimmedDotBorder ? 'border-neutral-400' : 'border-black'"
@@ -915,8 +917,8 @@
                      :class="mCurve.zClass"
                      style="left: 0px; top: 0px;"
                      :width="mCurve.svgWidth"
-                     height="25"
-                     :viewBox="'0 0 ' + mCurve.svgWidth + ' 25'">
+                     :height="mCurve.svgHeight || 25"
+                     :viewBox="'0 0 ' + mCurve.svgWidth + ' ' + (mCurve.svgHeight || 25)">
                   <path :d="mCurve.path"
                         :fill="mCurve.color"
                         :fill-opacity="mCurve.opacity" />
@@ -998,7 +1000,8 @@
                     </div>
                   </template>
                 </template>
-                <div class="absolute w-[12px] h-[12px] rounded-full border-[2.4px] bg-white z-[12] pointer-events-none transition-colors duration-150"
+                <div v-if="!renderedRowRails[rIdx]?.dimmedContent"
+                     class="absolute w-[12px] h-[12px] rounded-full border-[2.4px] bg-white z-[12] pointer-events-none transition-colors duration-150"
                      :class="renderedRowRails[rIdx]?.dimmedDotBorder ? 'border-neutral-400' : 'border-black'"
                      :style="{ left: renderedRowRails[rIdx].terminusDotLeftPx + 'px', top: '15px' }"></div>
                 </div>
@@ -2739,49 +2742,7 @@ const paleRailAppearance = computed(() => {
 const renderedRowRails = computed(() => {
   const rows = renderedRows.value;
 
-  const hasRailBelow = (rIdx, col) => {
-    if (col === 0) {
-      for (let k = rIdx + 1; k < rows.length; k++) {
-        if (rows[k].depth === 0 || rows[k].forkFromDepth === 0) return true;
-      }
-      return false;
-    }
-    const colOwnerId = rows[rIdx]?.branchAncestors?.[col - 1];
-    if (!colOwnerId) return false;
-    for (let k = rIdx + 1; k < rows.length; k++) {
-      const next = rows[k];
-      if (next.depth < col && next.forkFromDepth !== col) break;
-      if (next.branchAncestors?.[col - 1] !== colOwnerId) {
-        if (next.depth <= col) break;
-        continue;
-      }
-      if ((next.depth === col && next.branchId === colOwnerId) || next.forkFromDepth === col) {
-        return true;
-      }
-    }
-    return false;
-  };
-
   const getRailBarWidth = (col) => (col === 0 ? 12 : 10);
-
-  const getMergeTargetCol = (row) => {
-    if (!row || row.kind !== 'segment' || !row.isBranch || !row.branch?.finished) return null;
-    const rd = Math.max(0, Number(row.depth) || 0);
-    if (rd === 0) return null;
-    const br = row.branch;
-    if (!br.parentBranchId) return 0;
-    const targetStopKey = br.targetStopId ? String(br.targetStopId) : null;
-    const isExplicitNodeTarget = br.targetType === 'node' || br.targetType === 'main_node';
-    if (br.targetType === 'bottom_arc' || br.targetType === 'main_node') return 0;
-    if (targetStopKey && !isExplicitNodeTarget && (props.segments || []).some(s => s.stops?.some(st => String(st.id) === targetStopKey))) {
-      return 0;
-    }
-    if (br.targetType === 'node' && br.targetNodeId) {
-      const tNode = nodeById.value.get(String(br.targetNodeId));
-      if (tNode && !tNode.isBranchNode) return 0;
-    }
-    return Math.max(0, rd - 1);
-  };
 
   const cubicVal = (t, p0, p1, p2, p3) => {
     const u = 1 - t;
@@ -2898,111 +2859,309 @@ const renderedRowRails = computed(() => {
       : !isRowDisabledInTravelCol(row, previewCol);
   });
 
-  const findHostRowIdxAbove = (rIdx, col, branchAncestors) => {
-    const ownerId = col > 0 ? branchAncestors?.[col - 1] : null;
+  // Collect branch intervals & resolve where each finished branch truly merges (including
+  // end-of-side `toNodeId` when terminus_rest rows are hidden in the Intervals tab),
+  // then assign non-overlapping visual columns from inner/later siblings outward.
+  const branchesInOrder = [];
+  const branchMetaById = new Map();
+  rows.forEach((row, rIdx) => {
+    if (!row.branchId) return;
+    const brId = String(row.branchId);
+    let meta = branchMetaById.get(brId);
+    if (!meta) {
+      meta = {
+        id: brId,
+        parentId: row.branch?.parentBranchId ? String(row.branch.parentBranchId) : null,
+        ancestors: (row.branchAncestors || []).map(String),
+        branch: row.branch,
+        startIdx: rIdx,
+        lastOwnIdx: rIdx,
+        lastSegIdx: row.kind === 'segment' ? rIdx : -1,
+        subtreeEndIdx: rIdx,
+        mergeReceiverIdx: -1,
+        mergeIntoBottom: false,
+        stoppedBeforeSibling: false,
+        spanEndIdx: rIdx + 1
+      };
+      branchMetaById.set(brId, meta);
+      branchesInOrder.push(meta);
+    } else {
+      meta.lastOwnIdx = rIdx;
+      if (row.kind === 'segment') meta.lastSegIdx = rIdx;
+    }
+    (row.branchAncestors || []).forEach((ancId) => {
+      const ancMeta = branchMetaById.get(String(ancId));
+      if (ancMeta) ancMeta.subtreeEndIdx = Math.max(ancMeta.subtreeEndIdx, rIdx);
+    });
+  });
+
+  const mergesIntoMain = (br) => {
+    if (!br) return true;
+    if (!br.parentBranchId) return true;
+    const targetStopKey = br.targetStopId ? String(br.targetStopId) : null;
+    const isExplicitNodeTarget = br.targetType === 'node' || br.targetType === 'main_node';
+    if (br.targetType === 'bottom_arc' || br.targetType === 'main_node') return true;
+    if (targetStopKey && !isExplicitNodeTarget && (props.segments || []).some(s => s.stops?.some(st => String(st.id) === targetStopKey))) {
+      return true;
+    }
+    if (br.targetType === 'node' && br.targetNodeId) {
+      const tNode = nodeById.value.get(String(br.targetNodeId));
+      if (tNode && !tNode.isBranchNode) return true;
+    }
+    return false;
+  };
+
+  branchesInOrder.forEach((meta) => {
+    const segIdx = meta.lastSegIdx;
+    if (segIdx === -1) {
+      meta.spanEndIdx = meta.subtreeEndIdx + 1;
+      return;
+    }
+    const endRow = rows[segIdx];
+    const br = endRow.branch;
+    if (!endRow.isBranch || !br?.finished) {
+      meta.spanEndIdx = meta.subtreeEndIdx + 1;
+      return;
+    }
+
+    const targetsMain = mergesIntoMain(br);
+    const isEligibleTarget = (kRow) => {
+      if (targetsMain) return !kRow.branchId;
+      return !kRow.branchId || (meta.ancestors.includes(String(kRow.branchId)) && String(kRow.branchId) !== meta.id);
+    };
+    const targetNodeId = endRow.toNodeId ? String(endRow.toNodeId) : null;
+
+    let receiverIdx = -1;
+    let intoBottom = false;
+
+    for (let k = meta.lastOwnIdx + 1; k < rows.length; k++) {
+      const kRow = rows[k];
+      if (!isEligibleTarget(kRow)) continue;
+      if (kRow.forkFromDepth !== null && kRow.forkFromDepth !== undefined) continue;
+      const kStartNodeId = kRow.kind === 'terminus_rest'
+        ? String(kRow.node?.id || '')
+        : String(kRow.fromNodeId || '');
+      if (!targetNodeId || kStartNodeId === targetNodeId) {
+        receiverIdx = k;
+        intoBottom = false;
+        break;
+      }
+    }
+
+    if (receiverIdx === -1 && targetNodeId) {
+      for (let k = meta.lastOwnIdx + 1; k < rows.length; k++) {
+        const kRow = rows[k];
+        if (!isEligibleTarget(kRow)) continue;
+        if (kRow.kind !== 'segment') continue;
+        if (endRow.side && kRow.side && endRow.side !== kRow.side) continue;
+        if (String(kRow.toNodeId || '') === targetNodeId) {
+          receiverIdx = k;
+          intoBottom = true;
+          break;
+        }
+      }
+    }
+
+    // Check whether a root branch re-joins an earlier stop on the same main segment
+    // before the immediately following sibling branch splits from a later stop on it.
+    let stoppedBeforeSibling = false;
+    const nextRow = meta.lastOwnIdx + 1 < rows.length ? rows[meta.lastOwnIdx + 1] : null;
+    if (
+      nextRow &&
+      nextRow.branchId &&
+      String(nextRow.branchId) !== meta.id &&
+      !br.parentBranchId &&
+      !nextRow.branch?.parentBranchId &&
+      br.segIdx !== undefined &&
+      br.segIdx === nextRow.branch?.segIdx &&
+      br.targetStopId &&
+      nextRow.branch?.startAfterStopId &&
+      br.targetType !== 'bottom_arc'
+    ) {
+      const hostSeg = props.segments?.[br.segIdx];
+      const mIdx = (hostSeg?.stops || []).findIndex(st => String(st.id) === String(br.targetStopId));
+      const sIdx = (hostSeg?.stops || []).findIndex(st => String(st.id) === String(nextRow.branch.startAfterStopId));
+      if (mIdx !== -1 && sIdx !== -1 && mIdx <= sIdx) {
+        stoppedBeforeSibling = true;
+      }
+    }
+
+    meta.mergeReceiverIdx = stoppedBeforeSibling ? -1 : receiverIdx;
+    meta.mergeIntoBottom = stoppedBeforeSibling ? false : intoBottom;
+    meta.stoppedBeforeSibling = stoppedBeforeSibling;
+    meta.spanEndIdx = meta.mergeReceiverIdx !== -1
+      ? (meta.mergeIntoBottom ? meta.mergeReceiverIdx + 1 : meta.mergeReceiverIdx)
+      : meta.subtreeEndIdx + 1;
+  });
+
+  const occupiedByRow = rows.map(() => new Set([0]));
+  const branchColById = new Map();
+  const structuralColOwner = rows.map(() => new Map());
+
+  const allocateTree = (parentId, parentCol) => {
+    const kids = branchesInOrder.filter(b => b.parentId === parentId);
+    for (let i = kids.length - 1; i >= 0; i--) {
+      const b = kids[i];
+      let c = parentCol + 1;
+      const limit = Math.min(rows.length, Math.max(b.startIdx + 1, b.spanEndIdx));
+      while (true) {
+        let clash = false;
+        for (let r = b.startIdx; r < limit; r++) {
+          if (occupiedByRow[r].has(c)) { clash = true; break; }
+        }
+        if (!clash) break;
+        c++;
+      }
+      branchColById.set(b.id, c);
+      for (let r = b.startIdx; r < limit; r++) {
+        occupiedByRow[r].add(c);
+      }
+      const subEnd = Math.min(rows.length - 1, b.subtreeEndIdx);
+      for (let r = b.startIdx; r <= subEnd; r++) {
+        structuralColOwner[r].set(c, b.id);
+      }
+      allocateTree(b.id, c);
+    }
+  };
+  allocateTree(null, 0);
+
+  const rowCols = rows.map(row => (row.branchId ? (branchColById.get(String(row.branchId)) ?? 0) : 0));
+  const rowForkFromCols = rows.map((row) => {
+    if (row.forkFromDepth === null || row.forkFromDepth === undefined) return null;
+    if (row.branch?.parentBranchId) {
+      return branchColById.get(String(row.branch.parentBranchId)) ?? 0;
+    }
+    return 0;
+  });
+
+  const hasRailBelow = (rIdx, col) => {
+    if (col === 0) {
+      for (let k = rIdx + 1; k < rows.length; k++) {
+        if (rowCols[k] === 0 || rowForkFromCols[k] === 0) return true;
+      }
+      return false;
+    }
+    const ownerId = structuralColOwner[rIdx]?.get(col);
+    if (!ownerId) return false;
+    for (let k = rIdx + 1; k < rows.length; k++) {
+      if (structuralColOwner[k]?.get(col) !== ownerId) break;
+      if ((rowCols[k] === col && String(rows[k].branchId) === ownerId) || rowForkFromCols[k] === col) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  const findHostRowIdxAbove = (rIdx, col) => {
+    if (col === 0) {
+      for (let p = rIdx - 1; p >= 0; p--) {
+        if (rowCols[p] === 0) return p;
+      }
+      return -1;
+    }
+    const ownerId = structuralColOwner[rIdx]?.get(col);
+    if (!ownerId) return -1;
     for (let p = rIdx - 1; p >= 0; p--) {
-      const pr = rows[p];
-      const pd = Math.max(0, Number(pr.depth) || 0);
-      if (pd < col) break;
-      if (pd === col && (col === 0 || pr.branchId === ownerId)) return p;
+      if (structuralColOwner[p]?.get(col) !== ownerId) break;
+      if (rowCols[p] === col && String(rows[p].branchId) === ownerId) return p;
     }
     return -1;
   };
 
-  const findResumeRowIdxBelow = (rIdx, col, branchAncestors) => {
-    const ownerId = col > 0 ? branchAncestors?.[col - 1] : null;
+  const findResumeRowIdxBelow = (rIdx, col) => {
+    if (col === 0) {
+      for (let k = rIdx + 1; k < rows.length; k++) {
+        if (rowCols[k] === 0) return k;
+      }
+      return rows.length;
+    }
+    const ownerId = structuralColOwner[rIdx]?.get(col);
+    if (!ownerId) return rows.length;
     for (let k = rIdx + 1; k < rows.length; k++) {
-      const kr = rows[k];
-      const kd = Math.max(0, Number(kr.depth) || 0);
-      if (kd < col) return rows.length;
-      if (kd === col && (col === 0 || kr.branchId === ownerId)) return k;
+      if (structuralColOwner[k]?.get(col) !== ownerId) return rows.length;
+      if (rowCols[k] === col && String(rows[k].branchId) === ownerId) return k;
     }
     return rows.length;
   };
 
   const hasActiveForkInSpan = (startExclusiveIdx, endExclusiveIdx, col) => {
     for (let s = Math.max(0, startExclusiveIdx + 1); s < endExclusiveIdx; s++) {
-      if (rows[s]?.forkFromDepth === col && rowActive[s]) return true;
+      if (rowForkFromCols[s] === col && rowActive[s]) return true;
     }
     return false;
   };
 
-  // A vertical continuation on `col` carries active flow past `checkAfterIdx`
-  // only when flow enters `hostIdx` upstream AND still uses `col` below `checkAfterIdx`
-  // (either via `rowActive[resumeIdx]` or an active fork strictly below `checkAfterIdx`).
-  const isColContinuationFlowActive = (hostIdx, checkAfterIdx, resumeIdx, col) => {
-    if (hostIdx === -1) return false;
-    const hostNext = hostIdx + 1 < rows.length ? rows[hostIdx + 1] : null;
-    const hostForksImmediately = Boolean(hostNext && hostNext.forkFromDepth === col);
-    const upstreamActive = Boolean(
-      rowActive[hostIdx] || hasActiveForkInSpan(hostForksImmediately ? hostIdx + 1 : hostIdx, resumeIdx, col)
+  // Precompute whether an active upstream flow enters `rIdx` along its own column
+  // (from an adjacent active row, non-forking continuation, or incoming active merge).
+  const rowHasUpstreamActiveEntry = (rIdx) => {
+    if (rIdx < 0 || rIdx >= rows.length) return false;
+    const row = rows[rIdx];
+    const d = rowCols[rIdx];
+    const forkFromCol = rowForkFromCols[rIdx];
+    if (forkFromCol !== null && forkFromCol !== undefined) return false;
+    const prevRow = rIdx > 0 ? rows[rIdx - 1] : null;
+    const sameColPrev = Boolean(
+      prevRow &&
+      rowCols[rIdx - 1] === d &&
+      (d === 0 || prevRow.branchId === row.branchId)
     );
-    if (!upstreamActive) return false;
-    const downstreamResumes = resumeIdx < rows.length && Boolean(rowActive[resumeIdx]);
-    return downstreamResumes || hasActiveForkInSpan(checkAfterIdx, resumeIdx, col);
+    if (sameColPrev && rIdx > 0 && rowActive[rIdx - 1]) return true;
+    if (!sameColPrev && prevRow) {
+      const hostAbove = findHostRowIdxAbove(rIdx, d);
+      if (hostAbove !== -1 && rowActive[hostAbove]) return true;
+    }
+    const specs = incomingMergeSpecsByRow.get(rIdx) || [];
+    return specs.some(s => rowActive[s.rowIdx]);
   };
 
-  // Resolve exact merge spans (`fromIdx` branch ending -> downstream `toIdx` node row)
+  // A vertical continuation on `col` carries active flow past `checkAfterIdx`
+  // when the host segment is active (continuing to `resumeIdx` or a fork) OR
+  // when an active upstream flow entered a disabled host segment purely in
+  // transit to an active fork strictly below `checkAfterIdx`.
+  const isColContinuationFlowActive = (hostIdx, checkAfterIdx, resumeIdx, col) => {
+    if (hostIdx === -1) return false;
+    if (rowActive[hostIdx]) {
+      const downstreamResumes = resumeIdx < rows.length && Boolean(rowActive[resumeIdx]);
+      return downstreamResumes || hasActiveForkInSpan(checkAfterIdx, resumeIdx, col);
+    }
+    return rowHasUpstreamActiveEntry(hostIdx) && hasActiveForkInSpan(checkAfterIdx, resumeIdx, col);
+  };
+
+  // Resolve exact merge spans (`lastSegIdx` branch ending -> downstream `mergeReceiverIdx` node row)
   const incomingMergeSpecsByRow = new Map();
   const passThroughMergeColsByRow = new Map();
   const mergeStemByRow = new Map();
   const outgoingSiblingMergeByRow = new Set();
 
-  rows.forEach((row, rIdx) => {
-    const d = Math.max(0, Number(row.depth) || 0);
+  branchesInOrder.forEach((meta) => {
+    const rIdx = meta.lastSegIdx;
+    if (rIdx === -1) return;
+    const row = rows[rIdx];
+    const d = rowCols[rIdx];
     if (d === 0 || row.kind !== 'segment' || !row.isBranch || !row.branch?.finished) return;
-    const nextRow = rIdx < rows.length - 1 ? rows[rIdx + 1] : null;
-    const sameColNext = Boolean(
-      nextRow &&
-      nextRow.depth === d &&
-      nextRow.branchId === row.branchId
-    );
-    if (sameColNext || hasRailBelow(rIdx, d)) return;
-
-    const targetNodeId = row.toNodeId ? String(row.toNodeId) : null;
-    let mergeReceiverIdx = -1;
-    let blockedBySiblingCol = false;
-
-    for (let k = rIdx + 1; k < rows.length; k++) {
-      const kRow = rows[k];
-      const kDepth = Math.max(0, Number(kRow.depth) || 0);
-      if (kDepth >= d) {
-        blockedBySiblingCol = true;
-        break;
-      }
-      if (kRow.forkFromDepth !== null && kRow.forkFromDepth !== undefined) {
-        continue;
-      }
-      const kEligibleCol = kDepth === 0 || (row.branchAncestors || []).includes(kRow.branchId);
-      if (!kEligibleCol) continue;
-      const kStartNodeId = kRow.kind === 'terminus_rest'
-        ? String(kRow.node?.id || '')
-        : String(kRow.fromNodeId || '');
-      if (!targetNodeId || kStartNodeId === targetNodeId) {
-        mergeReceiverIdx = k;
-        break;
-      }
-    }
+    if (hasRailBelow(rIdx, d)) return;
 
     const spanVis = pickSecondaryVis(rowActive[rIdx]);
+    const mergeReceiverIdx = meta.mergeReceiverIdx;
 
     if (mergeReceiverIdx !== -1) {
       const receiverRow = rows[mergeReceiverIdx];
-      const toDepth = Math.max(0, Number(receiverRow.depth) || 0);
+      const toDepth = rowCols[mergeReceiverIdx];
       const fromCx = getRailCenterX(d);
       const fromHalf = getRailBarWidth(d) / 2;
       const toCx = getRailCenterX(toDepth);
       const toHalf = getRailBarWidth(toDepth) / 2;
+      const intoBottom = Boolean(meta.mergeIntoBottom);
 
       mergeStemByRow.set(rIdx, {
-        bottomPx: mergeReceiverIdx > rIdx + 1 ? 0 : 18,
+        bottomPx: (intoBottom || mergeReceiverIdx > rIdx + 1) ? 0 : 18,
         vis: spanVis
       });
 
       for (let m = rIdx + 1; m < mergeReceiverIdx; m++) {
         if (!passThroughMergeColsByRow.has(m)) passThroughMergeColsByRow.set(m, []);
         const existingCols = passThroughMergeColsByRow.get(m);
-        const railBottomPx = (m === mergeReceiverIdx - 1) ? 18 : 0;
+        const railBottomPx = (!intoBottom && m === mergeReceiverIdx - 1) ? 18 : 0;
         const already = existingCols.find(item => item.col === d);
         if (!already) {
           existingCols.push({
@@ -3035,80 +3194,129 @@ const renderedRowRails = computed(() => {
         fromHalf,
         toCx,
         toHalf,
-        vis: spanVis
+        vis: spanVis,
+        mergeIntoBottom: intoBottom
       });
-    } else if (blockedBySiblingCol && nextRow) {
+    } else if (meta.stoppedBeforeSibling && rIdx + 1 < rows.length) {
       outgoingSiblingMergeByRow.add(rIdx);
     }
   });
 
+  const getBottomEndYForRow = (rIdx) => {
+    const row = rows[rIdx];
+    const rowCol = rowCols[rIdx];
+    const barRadius = getRailBarWidth(rowCol) / 2;
+    const rowExpanded = row.kind === 'segment' && expandedStopKeys.value.has(row.rowKey);
+    const h = Math.max(42, Number(rowHeights.value[row.rowKey]) || 42);
+    if (rowExpanded) {
+      const expandedBottomPx = Math.max(8, 19 - barRadius);
+      return Math.max(28, h - (expandedBottomPx + barRadius));
+    }
+    return Math.max(34, h - 8);
+  };
+
   const incomingMergeCurvesByRow = new Map();
   incomingMergeSpecsByRow.forEach((specs, targetIdx) => {
     const sorted = [...specs].sort((a, b) => Math.abs(b.fromCx - b.toCx) - Math.abs(a.fromCx - a.toCx));
+    const topSpecs = sorted.filter(s => !s.mergeIntoBottom);
+    const bottomSpecs = sorted.filter(s => s.mergeIntoBottom);
+
     const cascadeInnerBySpec = new Map();
-    sorted.forEach((spec) => {
-      const innerSpec = sorted.find(
-        s => s.fromCol === spec.fromCol - 1 && s.toDepth === spec.toDepth && s.rowIdx === targetIdx - 1
+    topSpecs.forEach((spec) => {
+      const innerSpec = topSpecs.find(
+        s => s.fromCol === spec.fromCol - 1 && s.toDepth === spec.toDepth
       );
       if (innerSpec) {
         cascadeInnerBySpec.set(spec, innerSpec);
         const aboveCols = passThroughMergeColsByRow.get(targetIdx - 1) || [];
         const entry = aboveCols.find(c => c.col === spec.fromCol);
         if (entry) entry.bottomPx = 28;
+        if (spec.rowIdx === targetIdx - 1) {
+          const stemEntry = mergeStemByRow.get(spec.rowIdx);
+          if (stemEntry) stemEntry.bottomPx = 28;
+        }
       }
     });
 
     const cascadeInnerSet = new Set(cascadeInnerBySpec.values());
-    const nonCascade = sorted.filter(spec => !cascadeInnerBySpec.has(spec));
+    const nonCascade = topSpecs.filter(spec => !cascadeInnerBySpec.has(spec));
     const nonCascadeTotal = nonCascade.length;
 
-    incomingMergeCurvesByRow.set(
-      targetIdx,
-      sorted.map((spec) => {
-        const innerSpec = cascadeInnerBySpec.get(spec);
-        if (innerSpec) {
-          const geom = buildCascadeMergeGeometry(spec.fromCx, spec.fromHalf, innerSpec.fromCx, innerSpec.fromHalf, spec.toCx, spec.toHalf);
-          return {
-            svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
-            path: geom.path,
-            corePath: geom.corePath,
-            color: spec.vis.color,
-            opacity: spec.vis.opacity,
-            zClass: spec.vis.zClass
-          };
-        }
-        if (cascadeInnerSet.has(spec)) {
-          const geom = buildStraightMergeGeometry(spec.fromCx, spec.fromHalf, -20, -18, spec.toCx, 21, 4);
-          return {
-            svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
-            path: geom.path,
-            corePath: geom.corePath,
-            color: spec.vis.color,
-            opacity: spec.vis.opacity,
-            zClass: spec.vis.zClass
-          };
-        }
-        const ncIdx = nonCascade.indexOf(spec);
-        const rank = nonCascadeTotal - 1 - ncIdx;
-        const frac = nonCascadeTotal > 1 ? rank / (nonCascadeTotal - 1) : 0.5;
-        const laneYEnd = nonCascadeTotal > 1 ? Math.round(15 + frac * 6) : 21;
-        const k1 = nonCascadeTotal > 1 ? 0.40 + frac * 0.16 : 0.48;
-        const k2 = nonCascadeTotal > 1 ? 0.56 - frac * 0.14 : 0.48;
-        const geom = buildMergeRibbonGeometry(spec.fromCx, spec.fromHalf, -18, spec.toCx, spec.toHalf, laneYEnd, k1, k2, 21);
+    const curves = topSpecs.map((spec) => {
+      const innerSpec = cascadeInnerBySpec.get(spec);
+      if (innerSpec) {
+        const geom = buildCascadeMergeGeometry(spec.fromCx, spec.fromHalf, innerSpec.fromCx, innerSpec.fromHalf, spec.toCx, spec.toHalf);
         return {
           svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
+          svgHeight: 25,
+          mergeIntoBottom: false,
+          fromCol: spec.fromCol,
           path: geom.path,
           corePath: geom.corePath,
           color: spec.vis.color,
           opacity: spec.vis.opacity,
           zClass: spec.vis.zClass
         };
-      })
-    );
+      }
+      if (cascadeInnerSet.has(spec)) {
+        const geom = buildStraightMergeGeometry(spec.fromCx, spec.fromHalf, -20, -18, spec.toCx, 21, 4);
+        return {
+          svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
+          svgHeight: 25,
+          mergeIntoBottom: false,
+          fromCol: spec.fromCol,
+          path: geom.path,
+          corePath: geom.corePath,
+          color: spec.vis.color,
+          opacity: spec.vis.opacity,
+          zClass: spec.vis.zClass
+        };
+      }
+      const ncIdx = nonCascade.indexOf(spec);
+      const rank = nonCascadeTotal - 1 - ncIdx;
+      const frac = nonCascadeTotal > 1 ? rank / (nonCascadeTotal - 1) : 0.5;
+      const laneYEnd = nonCascadeTotal > 1 ? Math.round(15 + frac * 6) : 21;
+      const k1 = nonCascadeTotal > 1 ? 0.40 + frac * 0.16 : 0.48;
+      const k2 = nonCascadeTotal > 1 ? 0.56 - frac * 0.14 : 0.48;
+      const geom = buildMergeRibbonGeometry(spec.fromCx, spec.fromHalf, -18, spec.toCx, spec.toHalf, laneYEnd, k1, k2, 21);
+      return {
+        svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
+        svgHeight: 25,
+        mergeIntoBottom: false,
+        fromCol: spec.fromCol,
+        path: geom.path,
+        corePath: geom.corePath,
+        color: spec.vis.color,
+        opacity: spec.vis.opacity,
+        zClass: spec.vis.zClass
+      };
+    });
+
+    if (bottomSpecs.length > 0) {
+      const bottomEndY = getBottomEndYForRow(targetIdx);
+      bottomSpecs.forEach((spec) => {
+        const dCorner = Math.abs(spec.fromCx - spec.toCx) > 20 ? 8 : 6;
+        const geom = buildStraightMergeGeometry(spec.fromCx, spec.fromHalf, -1, 0, spec.toCx, bottomEndY, dCorner);
+        curves.push({
+          svgWidth: Math.max(spec.fromCx, spec.toCx) + 12,
+          svgHeight: bottomEndY + Math.ceil(spec.fromHalf) + 4,
+          mergeIntoBottom: true,
+          fromCol: spec.fromCol,
+          path: geom.path,
+          corePath: geom.corePath,
+          color: spec.vis.color,
+          opacity: spec.vis.opacity,
+          zClass: spec.vis.zClass
+        });
+      });
+    }
+
+    incomingMergeCurvesByRow.set(targetIdx, curves);
   });
 
   return rows.map((row, rIdx) => {
-    const d = Math.max(0, Number(row.depth) || 0);
+    const d = rowCols[rIdx];
+    const forkFromCol = rowForkFromCols[rIdx];
     const prevRow = rIdx > 0 ? rows[rIdx - 1] : null;
     const cx = getRailCenterX(d);
     const barWidth = getRailBarWidth(d);
@@ -3120,8 +3328,8 @@ const renderedRowRails = computed(() => {
     for (let a = 0; a < d; a++) {
       if (hasRailBelow(rIdx, a)) {
         const ancWidth = getRailBarWidth(a);
-        const hostIdx = findHostRowIdxAbove(rIdx, a, row.branchAncestors);
-        const resumeIdx = findResumeRowIdxBelow(rIdx, a, row.branchAncestors);
+        const hostIdx = findHostRowIdxAbove(rIdx, a);
+        const resumeIdx = findResumeRowIdxBelow(rIdx, a);
         const ancActive = isColContinuationFlowActive(hostIdx, rIdx, resumeIdx, a);
         const ancVis = pickSecondaryVis(ancActive);
         passThroughCols.push({
@@ -3139,16 +3347,16 @@ const renderedRowRails = computed(() => {
     );
 
     const forkVis = pickPrimaryVis(rowActive[rIdx]);
-    const forkCurve = row.forkFromDepth !== null && row.forkFromDepth !== undefined
+    const forkCurve = forkFromCol !== null && forkFromCol !== undefined
       ? (() => {
-          const parentCol = Math.max(0, Number(row.forkFromDepth) || 0);
+          const parentCol = forkFromCol;
           const parentCx = getRailCenterX(parentCol);
           const parentHalf = getRailBarWidth(parentCol) / 2;
           const childHalf = barWidth / 2;
           const directlyBelowParent = Boolean(
             prevRow &&
             prevRow.kind === 'segment' &&
-            prevRow.depth === row.forkFromDepth
+            rowCols[rIdx - 1] === forkFromCol
           );
           const path = directlyBelowParent
             ? `M ${parentCx + parentHalf} -19 L ${parentCx + parentHalf} -18 C ${parentCx + parentHalf} -5, ${cx + childHalf} -2, ${cx + childHalf} 21 L ${cx - childHalf} 21 C ${cx - childHalf} 2, ${parentCx - parentHalf} 0, ${parentCx - parentHalf} -18 L ${parentCx - parentHalf} -19 Z`
@@ -3170,16 +3378,11 @@ const renderedRowRails = computed(() => {
 
     const sameColPrev = Boolean(
       prevRow &&
-      prevRow.depth === d &&
+      rowCols[rIdx - 1] === d &&
       (d === 0 || prevRow.branchId === row.branchId)
     );
-    const continuesFromAboveRail = Boolean(
-      prevRow &&
-      !forkCurve &&
-      !sameColPrev &&
-      (d === 0 || prevRow.branchAncestors?.[d - 1] === row.branchAncestors?.[d - 1])
-    );
-    const hostAboveIdx = continuesFromAboveRail ? findHostRowIdxAbove(rIdx, d, row.branchAncestors) : -1;
+    const hostAboveIdx = (!forkCurve && !sameColPrev && prevRow) ? findHostRowIdxAbove(rIdx, d) : -1;
+    const continuesFromAboveRail = Boolean(hostAboveIdx !== -1);
     const continuesFromAboveVis = pickSecondaryVis(
       continuesFromAboveRail && isColContinuationFlowActive(hostAboveIdx, Math.max(hostAboveIdx, rIdx - 1), rIdx, d)
     );
@@ -3187,34 +3390,36 @@ const renderedRowRails = computed(() => {
     const nextRow = rIdx < rows.length - 1 ? rows[rIdx + 1] : null;
     const sameColNext = Boolean(
       nextRow &&
-      nextRow.depth === d &&
+      rowCols[rIdx + 1] === d &&
       (d === 0 || nextRow.branchId === row.branchId)
     );
     const hasOwnContinuationBelow = hasRailBelow(rIdx, d);
     const continuesBelowRail = Boolean(!sameColNext && hasOwnContinuationBelow);
-    const resumeBelowIdx = continuesBelowRail ? findResumeRowIdxBelow(rIdx, d, row.branchAncestors) : rows.length;
+    const resumeBelowIdx = continuesBelowRail ? findResumeRowIdxBelow(rIdx, d) : rows.length;
     const forksBelow = Boolean(
       !sameColNext &&
       nextRow &&
-      nextRow.forkFromDepth === d &&
+      rowForkFromCols[rIdx + 1] === d &&
       row.kind === 'segment'
     );
     const siblingForkCheckStart = forksBelow ? rIdx + 1 : rIdx;
-    const hasSiblingForkActiveBelow = continuesBelowRail && hasActiveForkInSpan(siblingForkCheckStart, resumeBelowIdx, d);
     const continuesBelowVis = pickSecondaryVis(
       continuesBelowRail && isColContinuationFlowActive(rIdx, siblingForkCheckStart, resumeBelowIdx, d)
     );
     const topPx = (sameColPrev && !forkCurve) ? 0 : dotTopAnchor;
 
     const incomingMergeCurves = incomingMergeCurvesByRow.get(rIdx) || [];
+    const hasBottomEndMerge = incomingMergeCurves.some(c => c.mergeIntoBottom);
 
-    const mergeTargetCol = outgoingSiblingMergeByRow.has(rIdx) ? getMergeTargetCol(row) : null;
+    const mergeTargetCol = outgoingSiblingMergeByRow.has(rIdx) && row.branch?.parentBranchId
+      ? (branchColById.get(String(row.branch.parentBranchId)) ?? 0)
+      : (outgoingSiblingMergeByRow.has(rIdx) ? 0 : null);
     const outgoingMergeVis = pickSecondaryVis(rowActive[rIdx]);
     const outgoingMergeCurve = (mergeTargetCol !== null && nextRow)
       ? (() => {
           const h = Math.max(42, Number(rowHeights.value[row.rowKey]) || 42);
           const yStart = Math.max(21, h - 18);
-          const yEnd = h + 1;
+          const yEnd = h - 1;
           const targetCx = getRailCenterX(mergeTargetCol);
           const targetHalf = getRailBarWidth(mergeTargetCol) / 2;
           const geom = buildMergeRibbonGeometry(cx, barWidth / 2, yStart, targetCx, targetHalf, yEnd);
@@ -3236,9 +3441,15 @@ const renderedRowRails = computed(() => {
     const paleMergeStemBottomPx = mergeStemEntry ? mergeStemEntry.bottomPx : 18;
     const paleMergeStemVis = mergeStemEntry ? mergeStemEntry.vis : outgoingMergeVis;
 
+    const hasUpstreamEntryIntoRow = Boolean(
+      (sameColPrev && rIdx > 0 && rowActive[rIdx - 1])
+      || (continuesFromAboveRail && isColContinuationFlowActive(hostAboveIdx, Math.max(hostAboveIdx, rIdx - 1), rIdx, d))
+      || incomingMergeCurves.some(c => c.color === activeVis.color)
+    );
+    const hasForkTransitBelow = (forksBelow && Boolean(nextRow && rowActive[rIdx + 1]))
+      || (continuesBelowRail && hasActiveForkInSpan(siblingForkCheckStart, resumeBelowIdx, d));
     const selfStripeActive = rowActive[rIdx]
-      || Boolean(forksBelow && nextRow && rowActive[rIdx + 1])
-      || hasSiblingForkActiveBelow;
+      || (hasUpstreamEntryIntoRow && hasForkTransitBelow);
     const activeStripeVis = pickPrimaryVis(selfStripeActive);
 
     let bottomPx = null;
@@ -3252,6 +3463,10 @@ const renderedRowRails = computed(() => {
     } else if (rowExpanded) {
       bottomPx = Math.max(8, 19 - barRadius);
       roundBottom = true;
+    } else if (hasBottomEndMerge) {
+      const bottomEndY = getBottomEndYForRow(rIdx);
+      heightPx = Math.max(barWidth, bottomEndY + barRadius - topPx);
+      roundBottom = true;
     } else {
       heightPx = Math.max(barWidth, 21 + barRadius - topPx);
       roundBottom = true;
@@ -3260,7 +3475,8 @@ const renderedRowRails = computed(() => {
     const maxRailCol = Math.max(
       d,
       ...passThroughCols.map(item => item.col),
-      ...passThroughMergeCols.map(item => item.col)
+      ...passThroughMergeCols.map(item => item.col),
+      ...incomingMergeCurves.filter(c => c.mergeIntoBottom).map(c => c.fromCol)
     );
     const dimmedContent = isPreviewMode && !rowActive[rIdx];
     const dimmedDotBorder = dimmedContent && !selfStripeActive;

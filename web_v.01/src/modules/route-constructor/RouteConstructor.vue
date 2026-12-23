@@ -160,6 +160,7 @@ const routeLetter        = ref('А');
 const routeColor         = ref('#1D43EF');
 const routeTransportType = ref('trolleybus'); // 'trolleybus' | 'bus'
 const showCreateWizard   = ref(isCreatingNew.value);
+const isTableViewOpen    = ref(false);
 const selectedWorkMode   = ref(1);
 const workModes = computed(() => workModesStore.workModes);
 // Лічильники випусків { [workModeId]: кількість } — будуються за поточним списком режимів
@@ -814,6 +815,7 @@ function handleWizardCreate(wizardData) {
   clearHistory();
 
   showCreateWizard.value = false;
+  isTableViewOpen.value = wizardData.initialView === 'table';
 
   nextTick(() => {
     canvasRef.value?.resetView(true);
@@ -828,6 +830,7 @@ function handleWizardCancel() {
 function initStateForCurrentRoute() {
   if (isCreatingNew.value) {
     showCreateWizard.value = true;
+    isTableViewOpen.value = false;
     routeTransportType.value = 'trolleybus';
     routeNumber.value = '1';
     routeLetter.value = 'А';
@@ -1603,7 +1606,6 @@ const depotCount = computed(() => {
   return endNodes.value.filter(n => isDepotAllowedForPeriod(n.id)).length;
 });
 
-const isTableViewOpen = ref(false);
 const TABLE_SCALE_MIN = 0.7;
 const TABLE_SCALE_MAX = 1.5;
 const TABLE_SCALE_STEP = 0.1;

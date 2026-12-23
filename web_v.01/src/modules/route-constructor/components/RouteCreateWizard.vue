@@ -287,14 +287,114 @@
               </div>
             </div>
           </div>
+
+          <!-- ════════════════════════════════════════
+               STEP 5: INITIAL WORKSPACE (Schema vs Table)
+          ════════════════════════════════════════ -->
+          <div v-else-if="currentStep === 5" key="step5" class="w-full flex items-center justify-center gap-4">
+            <!-- Start from Schema Card -->
+            <div @click="form.initialView = 'canvas'"
+                 @dblclick="form.initialView = 'canvas'; handleFinish()"
+                 class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
+                 :class="form.initialView === 'canvas'
+                   ? 'bg-white shadow-sm border-blue-500'
+                   : 'bg-[#f4f4f6] border-transparent hover:bg-gray-200/60'">
+              <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
+                Почати<br />зі схеми
+              </div>
+
+              <!-- Schematic mini loop icon (elongated vertical route track) -->
+              <svg width="112" height="82" viewBox="0 0 112 82" fill="none" class="my-auto overflow-visible">
+                <rect x="36" y="8" width="40" height="66" rx="20"
+                      :stroke="form.initialView === 'canvas' ? form.color : '#1c1c1e'"
+                      stroke-width="5"
+                      class="transition-colors duration-200" />
+                <rect v-if="form.transportType === 'bus'" x="36" y="8" width="40" height="66" rx="20"
+                      stroke="#ffffff" stroke-width="1.8" />
+                <circle cx="56" cy="8" r="5.5" fill="white"
+                        stroke="#111827"
+                        stroke-width="3" />
+                <circle cx="56" cy="74" r="5.5" fill="white"
+                        stroke="#111827"
+                        stroke-width="3" />
+                <circle cx="76" cy="41" r="3.2" fill="white"
+                        :stroke="form.initialView === 'canvas' ? form.color : '#1c1c1e'"
+                        stroke-width="2.3"
+                        class="transition-colors duration-200" />
+              </svg>
+
+              <button type="button"
+                      @click.stop="form.initialView === 'canvas' ? handleFinish() : (form.initialView = 'canvas')"
+                      class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
+                      :class="form.initialView === 'canvas'
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
+                        : 'bg-[#d1d1d6] text-gray-600 hover:bg-gray-300'">
+                <span>{{ form.initialView === 'canvas' ? 'Обрано ✓' : 'Обрати' }}</span>
+              </button>
+            </div>
+
+            <!-- Start from Table Card -->
+            <div @click="form.initialView = 'table'"
+                 @dblclick="form.initialView = 'table'; handleFinish()"
+                 class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
+                 :class="form.initialView === 'table'
+                   ? 'bg-white shadow-sm border-blue-500'
+                   : 'bg-[#f4f4f6] border-transparent hover:bg-gray-200/60'">
+              <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
+                Почати<br />з таблиці
+              </div>
+
+              <!-- Table view mini schematic -->
+              <svg width="124" height="72" viewBox="0 0 124 72" fill="none" class="my-auto overflow-visible">
+                <!-- Left spine deck -->
+                <rect x="10" y="9" width="52" height="54" rx="10" fill="white" stroke="#d1d5db" stroke-width="1.5" />
+                <line x1="10" y1="27" x2="62" y2="27" stroke="#e5e7eb" stroke-width="1.2" />
+                <line x1="10" y1="45" x2="62" y2="45" stroke="#e5e7eb" stroke-width="1.2" />
+                <!-- Spine rail & dots -->
+                <line x1="21" y1="18" x2="21" y2="54"
+                      :stroke="form.initialView === 'table' ? form.color : '#1c1c1e'"
+                      stroke-width="4" stroke-linecap="round"
+                      class="transition-colors duration-200" />
+                <circle cx="21" cy="18" r="3" fill="white" stroke="#111827" stroke-width="1.8" />
+                <circle cx="21" cy="36" r="2.2" fill="white"
+                        :stroke="form.initialView === 'table' ? form.color : '#1c1c1e'"
+                        stroke-width="1.5" />
+                <circle cx="21" cy="54" r="3" fill="white" stroke="#111827" stroke-width="1.8" />
+                <!-- Mini row labels -->
+                <rect x="29" y="16" width="24" height="4" rx="2" fill="#d1d5db" />
+                <rect x="29" y="34" width="20" height="4" rx="2" fill="#d1d5db" />
+                <rect x="29" y="52" width="25" height="4" rx="2" fill="#d1d5db" />
+                <!-- Right intervals grid -->
+                <rect x="68" y="9" width="46" height="54" rx="10" fill="white" stroke="#d1d5db" stroke-width="1.5" />
+                <line x1="91" y1="9" x2="91" y2="63" stroke="#e5e7eb" stroke-width="1.2" />
+                <line x1="68" y1="27" x2="114" y2="27" stroke="#e5e7eb" stroke-width="1.2" />
+                <line x1="68" y1="45" x2="114" y2="45" stroke="#e5e7eb" stroke-width="1.2" />
+                <rect x="74" y="15.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
+                <rect x="97" y="15.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
+                <rect x="74" y="33.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
+                <rect x="97" y="33.5" width="11" height="5" rx="2.5" fill="#d1d5db" />
+                <rect x="74" y="51.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
+                <rect x="97" y="51.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
+              </svg>
+
+              <button type="button"
+                      @click.stop="form.initialView === 'table' ? handleFinish() : (form.initialView = 'table')"
+                      class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
+                      :class="form.initialView === 'table'
+                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
+                        : 'bg-[#d1d1d6] text-gray-600 hover:bg-gray-300'">
+                <span>{{ form.initialView === 'table' ? 'Обрано ✓' : 'Обрати' }}</span>
+              </button>
+            </div>
+          </div>
         </transition>
       </div>
 
       <!-- ════════════════════════════════════════
-           PAGINATION DOTS (4 Steps, matching screenshots)
+           PAGINATION DOTS (5 Steps)
       ════════════════════════════════════════ -->
       <div class="flex items-center justify-center gap-1.5 mt-8">
-        <button v-for="s in 4" :key="s"
+        <button v-for="s in TOTAL_STEPS" :key="s"
                 type="button"
                 @click="goToStep(s)"
                 class="transition-all duration-400 ease-out cursor-pointer"
@@ -304,7 +404,7 @@
                 :title="`Крок ${s}`" />
       </div>
 
-      <!-- Action Navigation Row (Steps 2, 3, 4) with smooth fade -->
+      <!-- Action Navigation Row (Steps 2..5) with smooth fade -->
       <div class="min-h-[44px] mt-4 flex items-center justify-center w-full">
         <transition name="wizard-actions" mode="out-in">
           <div v-if="currentStep > 1" class="flex items-center justify-center gap-4 w-full">
@@ -314,8 +414,8 @@
               ← Назад
             </button>
 
-            <!-- Next button for Step 2 & 3 -->
-            <button v-if="currentStep < 4"
+            <!-- Next button for Steps 2..4 -->
+            <button v-if="currentStep < TOTAL_STEPS"
                     type="button"
                     @click="handleNext"
                     class="text-xs font-bold text-gray-700 hover:text-black bg-gray-100 hover:bg-gray-200/80 px-5 py-2 rounded-full transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95">
@@ -323,13 +423,13 @@
               <span>→</span>
             </button>
 
-            <!-- Final Submit button for Step 4 -->
+            <!-- Final Submit button for Step 5 -->
             <button v-else
                     type="button"
                     @click="handleFinish"
                     class="text-xs font-bold text-white px-5 py-2 rounded-full shadow-xs hover:opacity-95 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-1.5"
                     :style="{ backgroundColor: form.color }">
-              <span>Створити схему</span>
+              <span>{{ form.initialView === 'table' ? 'Почати з таблиці' : 'Почати зі схеми' }}</span>
               <span>✓</span>
             </button>
           </div>
@@ -346,6 +446,7 @@ import { isColorUnreadableOnWhite } from '../utils/colorContrast.js';
 
 const emit = defineEmits(['create', 'cancel']);
 
+const TOTAL_STEPS = 5;
 const currentStep = ref(1);
 const slideDirection = ref('forward');
 
@@ -353,14 +454,16 @@ const stepTitles = [
   'Тип транспорту',
   'Номер та колір маршруту',
   'Часовий діапазон',
-  'Кінцеві станції'
+  'Кінцеві станції',
+  'З чого почати'
 ];
 
 const stepSubtitles = [
   'Оберіть вид рухомого складу для створення схеми',
   'Задайте числовий номер, літеру та фірмовий колір',
   'Вкажіть межі першого часового проміжку доби',
-  'Оберіть конфігурацію кінцевих точок та їх назви'
+  'Оберіть конфігурацію кінцевих точок та їх назви',
+  'Оберіть початковий вигляд для роботи з маршрутом'
 ];
 
 const presetColors = [
@@ -386,7 +489,8 @@ const form = reactive({
   travelTime: 40,
   terminiCount: 2,
   terminus1Name: 'Кінцева 1',
-  terminus2Name: 'Кінцева 2'
+  terminus2Name: 'Кінцева 2',
+  initialView: 'canvas'
 });
 
 const isCustomColor = computed(() => {
@@ -419,7 +523,7 @@ function handleBack() {
 function handleNext() {
   if (currentStep.value === 1) {
     confirmStep1();
-  } else if (currentStep.value < 4) {
+  } else if (currentStep.value < TOTAL_STEPS) {
     slideDirection.value = 'forward';
     currentStep.value++;
   } else {
@@ -432,7 +536,7 @@ function handleFinish() {
 }
 
 function goToStep(s) {
-  if (s >= 1 && s <= 4 && s !== currentStep.value) {
+  if (s >= 1 && s <= TOTAL_STEPS && s !== currentStep.value) {
     slideDirection.value = s > currentStep.value ? 'forward' : 'backward';
     currentStep.value = s;
   }
