@@ -152,10 +152,8 @@
                        :class="isCustomColor ? 'scale-110 ring-2 ring-offset-2 ring-gray-400' : 'hover:scale-105'"
                        :style="isCustomColor ? { backgroundColor: form.color } : { backgroundColor: '#f4f4f6' }"
                        title="Обрати власний колір">
-                  <svg width="15" height="17" viewBox="0 0 20 22" fill="none" xmlns="http://www.w3.org/2000/svg" class="transition-colors duration-200">
-                    <path d="M1.16244 20.0561C2.69174 21.5854 4.4847 21.603 5.98763 20.1001C7.03353 19.0542 8.12338 16.6372 8.94076 15.6176L10.7689 17.4546C11.5072 18.2016 12.4124 18.2016 13.1331 17.4809L14.2933 16.312C14.8734 15.7319 14.9876 15.0463 14.6185 14.4135L18.2572 10.7749C19.2855 9.74654 19.2591 8.51608 18.2132 7.47018L11.305 0.553185C10.2943 -0.457558 8.60678 -0.0444716 8.264 1.47604C7.56088 4.52584 7.42904 5.24654 6.62045 6.50338C6.04037 6.25729 5.42513 6.39791 4.89779 6.92525L3.73763 8.08541C3.01693 8.80611 3.01693 9.7026 3.764 10.4497L5.59213 12.2778C4.59017 13.0952 2.16439 14.185 1.11849 15.2309C-0.384436 16.7338 -0.375647 18.5268 1.16244 20.0561ZM12.597 9.88717C13.0277 10.3178 15.3392 9.07858 16.3412 7.99752L16.974 8.62154C17.3343 8.99068 17.3343 9.39498 16.9915 9.73775L13.5199 13.2182L7.89486 7.58443C8.88803 6.05514 9.0726 4.93893 9.77572 2.34615C9.8724 1.95943 10.1888 1.85397 10.4525 2.11764L14.5306 6.19576C14.3021 7.59322 13.5374 8.63033 12.6146 9.55318C12.5003 9.65865 12.5179 9.80807 12.597 9.88717ZM5.17025 9.05221L5.8558 8.38424C6.04916 8.19088 6.2601 8.18209 6.46224 8.38424L12.8343 14.7563C13.0277 14.9497 13.0277 15.1694 12.8255 15.3628L12.1663 16.0395C11.9642 16.2417 11.7445 16.2505 11.5423 16.0483L9.43295 13.9213C9.0726 13.561 8.5892 13.5962 8.17611 13.9917C7.49056 14.6684 6.29525 17.5424 4.89779 18.9399C4.09799 19.7485 3.13119 19.7397 2.29623 18.9223C1.47885 18.0874 1.47885 17.1118 2.27865 16.3208C3.6849 14.9233 6.55013 13.728 7.22689 13.0424C7.6224 12.6294 7.65756 12.146 7.2972 11.7856L5.17025 9.66744C4.97689 9.46529 4.97689 9.25436 5.17025 9.05221ZM3.57943 18.6938C4.15072 18.6938 4.61654 18.228 4.61654 17.6567C4.61654 17.0854 4.15072 16.6108 3.57943 16.6108C2.99935 16.6108 2.53353 17.0854 2.53353 17.6567C2.53353 18.228 2.99935 18.6938 3.57943 18.6938Z"
-                          :fill="isCustomColor && !isSelectedColorLowContrast ? '#ffffff' : '#1C1C1E'"/>
-                  </svg>
+                  <SvgIcon name="pipette" width="15" height="17" class="transition-colors duration-200"
+                           :class="isCustomColor && !isSelectedColorLowContrast ? 'text-white' : 'text-[#1C1C1E]'" />
                   <input type="color" v-model="form.color" class="opacity-0 absolute inset-0 cursor-pointer w-full h-full" />
                 </label>
               </div>
@@ -183,10 +181,7 @@
                          maxlength="5"
                          placeholder="06:00"
                          class="text-base font-bold text-gray-900 bg-transparent focus:outline-none w-full" />
-                  <svg class="w-4 h-4 text-gray-500 shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                  </svg>
+                  <SvgIcon name="clock" class="w-4 h-4 text-gray-500 shrink-0 ml-2" stroke-width="2" />
                 </div>
               </div>
 
@@ -201,10 +196,7 @@
                          maxlength="5"
                          placeholder="09:00"
                          class="text-base font-bold text-gray-900 bg-transparent focus:outline-none w-full" />
-                  <svg class="w-4 h-4 text-gray-500 shrink-0 ml-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                  </svg>
+                  <SvgIcon name="clock" class="w-4 h-4 text-gray-500 shrink-0 ml-2" stroke-width="2" />
                 </div>
               </div>
             </div>
@@ -225,10 +217,7 @@
                      : 'border-transparent bg-[#f4f4f6] hover:bg-gray-200/60'">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-base transition-colors duration-250"
                      :class="form.terminiCount === 2 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M7 16l-4-4m0 0l4-4m-4 4h18" />
-                    <path d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
+                  <SvgIcon name="swap-horizontal" class="w-5 h-5" />
                 </div>
                 <div class="flex-1">
                   <div class="flex items-center justify-between">
@@ -249,10 +238,7 @@
                      : 'border-transparent bg-[#f4f4f6] hover:bg-gray-200/60'">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-base transition-colors duration-250"
                      :class="form.terminiCount === 1 ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-600'">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
-                    <path d="M21 3v5h-5" />
-                  </svg>
+                  <SvgIcon name="refresh" class="w-5 h-5" />
                 </div>
                 <div class="flex-1">
                   <div class="flex items-center justify-between">
@@ -441,6 +427,7 @@
 </template>
 
 <script setup>
+import SvgIcon from '@/components/ui/SvgIcon.vue'
 import { ref, reactive, computed } from 'vue';
 import { isColorUnreadableOnWhite } from '../utils/colorContrast.js';
 

@@ -4121,10 +4121,7 @@ const hierarchicalBranches = computed(() => {
             <div class="my-1.5">
               <div class="w-14 h-14 rounded-xl flex items-center justify-center text-white shadow-lg diamond-rotate-once-180"
                    :style="{ backgroundColor: routeColor }">
-                <svg class="w-7 h-7 -rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M7 16V4m0 0L3 8m4-4l4 4" />
-                  <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
-                </svg>
+                <SvgIcon name="rotate-180" class="w-7 h-7 -rotate-45" stroke-width="2.2" />
               </div>
             </div>
             <div class="text-center">
@@ -4149,7 +4146,7 @@ const hierarchicalBranches = computed(() => {
               <button @click="configNormalMerge"
                       class="flex items-start gap-3 p-3 rounded-xl border-2 border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 text-left transition group">
                 <div class="w-8 h-8 rounded-lg bg-gray-100 group-hover:bg-blue-100 flex items-center justify-center text-gray-600 group-hover:text-blue-600 shrink-0 mt-0.5">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>
+                  <SvgIcon name="ban" class="w-4 h-4" />
                 </div>
                 <div>
                   <div class="text-xs font-bold text-gray-800 group-hover:text-blue-700">Нічого не робити (залишити порожньою)</div>
@@ -4160,7 +4157,7 @@ const hierarchicalBranches = computed(() => {
               <button @click="configAddMainLoopSegment"
                       class="flex items-start gap-3 p-3 rounded-xl border-2 border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 text-left transition group">
                 <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0 mt-0.5">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                  <SvgIcon name="plus" class="w-4 h-4" />
                 </div>
                 <div>
                   <div class="text-xs font-bold text-gray-800 group-hover:text-blue-700">Додати піли (зупинки та контрольні точки)</div>
@@ -4171,7 +4168,7 @@ const hierarchicalBranches = computed(() => {
               <button @click="configMakeControlNode"
                       class="flex items-start gap-3 p-3 rounded-xl border-2 border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 text-left transition group">
                 <div class="w-8 h-8 rounded-lg bg-gray-100 group-hover:bg-blue-100 flex items-center justify-center text-gray-600 group-hover:text-blue-600 shrink-0 mt-0.5">
-                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6"/></svg>
+                  <SvgIcon name="circle" class="w-4 h-4" />
                 </div>
                 <div>
                   <div class="text-xs font-bold text-gray-800 group-hover:text-blue-700">Зробити точку з'єднання контрольною</div>
@@ -4401,12 +4398,12 @@ const hierarchicalBranches = computed(() => {
                 <div class="flex items-center gap-1.5">
                   <button @click="performUndo" :disabled="!canUndo"
                           class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
+                    <SvgIcon name="undo" class="w-3 h-3" />
                     <span>Undo (Ctrl+Z)</span>
                   </button>
                   <button @click="performRedo" :disabled="!canRedo"
                           class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
-                    <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10h-10a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6" /></svg>
+                    <SvgIcon name="redo" class="w-3 h-3" />
                     <span>Redo (Ctrl+Y)</span>
                   </button>
                 </div>
@@ -4506,9 +4503,7 @@ const hierarchicalBranches = computed(() => {
             <button @click="canvasRef?.resetView(true)"
                     class="w-7 h-7 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 flex items-center justify-center text-gray-700 transition cursor-pointer"
                     title="Масштаб на перегляд всього маршруту">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M4 14h6v6m10-10h-6V4m0 6 7-7M10 14l-7 7"/>
-              </svg>
+              <SvgIcon name="fit-to-screen" class="w-3.5 h-3.5" stroke-width="2.2" />
             </button>
           </div>
         </div>
@@ -4520,7 +4515,7 @@ const hierarchicalBranches = computed(() => {
             <button @click="stepPeriod(-1)"
                     class="w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 transition cursor-pointer"
                     title="Попередній часовий проміжок">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              <SvgIcon name="chevron-left" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
             <span class="tabular-nums tracking-tight font-extrabold text-gray-900">
               {{ routePeriods[selectedPeriodIdx]?.period || `${fmtTime(timeStart)} - ${fmtTime(timeEnd)}` }}
@@ -4528,7 +4523,7 @@ const hierarchicalBranches = computed(() => {
             <button @click="stepPeriod(1)"
                     class="w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 transition cursor-pointer"
                     title="Наступний часовий проміжок">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              <SvgIcon name="chevron-right" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
           </div>
           <input v-if="routePeriods.length > 1"
@@ -4583,14 +4578,14 @@ const hierarchicalBranches = computed(() => {
                         class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
                         :class="canUndo ? 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs' : 'border-gray-200/60 text-gray-300 cursor-not-allowed'"
                         title="Скасувати дію (Ctrl+Z)">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" /></svg>
+                  <SvgIcon name="undo" class="w-3.5 h-3.5" />
                 </button>
                 <!-- Redo (Ctrl+Y / Ctrl+Shift+Z) -->
                 <button @click="performRedo" :disabled="!canRedo"
                         class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
                         :class="canRedo ? 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs' : 'border-gray-200/60 text-gray-300 cursor-not-allowed'"
                         title="Повторити дію (Ctrl+Y / Ctrl+Shift+Z)">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10h-10a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6" /></svg>
+                  <SvgIcon name="redo" class="w-3.5 h-3.5" />
                 </button>
               </div>
 
@@ -4602,10 +4597,7 @@ const hierarchicalBranches = computed(() => {
                         :class="isRotated180 ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
                         :style="isRotated180 ? { backgroundColor: routeColor } : {}"
                         title="Перевернути схему на 180°">
-                  <svg class="w-3.5 h-3.5 transition-transform duration-300" :class="{ 'rotate-180': isRotated180 }" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M7 16V4m0 0L3 8m4-4l4 4" />
-                    <path d="M17 8v12m0 0l4-4m-4 4l-4-4" />
-                  </svg>
+                  <SvgIcon name="rotate-180" class="w-3.5 h-3.5 transition-transform duration-300" :class="{ 'rotate-180': isRotated180 }" />
                 </button>
                 <!-- Table View Toggle Button -->
                 <button @click="isTableViewOpen = !isTableViewOpen"
@@ -4613,13 +4605,7 @@ const hierarchicalBranches = computed(() => {
                         :class="isTableViewOpen ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
                         :style="isTableViewOpen ? { backgroundColor: routeColor } : {}"
                         :title="isTableViewOpen ? 'Перейти на схему' : 'Табличний вигляд'">
-                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                    <line x1="3" y1="9" x2="21" y2="9"></line>
-                    <line x1="3" y1="15" x2="21" y2="15"></line>
-                    <line x1="9" y1="3" x2="9" y2="21"></line>
-                    <line x1="15" y1="3" x2="15" y2="21"></line>
-                  </svg>
+                  <SvgIcon name="table-view" class="w-3.5 h-3.5" />
                 </button>
                 <!-- Hide/Show Route Tree Diagram Button (smoothly expands in Table View) -->
                 <button type="button"
@@ -4636,17 +4622,11 @@ const hierarchicalBranches = computed(() => {
                         :title="showTableTree ? 'Сховати схемку' : 'Показати схемку'">
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="!showTableTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-12 pointer-events-none'">
-                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                      <line x1="1" y1="1" x2="23" y2="23"></line>
-                    </svg>
+                    <SvgIcon name="eye-slash" class="w-3.5 h-3.5 shrink-0" />
                   </span>
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="showTableTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 -rotate-12 pointer-events-none'">
-                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
+                    <SvgIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
                   </span>
                 </button>
               </div>
@@ -4675,9 +4655,7 @@ const hierarchicalBranches = computed(() => {
                   </span>
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="isTableViewOpen ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-45 pointer-events-none'">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
+                    <SvgIcon name="plus" class="w-3.5 h-3.5" stroke-width="2.2" />
                   </span>
                 </button>
 
@@ -4701,9 +4679,7 @@ const hierarchicalBranches = computed(() => {
                   </span>
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="isTableViewOpen ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-45 pointer-events-none'">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-                      <path d="M5 12h14" />
-                    </svg>
+                    <SvgIcon name="minus" class="w-3.5 h-3.5" />
                   </span>
                 </button>
 
@@ -4722,14 +4698,8 @@ const hierarchicalBranches = computed(() => {
                         :title="isTableViewOpen ? 'Скинути масштаб на 100%' : 'Приховати/Показати елементи додавання'">
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="isTableViewOpen ? 'opacity-0 scale-50 pointer-events-none' : 'opacity-100 scale-100'">
-                    <svg v-if="!isEditable" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                      <line x1="1" y1="1" x2="23" y2="23"></line>
-                    </svg>
-                    <svg v-else class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                      <circle cx="12" cy="12" r="3"></circle>
-                    </svg>
+                    <SvgIcon name="eye-slash" v-if="!isEditable" class="w-3.5 h-3.5" />
+                    <SvgIcon name="eye" v-else class="w-3.5 h-3.5" />
                   </span>
                   <span class="absolute inset-0 flex items-center justify-center text-[11px] font-bold tabular-nums leading-none whitespace-nowrap transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="isTableViewOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-75 pointer-events-none'">
@@ -4746,11 +4716,11 @@ const hierarchicalBranches = computed(() => {
         <div v-if="!isTableViewOpen" class="bg-white border border-gray-200 rounded-2xl px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm min-w-[200px] flex flex-col gap-1.5">
           <div class="flex items-center justify-between gap-3">
             <button @click="stepPeriod(-1)" class="text-gray-400 hover:text-blue-600 transition-colors cursor-pointer" title="Попередній часовий проміжок">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+              <SvgIcon name="chevron-left" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
             <span class="tabular-nums font-bold tracking-tight text-gray-900">{{ fmtTime(timeStart) }} - {{ fmtTime(timeEnd) }}</span>
             <button @click="stepPeriod(1)" class="text-gray-400 hover:text-blue-600 transition-colors cursor-pointer" title="Наступний часовий проміжок">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+              <SvgIcon name="chevron-right" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
           </div>
           <input v-if="routePeriods.length > 1"
@@ -4782,9 +4752,7 @@ const hierarchicalBranches = computed(() => {
           </span>
         </span>
         <span class="w-[34px] h-[34px] shrink-0 flex items-center justify-center">
-          <svg class="w-4 h-4 text-gray-500 group-hover:text-gray-700 transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" :d="isSidebarOpen ? 'M13 5l7 7-7 7M5 5l7 7-7 7' : 'M11 19l-7-7 7-7M19 19l-7-7 7-7'" />
-          </svg>
+          <SvgIcon :name="isSidebarOpen ? 'sidebar-toggle' : 'chevron-double-left'" class="w-4 h-4 text-gray-500 group-hover:text-gray-700 transition-colors" />
         </span>
       </button>
 
@@ -4810,14 +4778,8 @@ const hierarchicalBranches = computed(() => {
                         class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer ml-1"
                         :class="showIssuesOnCanvas ? 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200' : 'bg-white text-gray-400 border-gray-200 hover:bg-gray-50'"
                         :title="showIssuesOnCanvas ? 'Сховати помилки на схемі' : 'Показати помилки на схемі'">
-                  <svg v-if="showIssuesOnCanvas" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                    <circle cx="12" cy="12" r="3"></circle>
-                  </svg>
-                  <svg v-else class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-                    <line x1="1" y1="1" x2="23" y2="23"></line>
-                  </svg>
+                  <SvgIcon name="eye" v-if="showIssuesOnCanvas" class="w-3.5 h-3.5" />
+                  <SvgIcon name="eye-slash" v-else class="w-3.5 h-3.5" />
                 </button>
               </div>
               <button @click="isErrorDetailsOpen = false" class="text-gray-400 hover:text-gray-600 p-0.5 rounded cursor-pointer">✕</button>
@@ -5037,9 +4999,7 @@ const hierarchicalBranches = computed(() => {
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-3 min-w-0">
                 <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
-                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                  </svg>
+                  <SvgIcon name="trash" class="w-5 h-5" />
                 </div>
                 <div class="min-w-0">
                   <h3 class="text-base font-bold text-gray-900">
@@ -5624,9 +5584,7 @@ const hierarchicalBranches = computed(() => {
                     <button @click="removeTerminus(node)"
                             class="w-5 h-5 rounded-md flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
                             title="Видалити кінцеву">
-                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-                      </svg>
+                      <SvgIcon name="close" class="w-3.5 h-3.5" />
                     </button>
                   </div>
 
@@ -5897,25 +5855,18 @@ const hierarchicalBranches = computed(() => {
                             ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
                             : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
                           :title="segItem.disabled ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
-                    </svg>
+                    <SvgIcon name="power" class="w-3.5 h-3.5" />
                   </button>
                   <button @click="router.push({ query: { ...route.query, segmentId: segItem.id } })"
                     class="w-6 h-6 rounded-full border border-blue-200 bg-blue-50/60 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors cursor-pointer"
                     title="Налаштувати ділянку">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <circle cx="12" cy="12" r="3" />
-                    </svg>
+                    <SvgIcon name="gear" class="w-3.5 h-3.5" />
                   </button>
                   <button v-if="!isViewMode"
                     @click.stop="openDeleteSegmentModal(segItem.id)"
                     class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer"
                     title="Видалити ділянку або контрольну точку">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
+                    <SvgIcon name="trash" class="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -5963,16 +5914,12 @@ const hierarchicalBranches = computed(() => {
                             ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
                             : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
                           :title="isTargetDisabled(item.br.sections[0].id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
-                    </svg>
+                    <SvgIcon name="power" class="w-3.5 h-3.5" />
                   </button>
                   <button v-if="!isViewMode" @click="deleteBranchDirect(item.br)"
                     title="Видалити альтернативу"
                     class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                    </svg>
+                    <SvgIcon name="trash" class="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -5998,9 +5945,7 @@ const hierarchicalBranches = computed(() => {
                    class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-gray-700 font-semibold leading-snug">
                 <template v-for="(label, idx) in turnaroundLoopNames" :key="'tl-' + idx">
                   <span class="inline-flex items-center gap-1.5">
-                    <svg v-if="idx > 0" class="w-3 h-3 text-gray-400 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-                      <path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>
-                    </svg>
+                    <SvgIcon name="arrow-right-mini" v-if="idx > 0" class="w-3 h-3 text-gray-400 shrink-0" />
                     <span>{{ label }}</span>
                   </span>
                 </template>
@@ -6064,7 +6009,7 @@ const hierarchicalBranches = computed(() => {
           
           <button @click="closeSegmentEditor"
             class="self-start text-xs font-bold text-gray-500 hover:text-gray-900 flex items-center gap-1 transition-colors cursor-pointer">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            <SvgIcon name="arrow-left" class="w-4 h-4" />
             Назад до маршруту
           </button>
 
@@ -6080,17 +6025,13 @@ const hierarchicalBranches = computed(() => {
                         ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
                         : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
                       :title="isTargetDisabled(activeSegment.id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
-                </svg>
+                <SvgIcon name="power" class="w-4 h-4" />
               </button>
               <button v-if="!isViewMode"
                       @click.stop="openDeleteSegmentModal(activeSegment.id)"
                       class="w-8 h-8 rounded-full border border-red-200 bg-red-50/70 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors cursor-pointer"
                       title="Видалити ділянку або контрольну точку">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                </svg>
+                <SvgIcon name="trash" class="w-4 h-4" />
               </button>
             </div>
           </div>
@@ -6155,9 +6096,7 @@ const hierarchicalBranches = computed(() => {
                            @click.stop="openDeleteSegmentModal(activeSegment.id, node.id)"
                            class="shrink-0 text-gray-300 hover:text-red-500 hover:bg-red-50 p-1 rounded-lg transition-colors cursor-pointer"
                            :title="`Видалити контрольну точку «${node.name}»`">
-                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                       <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                     </svg>
+                     <SvgIcon name="trash" class="w-3.5 h-3.5" />
                    </button>
                  </div>
               </div>
@@ -6223,7 +6162,7 @@ const hierarchicalBranches = computed(() => {
                     </button>
                     <button @click="removeStopFromSeg(activeSegment, stop)"
                             class="text-gray-400 hover:text-red-500 transition-colors p-1 cursor-pointer" title="Видалити зупинку">
-                      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                      <SvgIcon name="trash" class="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -6248,7 +6187,7 @@ const hierarchicalBranches = computed(() => {
                     </button>
                   </div>
                   <div v-if="stop.realId && getStopDirection(stop.realId)" class="mt-1.5 flex items-start gap-1">
-                    <svg class="w-3 h-3 text-gray-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                    <SvgIcon name="chevron-right" class="w-3 h-3 text-gray-400 shrink-0 mt-0.5" />
                     <span class="text-[9px] text-gray-500 font-semibold uppercase leading-tight">{{ getStopDirection(stop.realId) }}</span>
                   </div>
                 </div>

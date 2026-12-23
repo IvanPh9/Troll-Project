@@ -544,9 +544,7 @@ const saveEditedVehicle = () => {
               {{ vehicle.type === 'trolleybus' ? 'Тролейбус' : 'Автобус' }}
             </span>
             <span v-if="vehicle.type === 'trolleybus' && vehicle.hasBatteryAutonomous" class="text-[10px] px-1.5 py-0.5 rounded-full font-semibold border leading-none flex-shrink-0 bg-emerald-50 text-emerald-600 border-emerald-100 flex items-center gap-0.5" title="Має автономний хід від батареї">
-              <svg class="w-2.5 h-2.5 text-emerald-500" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
-              </svg>
+              <SvgIcon name="bolt" class="w-2.5 h-2.5 text-emerald-500" />
               АКБ
             </span>
             <div v-if="vehicle.isActive" class="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_4px_#22c55e]" :title="'На рейсі: ' + vehicle.currentRoute"></div>
@@ -595,9 +593,7 @@ const saveEditedVehicle = () => {
           <div v-else class="text-gray-300 group-hover:text-sky-500 transition-colors">
             <!-- Edit icon as a circle -->
             <button @click.stop="openEditModal(vehicle)" class="w-8 h-8 rounded-full flex items-center justify-center hover:border-sky-300 hover:text-sky-600 hover:bg-sky-50 transition-colors">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-              </svg>
+              <SvgIcon name="pencil" class="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -631,9 +627,7 @@ const saveEditedVehicle = () => {
               </div>
             </div>
             <button @click="closeAssignModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50 absolute right-0 top-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
+              <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
 
@@ -737,9 +731,7 @@ const saveEditedVehicle = () => {
               </div>
             </div>
             <button @click="closeAddVehicleModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50 absolute right-0 top-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
+              <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
 
@@ -869,9 +861,7 @@ const saveEditedVehicle = () => {
               </div>
             </div>
             <button @click="closeEditModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50 absolute right-0 top-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
+              <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
 

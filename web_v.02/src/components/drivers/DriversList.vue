@@ -431,9 +431,7 @@ const statusDotClass = computed(() => {
               </div>
             </div>
             <button @click="closeAssignModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50 absolute right-0 top-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
+              <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
 
@@ -506,9 +504,7 @@ const statusDotClass = computed(() => {
               </div>
             </div>
             <button @click="closeAddDriverModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
+              <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
 

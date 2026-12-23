@@ -240,9 +240,7 @@ const deleteRoute = (id: number) => {
                   class="h-8 w-8 rounded-full bg-white/50 hover:bg-white/80 border border-white/40 text-gray-500 hover:text-gray-800 flex items-center justify-center shadow-xs cursor-pointer transition-all"
                   :title="sortDir === 'asc' ? 'За зростанням' : 'За спаданням'"
                   :aria-label="sortDir === 'asc' ? 'Сортування за зростанням' : 'Сортування за спаданням'">
-            <svg class="w-3.5 h-3.5 transition-transform duration-200" :class="sortDir === 'desc' ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 19V5m0 0l-6 6m6-6l6 6" />
-            </svg>
+            <SvgIcon name="arrow-up" class="w-3.5 h-3.5 transition-transform duration-200" :class="sortDir === 'desc' ? 'rotate-180' : ''" />
           </button>
           <transition name="menu-fade">
             <div v-show="openMenu === 'sort'" class="absolute right-0 top-full mt-2 w-52 bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl py-1 z-50">
@@ -268,7 +266,7 @@ const deleteRoute = (id: number) => {
       </div>
       
       <button @click="openConstructor()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer border-none">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+        <SvgIcon name="plus" class="h-4 w-4" />
         <span>Створити маршрут</span>
       </button>
     </div>
@@ -299,7 +297,7 @@ const deleteRoute = (id: number) => {
           <!-- Простий сіренький рядок: кількість точок і години обороту -->
           <div class="mt-3 text-sm text-gray-500 mb-4 space-y-1.5">
             <div class="flex items-center gap-1.5 text-xs text-gray-400">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+              <SvgIcon name="map-pin" class="h-4 w-4 text-gray-400" />
               <span>{{ route.pointsCount }} точок</span>
             </div>
 
@@ -322,10 +320,10 @@ const deleteRoute = (id: number) => {
           
           <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button @click="openConstructor(route.id)" class="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer bg-transparent border-none" title="Редагувати в конструкторі">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg>
+              <SvgIcon name="pencil" class="h-4 w-4" />
             </button>
             <button @click="deleteRoute(route.id)" class="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition-all cursor-pointer bg-transparent border-none" title="Видалити">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+              <SvgIcon name="trash" class="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -344,7 +342,7 @@ const deleteRoute = (id: number) => {
 
     <div v-else class="flex-1 flex flex-col items-center justify-center text-gray-500 bg-white rounded-xl border border-gray-200 border-dashed m-8 p-12">
       <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" /></svg>
+        <SvgIcon name="map" class="h-8 w-8 text-gray-400" />
       </div>
       <p class="text-lg font-medium text-gray-900">Маршрутів ще не створено</p>
       <p class="text-sm mt-1 max-w-sm text-center">Створіть свій перший маршрут за допомогою конструктора</p>

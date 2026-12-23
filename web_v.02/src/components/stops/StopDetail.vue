@@ -418,9 +418,7 @@ watch(stops, () => {
           @click="openAddModal"
           class="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-2xl flex items-center gap-2 shadow-sm hover:shadow-md transition-all cursor-pointer self-start sm:self-auto border-none"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/>
-          </svg>
+          <SvgIcon name="plus" class="w-4 h-4" stroke-width="2.5" />
           Додати напрямок
         </button>
       </div>
@@ -478,10 +476,7 @@ watch(stops, () => {
             </div>
 
             <div class="flex items-center gap-2 text-[12px] text-gray-400 font-semibold pt-1">
-              <svg class="w-4 h-4 text-gray-300 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
+              <SvgIcon name="map-pin" class="w-4 h-4 text-gray-300 flex-shrink-0" />
               <span>{{ stop.getLatLngString() }}</span>
               <span class="text-gray-300 mx-1">•</span>
               <a 
@@ -532,10 +527,7 @@ watch(stops, () => {
           <div class="flex items-start justify-between pb-6 mb-6 border-b border-gray-100 relative">
             <div class="flex items-center gap-4">
               <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center border border-teal-100">
-                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
+                <SvgIcon name="map-pin" class="w-7 h-7" />
               </div>
               <div>
                 <h3 class="text-xl font-bold text-gray-800">
@@ -546,9 +538,7 @@ watch(stops, () => {
             </div>
             
             <button @click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50 absolute right-0 top-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
-              </svg>
+              <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
 

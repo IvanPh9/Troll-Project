@@ -208,9 +208,7 @@ onBeforeUnmount(() => {
           title="Масштаб на перегляд всього маршруту"
         >
           <!-- Іконка стрілок всередину (Fit to screen) -->
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 14h6v6m10-10h-6V4m0 6 7-7M10 14l-7 7"/>
-          </svg>
+          <SvgIcon name="fit-to-screen" class="w-4 h-4" />
         </button>
       </div>
     </div>

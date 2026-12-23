@@ -281,7 +281,7 @@ const inputClass = (field: string) => [
               <p class="text-xs text-gray-500 mt-0.5">Параметри режиму та інтервали змін</p>
             </div>
             <button type="button" @click="closeForm" class="p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-full cursor-pointer bg-transparent border-none" aria-label="Закрити">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+              <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
 

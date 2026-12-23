@@ -42,7 +42,32 @@ export const iconNames = [
   'eye-slash',
   'sidebar-toggle',
   'undo',
-  'redo'
+  'redo',
+  'close',
+  'map-pin',
+  'lock',
+  'user',
+  'logout',
+  'alert-circle',
+  'spinner',
+  'download',
+  'external-link',
+  'bolt',
+  'arrow-up',
+  'arrow-right-mini',
+  'map',
+  'ban',
+  'circle',
+  'minus',
+  'power',
+  'gear',
+  'link',
+  'swap-horizontal',
+  'refresh',
+  'u-turn-down',
+  'plus-bold',
+  'caret-down',
+  'chevron-double-left'
 ] as const
 
 export type IconName = typeof iconNames[number]
@@ -57,6 +82,8 @@ const props = defineProps<{
   y?: number | string
   width?: number | string
   height?: number | string
+  /** Перевизначає товщину лінії іконки (для обведених іконок), напр. '2.5' */
+  strokeWidth?: number | string
 }>()
 
 const icons: Record<string, { viewBox: string; fill?: string; stroke?: string; strokeWidth?: string; content: string }> = {
@@ -291,6 +318,148 @@ const icons: Record<string, { viewBox: string; fill?: string; stroke?: string; s
     stroke: 'currentColor',
     strokeWidth: '2',
     content: '<path stroke-linecap="round" stroke-linejoin="round" d="M21 10h-10a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6"/>'
+  },
+  'close': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M6 18L18 6M6 6l12 12"/>'
+  },
+  'map-pin': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>'
+  },
+  'lock': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>'
+  },
+  'user': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>'
+  },
+  'logout': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>'
+  },
+  'alert-circle': {
+    viewBox: '0 0 20 20',
+    fill: 'currentColor',
+    content: '<path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>'
+  },
+  'spinner': {
+    viewBox: '0 0 24 24',
+    content: '<circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity="0.25"/><path fill="currentColor" opacity="0.75" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>'
+  },
+  'download': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>'
+  },
+  'external-link': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>'
+  },
+  'bolt': {
+    viewBox: '0 0 20 20',
+    fill: 'currentColor',
+    content: '<path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>'
+  },
+  'arrow-up': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2.2',
+    content: '<path d="M12 19V5m0 0l-6 6m6-6l6 6"/>'
+  },
+  'arrow-right-mini': {
+    viewBox: '0 0 20 20',
+    fill: 'currentColor',
+    content: '<path fill-rule="evenodd" d="M12.293 5.293a1 1 0 011.414 0l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-2.293-2.293a1 1 0 010-1.414z" clip-rule="evenodd"/>'
+  },
+  'map': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '1.5',
+    content: '<path d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/>'
+  },
+  'ban': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>'
+  },
+  'circle': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<circle cx="12" cy="12" r="6"/>'
+  },
+  'minus': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2.2',
+    content: '<path d="M5 12h14"/>'
+  },
+  'power': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2.2',
+    content: '<path d="M5.636 5.636a9 9 0 1012.728 0M12 3v9"/>'
+  },
+  'gear': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/>'
+  },
+  'link': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2.4',
+    content: '<path d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>'
+  },
+  'swap-horizontal': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2.2',
+    content: '<path d="M7 16l-4-4m0 0l4-4m-4 4h18"/><path d="M17 8l4 4m0 0l-4 4m4-4H3"/>'
+  },
+  'refresh': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2.2',
+    content: '<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>'
+  },
+  'u-turn-down': {
+    viewBox: '269 106 13 13',
+    fill: 'currentColor',
+    content: '<path d="M273.526 106C270.793 106 269 107.784 269 110.808L269 112.449C269 112.903 269.341 113.215 269.757 113.215C270.173 113.215 270.513 112.903 270.513 112.449L270.513 110.862C270.513 108.692 271.809 107.492 273.581 107.492C275.353 107.492 276.594 108.692 276.594 110.862L276.594 115.155L276.662 116.721L275.66 115.535L273.97 113.812C273.833 113.677 273.67 113.595 273.445 113.595C273.015 113.595 272.708 113.887 272.708 114.334C272.708 114.517 272.797 114.728 272.94 114.877L276.792 118.763C276.942 118.919 277.146 119 277.351 119C277.562 119 277.767 118.919 277.917 118.763L281.768 114.877C281.911 114.728 282 114.517 282 114.334C282 113.887 281.693 113.595 281.264 113.595C281.039 113.595 280.868 113.677 280.739 113.812L279.048 115.535L278.039 116.721L278.114 115.155L278.114 110.896C278.114 107.824 276.24 106 273.526 106Z"/>'
+  },
+  'plus-bold': {
+    viewBox: '0 0 11 11',
+    fill: 'currentColor',
+    content: '<path d="M0.748 6.248H4.752V10.252C4.752 10.659 5.087 11 5.5 11C5.913 11 6.248 10.659 6.248 10.252V6.248H10.252C10.659 6.248 11 5.9135 11 5.5C11 5.0865 10.659 4.7518 10.252 4.7518H6.248V0.7482C6.248 0.3413 5.913 0 5.5 0C5.087 0 4.752 0.3413 4.752 0.7482V4.7518H0.748C0.341 4.7518 0 5.0865 0 5.5C0 5.9135 0.341 6.248 0.748 6.248Z"/>'
+  },
+  'caret-down': {
+    viewBox: '0 0 6 4',
+    fill: 'currentColor',
+    content: '<path d="M3 4C3.118 3.996 3.227 3.945 3.314 3.836L5.885 0.791C5.959 0.705 6 0.595 6 0.466C6 0.207 5.824 0 5.601 0C5.493 0 5.388 0.051 5.31 0.141L3.003 2.885L0.69 0.141C0.612 0.055 0.511 0 0.399 0C0.176 0 0 0.207 0 0.466C0 0.595 0.041 0.705 0.115 0.791L2.689 3.836C2.78 3.945 2.882 4 3 4Z"/>'
+  },
+  'chevron-double-left': {
+    viewBox: '0 0 24 24',
+    stroke: 'currentColor',
+    strokeWidth: '2',
+    content: '<path d="M11 19l-7-7 7-7M19 19l-7-7 7-7"/>'
   }
 }
 
@@ -307,7 +476,9 @@ const icon = computed(() => icons[props.name])
     :viewBox="icon.viewBox"
     :fill="icon.fill || 'none'"
     :stroke="icon.stroke"
-    :stroke-width="icon.strokeWidth"
+    :stroke-width="props.strokeWidth ?? icon.strokeWidth"
+    :stroke-linecap="icon.stroke ? 'round' : undefined"
+    :stroke-linejoin="icon.stroke ? 'round' : undefined"
     v-html="icon.content"
   ></svg>
 </template>

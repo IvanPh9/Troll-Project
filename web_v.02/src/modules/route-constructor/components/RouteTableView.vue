@@ -33,17 +33,11 @@
                 :title="localShowTree ? 'Сховати схемку' : 'Показати схемку'">
           <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 :class="!localShowTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-12 pointer-events-none'">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
+            <SvgIcon name="eye-slash" class="w-3.5 h-3.5 shrink-0" />
           </span>
           <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 :class="localShowTree ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 -rotate-12 pointer-events-none'">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
+            <SvgIcon name="eye" class="w-3.5 h-3.5 shrink-0" />
           </span>
         </button>
         <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-0.5 shadow-2xs gap-0.5 mr-1">
@@ -53,9 +47,7 @@
                   class="w-6 h-6 rounded-full flex items-center justify-center transition cursor-pointer"
                   :class="effectiveScale >= 1.499 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'"
                   title="Збільшити масштаб таблиці">
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+            <SvgIcon name="plus" class="w-3 h-3" stroke-width="2.4" />
           </button>
           <button type="button"
                   @click="stepLocalScale(-0.1)"
@@ -63,9 +55,7 @@
                   class="w-6 h-6 rounded-full flex items-center justify-center transition cursor-pointer"
                   :class="effectiveScale <= 0.701 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-700 hover:bg-gray-100'"
                   title="Зменшити масштаб таблиці">
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-              <path d="M5 12h14" />
-            </svg>
+            <SvgIcon name="minus" class="w-3 h-3" stroke-width="2.4" />
           </button>
           <button type="button"
                   @click="resetLocalScale"
@@ -121,11 +111,7 @@
                 {{ activeTableTab === 'intervals' ? 'Час' : 'Інтервали' }}
               </span>
             </span>
-            <svg width="17" height="17" viewBox="269 106 13 13" fill="none"
-                 class="shrink-0 transition-transform duration-200 group-hover:translate-y-[1px]"
-                 :class="isDeckSwitching ? 'scale-90 opacity-60' : 'scale-100 opacity-100'">
-              <path d="M273.526 106C270.793 106 269 107.784 269 110.808L269 112.449C269 112.903 269.341 113.215 269.757 113.215C270.173 113.215 270.513 112.903 270.513 112.449L270.513 110.862C270.513 108.692 271.809 107.492 273.581 107.492C275.353 107.492 276.594 108.692 276.594 110.862L276.594 115.155L276.662 116.721L275.66 115.535L273.97 113.812C273.833 113.677 273.67 113.595 273.445 113.595C273.015 113.595 272.708 113.887 272.708 114.334C272.708 114.517 272.797 114.728 272.94 114.877L276.792 118.763C276.942 118.919 277.146 119 277.351 119C277.562 119 277.767 118.919 277.917 118.763L281.768 114.877C281.911 114.728 282 114.517 282 114.334C282 113.887 281.693 113.595 281.264 113.595C281.039 113.595 280.868 113.677 280.739 113.812L279.048 115.535L278.039 116.721L278.114 115.155L278.114 110.896C278.114 107.824 276.24 106 273.526 106Z" fill="#9F9F9F"/>
-            </svg>
+            <SvgIcon name="u-turn-down" width="17" height="17" class="text-[#9F9F9F] shrink-0 transition-transform duration-200 group-hover:translate-y-[1px]" :class="isDeckSwitching ? 'scale-90 opacity-60' : 'scale-100 opacity-100'" />
           </button>
         </div>
       </div>
@@ -145,9 +131,7 @@
                   @click="editingPeriodCol = null; $emit('coalesce-schedule-periods', currentScheduleKind)"
                   class="px-2.5 py-0.5 rounded-full border border-blue-200 bg-blue-50/90 hover:bg-blue-100 text-[12px] font-semibold text-blue-700 leading-none inline-flex items-center gap-1 cursor-pointer transition -mb-[1px]"
                   title="Склеїти суміжні колонки з однаковими даними (у БД проміжки лишаться об'єднаними)">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-            </svg>
+            <SvgIcon name="link" width="12" height="12" />
             <span>Склеїти однакові</span>
           </button>
           <div v-if="hasDeckOverflow" class="inline-flex items-center gap-1 -mb-[2px]">
@@ -157,9 +141,7 @@
                     class="w-6 h-6 rounded-full border border-[#BDBDBD] bg-white flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-default"
                     :class="canScrollLeft ? 'text-gray-700 hover:bg-gray-100 hover:border-gray-500' : 'text-gray-300'"
                     title="Прокрутити проміжки ліворуч">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-              </svg>
+              <SvgIcon name="chevron-left" width="11" height="11" stroke-width="2.5" />
             </button>
             <button type="button"
                     @click="scrollDeckByCols(1)"
@@ -167,9 +149,7 @@
                     class="w-6 h-6 rounded-full border border-[#BDBDBD] bg-white flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-default"
                     :class="canScrollRight ? 'text-gray-700 hover:bg-gray-100 hover:border-gray-500' : 'text-gray-300'"
                     title="Прокрутити проміжки праворуч">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-              </svg>
+              <SvgIcon name="chevron-right" width="11" height="11" stroke-width="2.5" />
             </button>
           </div>
         </div>
@@ -243,9 +223,7 @@
                           ? 'bg-blue-50 border-blue-300 text-blue-600 hover:bg-blue-100 opacity-100'
                           : 'bg-white border-[#BDBDBD] text-gray-500 hover:text-blue-600 hover:border-blue-400 opacity-0 group-hover/colhdr:opacity-100'"
                         :title="areColsIdentical(colIdx) ? 'Склеїти однакові проміжки' : 'Склеїти з наступним проміжком'">
-                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                  </svg>
+                  <SvgIcon name="link" width="11" height="11" />
                 </button>
               </div>
 
@@ -255,9 +233,7 @@
                         @click="onAddPeriodClick"
                         class="w-[38px] h-[38px] rounded-full border border-[#BDBDBD] bg-white text-[#706E6E] hover:text-black hover:border-gray-500 flex items-center justify-center transition cursor-pointer"
                         title="Додати проміжок часу">
-                  <svg width="14" height="14" viewBox="0 0 11 11" fill="none">
-                    <path d="M0.748 6.248H4.752V10.252C4.752 10.659 5.087 11 5.5 11C5.913 11 6.248 10.659 6.248 10.252V6.248H10.252C10.659 6.248 11 5.9135 11 5.5C11 5.0865 10.659 4.7518 10.252 4.7518H6.248V0.7482C6.248 0.3413 5.913 0 5.5 0C5.087 0 4.752 0.3413 4.752 0.7482V4.7518H0.748C0.341 4.7518 0 5.0865 0 5.5C0 5.9135 0.341 6.248 0.748 6.248Z" fill="currentColor"/>
-                  </svg>
+                  <SvgIcon name="plus-bold" width="14" height="14" />
                 </button>
               </div>
             </div>
@@ -313,11 +289,7 @@
                         @click="toggleStopsRow(row.rowKey)"
                         class="w-full h-[9px] flex items-center justify-center text-[#52525B] hover:text-[#111827] transition-colors cursor-pointer shrink-0"
                         :title="expandedStopKeys.has(row.rowKey) ? 'Згорнути зупинки' : `Розгорнути зупинки (${row.stops.length})`">
-                  <svg width="8.5" height="5" viewBox="0 0 6 4" fill="currentColor"
-                       class="transition-transform duration-200 ease-out"
-                       :class="expandedStopKeys.has(row.rowKey) ? 'rotate-180' : 'rotate-0'">
-                    <path d="M3 4C3.118 3.996 3.227 3.945 3.314 3.836L5.885 0.791C5.959 0.705 6 0.595 6 0.466C6 0.207 5.824 0 5.601 0C5.493 0 5.388 0.051 5.31 0.141L3.003 2.885L0.69 0.141C0.612 0.055 0.511 0 0.399 0C0.176 0 0 0.207 0 0.466C0 0.595 0.041 0.705 0.115 0.791L2.689 3.836C2.78 3.945 2.882 4 3 4Z"/>
-                  </svg>
+                  <SvgIcon name="caret-down" width="8.5" height="5" class="transition-transform duration-200 ease-out" :class="expandedStopKeys.has(row.rowKey) ? 'rotate-180' : 'rotate-0'" />
                 </button>
 
                 <div class="w-full flex flex-col items-center shrink-0">
@@ -338,18 +310,14 @@
                             @click="$emit('add-stop', row.segId, row.isBranch, -1, null, row.branchId)"
                             class="w-full flex items-center justify-center text-[#526078] hover:text-[#111827] transition-colors cursor-pointer"
                             title="Додати зупинку">
-                      <svg width="9" height="14.5" viewBox="0 0 14 28" fill="currentColor">
-                        <path d="M5.78869 27.4289C6.5345 27.4289 7.07691 26.9543 7.07691 26.0616V17.3943C7.07691 17.0101 7.25772 16.7841 7.56282 16.7841C7.86793 16.7841 8.06003 17.0101 8.06003 17.3943V26.0616C8.06003 26.9543 8.60244 27.4289 9.34826 27.4289ZM10.0828 27.4289 10.6252 26.9543 10.6252 26.0616V11.4165C10.6252 11.1114 10.7721 10.9306 11.0207 10.9306C11.258 10.9306 11.4162 11.1114 11.4162 11.4165V17.4282C11.4162 18.2305 11.8908 18.6825 12.5688 18.6825C13.2468 18.6825 13.7101 18.2305 13.7101 17.4282V11.5521C13.7101 7.9699 11.6874 7.04328 7.67583 7.04328H5.93559C5.15588 7.04328 4.76037 6.93027 4.13885 6.47827L2.64723 5.42735L2.37602 1.20106C2.31952 0.387446 1.79971 -0.0419624 1.1217 0.00323846C0.432382 0.0371391 -0.0422274 0.534349 0.00297345 1.33666L0.274179 5.52905C0.33068 6.44437 0.692287 6.97548 1.2573 7.39358L3.96935 9.37112C4.36486 9.65363 4.50046 10.0039 4.50046 10.4559V26.0616C4.50046 26.9543 5.05417 27.4289 5.78869 27.4289ZM7.67583 5.91325C9.17875 5.91325 10.3879 4.67023 10.3879 3.2125C10.3879 1.70957 9.17875 0.489148 7.67583 0.489148C6.16159 0.489148 4.97507 1.70957 4.97507 3.2125C4.97507 4.69283 6.16159 5.91325 7.67583 5.91325Z"/>
-                      </svg>
+                      <SvgIcon name="stops" width="9" height="14.5" />
                     </button>
                   </div>
                   <button type="button"
                           @click="row.isBranch ? $emit('add-branch-node', row.branchId, row.sectionIdx, 'after') : $emit('add-node', row.side, row.segIdx, 'before', -1, null)"
                           class="w-full h-[11px] flex items-center justify-center text-[#706E6E] hover:text-[#111827] transition-colors cursor-pointer shrink-0"
                           title="Додати контрольну точку">
-                    <svg width="9" height="9" viewBox="0 0 7 7" fill="currentColor">
-                      <path d="M3.976 6.524V3.976H6.524C6.783 3.976 7 3.763 7 3.5C7 3.237 6.783 3.024 6.524 3.024H3.976V0.476C3.976 0.217 3.763 0 3.5 0C3.237 0 3.024 0.217 3.024 0.476V3.024H0.476C0.217 3.024 0 3.237 0 3.5C0 3.763 0.217 3.976 0.476 3.976H3.024V6.524C3.024 6.783 3.237 7 3.5 7C3.763 7 3.976 6.783 3.976 6.524Z"/>
-                    </svg>
+                    <SvgIcon name="plus-bold" width="9" height="9" />
                   </button>
                 </div>
               </div>
@@ -1267,9 +1235,7 @@
                                   @click="$emit('toggle-chain-in-period', 'interval', colIdx, row.toggleId)"
                                   class="w-4 h-4 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-600 opacity-50 group-hover/cell:opacity-100 flex items-center justify-center cursor-pointer shrink-0 ml-0.5"
                                   title="Вимкнути у проміжку">
-                            <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
-                              <path stroke-linecap="round" stroke-linejoin="round" d="M5.636 5.636a9 9 0 1012.728 0M12 3v9" />
-                            </svg>
+                            <SvgIcon name="power" class="w-2.5 h-2.5" stroke-width="2.6" />
                           </button>
                         </div>
                         <span v-else class="text-[14.5px] font-bold text-[#111827] tabular-nums">

@@ -36,7 +36,7 @@
            @mousedown.prevent
            @click="createNewStop"
            class="px-3 py-2 cursor-pointer hover:bg-teal-50 text-xs text-teal-700 border-t border-gray-100 flex items-center gap-1.5 sticky bottom-0 bg-white">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <SvgIcon name="plus" class="w-3.5 h-3.5 shrink-0" />
         <span class="font-bold truncate">
           {{ exactMatch ? `Додати новий напрямок "${query.trim()}"` : `Створити зупинку "${query.trim()}"` }}
         </span>
@@ -45,7 +45,7 @@
            @mousedown.prevent
            @click="openNewStopConstructor"
            class="px-3 py-2 cursor-pointer hover:bg-teal-50 text-xs text-teal-700 border-t border-gray-100 flex items-center gap-1.5 sticky bottom-0 bg-white">
-        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        <SvgIcon name="plus" class="w-3.5 h-3.5 shrink-0" />
         <span class="font-bold">Конструктор нової зупинки...</span>
       </div>
       
@@ -57,6 +57,7 @@
 </template>
 
 <script setup>
+import SvgIcon from '@/components/ui/SvgIcon.vue'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue';
 
 const props = defineProps({

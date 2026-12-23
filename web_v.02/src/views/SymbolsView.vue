@@ -357,6 +357,206 @@ const iconsDocumentation: IconDoc[] = [
     description: 'Повторення попередньо скасованої дії на схемі (Ctrl+Y / Ctrl+Shift+Z).',
     usageContext: 'Верхній плаваючий тулбар конструктора, панель історії',
     type: 'stroke'
+  },
+  {
+    name: 'close',
+    title: 'Закрити',
+    category: 'Дії та кнопки',
+    description: 'Хрестик закриття модального вікна, панелі або картки.',
+    usageContext: 'Модальні вікна зупинок, водіїв, ТЗ, режимів роботи; бокова панель конструктора',
+    type: 'stroke'
+  },
+  {
+    name: 'map-pin',
+    title: 'Мітка на мапі',
+    category: 'Карта та геодані',
+    description: 'Позначка розташування зупинки чи точки на мапі.',
+    usageContext: 'Список і картка зупинки, форма зупинки, список маршрутів',
+    type: 'stroke'
+  },
+  {
+    name: 'map',
+    title: 'Мапа',
+    category: 'Карта та геодані',
+    description: 'Складена мапа: порожній стан розділу з маршрутами.',
+    usageContext: 'Порожній список маршрутів',
+    type: 'stroke'
+  },
+  {
+    name: 'external-link',
+    title: 'Відкрити в новій вкладці',
+    category: 'Дії та кнопки',
+    description: 'Перехід за зовнішнім посиланням у новій вкладці.',
+    usageContext: 'Форма зупинки: посилання на картку зупинки',
+    type: 'stroke'
+  },
+  {
+    name: 'lock',
+    title: 'Замок',
+    category: 'Картки та форми',
+    description: 'Пароль і захищений доступ.',
+    usageContext: 'Сторінка входу: логотип форми та поле пароля',
+    type: 'stroke'
+  },
+  {
+    name: 'user',
+    title: 'Користувач',
+    category: 'Картки та форми',
+    description: 'Поле логіна чи профіль користувача.',
+    usageContext: 'Сторінка входу: поле логіна',
+    type: 'stroke'
+  },
+  {
+    name: 'logout',
+    title: 'Вийти',
+    category: 'Дії та кнопки',
+    description: 'Вихід з облікового запису.',
+    usageContext: 'Панель користувача на головній та в інформаційній базі',
+    type: 'stroke'
+  },
+  {
+    name: 'alert-circle',
+    title: 'Попередження',
+    category: 'Системні стани',
+    description: 'Повідомлення про помилку чи важливе попередження.',
+    usageContext: 'Сторінка входу: помилка авторизації',
+    type: 'fill'
+  },
+  {
+    name: 'spinner',
+    title: 'Завантаження',
+    category: 'Системні стани',
+    description: 'Індикатор процесу. Обертання задається класом animate-spin.',
+    usageContext: 'Кнопка входу, генерація PDF у довіднику',
+    type: 'both'
+  },
+  {
+    name: 'download',
+    title: 'Завантажити',
+    category: 'Дії та кнопки',
+    description: 'Завантаження чи експорт файлу.',
+    usageContext: 'Довідник символів: експорт у PDF',
+    type: 'stroke'
+  },
+  {
+    name: 'bolt',
+    title: 'Блискавка',
+    category: 'Сутності системи',
+    description: 'Електричний тип транспорту (електробус, тролейбус).',
+    usageContext: 'Список ТЗ: позначка електротранспорту',
+    type: 'fill'
+  },
+  {
+    name: 'arrow-up',
+    title: 'Стрілка вгору',
+    category: 'Навігація',
+    description: 'Напрямок сортування; у зворотному порядку повертається класом rotate-180.',
+    usageContext: 'Список маршрутів: перемикач порядку сортування',
+    type: 'stroke'
+  },
+  {
+    name: 'arrow-right-mini',
+    title: 'Стрілка вправо (мала)',
+    category: 'Навігація',
+    description: 'Компактний розділювач між кроками послідовності.',
+    usageContext: 'Конструктор маршрутів: ланцюжок зупинок',
+    type: 'fill'
+  },
+  {
+    name: 'chevron-double-left',
+    title: 'Подвійний шеврон вліво',
+    category: 'Навігація',
+    description: 'Розгорнути бічну панель (пара до sidebar-toggle).',
+    usageContext: 'Кнопка «Показати меню» в конструкторі маршрутів',
+    type: 'stroke'
+  },
+  {
+    name: 'caret-down',
+    title: 'Трикутник вниз',
+    category: 'Навігація',
+    description: 'Маленький індикатор розгортання рядка.',
+    usageContext: 'Таблиця маршруту: розгортання зупинки',
+    type: 'fill'
+  },
+  {
+    name: 'ban',
+    title: 'Заборонено / нічого',
+    category: 'Конструктор маршрутів',
+    description: 'Варіант «нічого не робити» або заборонена дія.',
+    usageContext: 'Діалог налаштування основної ділянки при з’єднанні',
+    type: 'stroke'
+  },
+  {
+    name: 'circle',
+    title: 'Коло',
+    category: 'Конструктор маршрутів',
+    description: 'Контрольна точка чи вузол схеми.',
+    usageContext: 'Діалог: зробити точку з’єднання контрольною',
+    type: 'stroke'
+  },
+  {
+    name: 'minus',
+    title: 'Мінус',
+    category: 'Дії та кнопки',
+    description: 'Зменшення значення чи масштабу.',
+    usageContext: 'Масштаб полотна конструктора, таблиця маршруту',
+    type: 'stroke'
+  },
+  {
+    name: 'plus-bold',
+    title: 'Плюс (жирний)',
+    category: 'Дії та кнопки',
+    description: 'Компактний суцільний плюс для кнопок додавання в таблиці.',
+    usageContext: 'Таблиця маршруту: додати зупинку чи рядок',
+    type: 'fill'
+  },
+  {
+    name: 'power',
+    title: 'Увімкнути / вимкнути',
+    category: 'Конструктор маршрутів',
+    description: 'Активація чи деактивація елемента схеми.',
+    usageContext: 'Контекстні меню конструктора, таблиця маршруту',
+    type: 'stroke'
+  },
+  {
+    name: 'gear',
+    title: 'Налаштування',
+    category: 'Дії та кнопки',
+    description: 'Відкрити параметри елемента.',
+    usageContext: 'Контекстне меню конструктора маршрутів',
+    type: 'stroke'
+  },
+  {
+    name: 'link',
+    title: 'Зв’язок',
+    category: 'Конструктор маршрутів',
+    description: 'Зв’язування елементів (ланцюжків, гілок).',
+    usageContext: 'Таблиця маршруту: зв’язані ділянки',
+    type: 'stroke'
+  },
+  {
+    name: 'swap-horizontal',
+    title: 'Обмін напрямків',
+    category: 'Конструктор маршрутів',
+    description: 'Двосторонній рух, обмін напрямків.',
+    usageContext: 'Майстер створення маршруту',
+    type: 'stroke'
+  },
+  {
+    name: 'refresh',
+    title: 'Оновити / повторити',
+    category: 'Дії та кнопки',
+    description: 'Кільцевий рух або повторення дії.',
+    usageContext: 'Майстер створення маршруту',
+    type: 'stroke'
+  },
+  {
+    name: 'u-turn-down',
+    title: 'Перемкнути вкладку',
+    category: 'Конструктор маршрутів',
+    description: 'Перемикач між колодами таблиці («Час» і «Інтервали»).',
+    usageContext: 'Таблиця маршруту: перемикання вкладок',
+    type: 'fill'
   }
 ]
 
@@ -552,13 +752,8 @@ const exportToPdf = async () => {
             class="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 active:scale-95 text-white text-sm font-bold rounded-xl shadow-md transition-all cursor-pointer"
             title="Завантажити вибрані символи як файл PDF"
           >
-            <svg v-if="!isGeneratingPdf" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-            </svg>
-            <svg v-else class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-            </svg>
+            <SvgIcon name="download" v-if="!isGeneratingPdf" class="w-4 h-4" />
+            <SvgIcon name="spinner" v-else class="animate-spin w-4 h-4 text-white" />
             <span>{{ isGeneratingPdf ? (pdfProgress || 'Генерація...') : 'Завантажити PDF' }}</span>
           </button>
         </div>
