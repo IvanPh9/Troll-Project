@@ -149,7 +149,7 @@ function isSelf(u: User) {
 const canDelete = (u: User) => !isSelf(u) && u.role !== ROLES.ADMIN
 
 const roleBadgeClass = (role: string) => {
-  if (role === ROLES.ADMIN) return 'bg-amber-50 text-amber-800 border-amber-200'
+  if (role === ROLES.ADMIN) return 'bg-slate-100 text-slate-700 border-slate-300'
   if (role === ROLES.DISPATCHER) return 'bg-teal-50 text-teal-800 border-teal-200'
   return 'bg-gray-50 text-gray-700 border-gray-200'
 }
@@ -215,13 +215,12 @@ onMounted(() => {
         v-if="isFormOpen"
         @submit.prevent="submitForm"
         class="mb-8 bg-white border rounded-2xl shadow-xs p-5 sm:p-6"
-        :class="isEditMode ? 'border-amber-300' : 'border-gray-200'"
+        :class="isEditMode ? 'border-teal-300' : 'border-gray-200'"
         novalidate
       >
         <div class="flex items-center gap-3 mb-5">
           <div
-            class="w-10 h-10 rounded-xl flex items-center justify-center"
-            :class="isEditMode ? 'bg-amber-500/10 text-amber-700' : 'bg-teal-500/10 text-teal-700'"
+            class="w-10 h-10 rounded-xl flex items-center justify-center bg-teal-500/10 text-teal-700"
           >
             <SvgIcon :name="isEditMode ? 'pencil' : 'user-add'" class="w-5 h-5" />
           </div>
@@ -371,7 +370,7 @@ onMounted(() => {
             v-for="u in sortedUsers"
             :key="u.id"
             class="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 transition-colors"
-            :class="editingUser?.id === u.id ? 'bg-amber-50/50' : ''"
+            :class="editingUser?.id === u.id ? 'bg-teal-50/60' : ''"
           >
             <div class="w-9 h-9 rounded-full flex-shrink-0 bg-teal-500/15 text-teal-700 font-semibold flex items-center justify-center text-xs">
               {{ (u.name || u.login).trim().charAt(0).toUpperCase() }}
@@ -412,7 +411,7 @@ onMounted(() => {
                   type="button"
                   @click="openEditForm(u)"
                   title="Редагувати користувача"
-                  class="p-2 rounded-full text-gray-400 hover:text-amber-700 hover:bg-amber-50 transition cursor-pointer"
+                  class="p-2 rounded-full text-gray-400 hover:text-teal-700 hover:bg-teal-50 transition cursor-pointer"
                 >
                   <SvgIcon name="pencil" class="w-4 h-4" />
                 </button>
