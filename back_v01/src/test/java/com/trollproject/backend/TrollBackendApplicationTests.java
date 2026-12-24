@@ -1,10 +1,10 @@
-package com.example.demo;
+package com.trollproject.backend;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class DemoApplicationTests {
+class TrollBackendApplicationTests {
 
 	@Test
 	void contextLoads() {

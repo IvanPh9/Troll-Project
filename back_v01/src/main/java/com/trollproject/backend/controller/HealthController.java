@@ -1,4 +1,4 @@
-package com.example.demo;
+package com.trollproject.backend.controller;
 
 import java.util.Map;
 import javax.sql.DataSource;
