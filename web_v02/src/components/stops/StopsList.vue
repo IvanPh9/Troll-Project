@@ -344,6 +344,14 @@ const markersByName = new Map<string, any>()
 
 const FOCUS_ZOOM = 17
 
+// Карта на весь екран, а зверху над нею плавають навігація і панель пошуку (низ ≈136px).
+// Leaflet про них не знає, тож задаємо відступи для autoPan: при відкритті попапа
+// карта зсувається так, щоб він повністю був нижче панелей.
+const POPUP_OPTIONS = {
+  autoPanPaddingTopLeft: [16, 156] as [number, number],
+  autoPanPaddingBottomRight: [16, 16] as [number, number]
+}
+
 const focusStopOnMap = (stop: Stop) => {
   if (!leafletMap) return
   const marker = markersByName.get(stop.name)
@@ -432,11 +440,6 @@ const renderMapMarkers = () => {
         icon: createCustomIcon()
       })
 
-      // При кліку на зупинку — центруємо карту на ній
-      marker.on('click', (e: any) => {
-        leafletMap.setView(e.target.getLatLng(), leafletMap.getZoom(), { animate: true })
-      })
-
       const btnBgColor = isDeleteMode.value ? 'bg-red-500 hover:bg-red-650' : 'bg-teal-600 hover:bg-teal-700'
       const btnText = isDeleteMode.value ? 'Видалити' : 'Детальніше'
       const indicatorColor = isDeleteMode.value ? 'border-red-500' : 'border-black'
@@ -471,7 +474,7 @@ const renderMapMarkers = () => {
           </button>
         </div>
       `
-      marker.bindPopup(popupHtml)
+      marker.bindPopup(popupHtml, POPUP_OPTIONS)
       markersLayer.addLayer(marker)
       markersByName.set(group.name, marker)
     }
@@ -816,5 +819,18 @@ watch(isDeleteMode, () => {
 .menu-fade-leave-to {
   opacity: 0;
   transform: translateY(-8px);
+}
+</style>
+<style>
+/* Маркери створює Leaflet поза шаблоном Vue, тому стиль не scoped.
+   Прибираємо квадратний контур фокуса після кліку мишею,
+   а для клавіатури (Tab) лишаємо круглу рамку навколо маркера. */
+.leaflet-custom-circle-icon:focus {
+  outline: none;
+}
+.leaflet-custom-circle-icon:focus-visible {
+  outline: 2px solid #0d9488;
+  outline-offset: 2px;
+  border-radius: 9999px;
 }
 </style>
