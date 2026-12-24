@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import PrimaryButton from '@/components/ui/PrimaryButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useUsersStore } from '@/stores/users'
 import { User, isReservedLogin, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '@/models/user'
@@ -185,25 +187,18 @@ onMounted(() => {
 
 <template>
   <div class="pb-20">
-    <div class="w-full max-w-5xl mx-auto">
+    <div class="w-full">
 
-      <!-- Шапка -->
-      <div class="flex flex-wrap items-center gap-4 mb-8">
-        <div class="flex-1 min-w-[200px]">
-          <h1 class="text-2xl font-bold text-gray-900">Користувачі системи</h1>
-          <p class="text-sm text-gray-500 mt-0.5">Облікові записи працівників служби руху. Доступно лише адміністратору.</p>
-        </div>
-
-        <button
-          v-if="!isFormOpen || isEditMode"
-          type="button"
-          @click="openCreateForm"
-          class="flex items-center gap-2 h-11 pl-3.5 pr-4 rounded-full bg-teal-600 text-white text-sm font-medium shadow-sm hover:bg-teal-700 active:scale-95 transition-all cursor-pointer"
-        >
-          <SvgIcon name="user-add" class="w-5 h-5" />
-          Додати користувача
-        </button>
-      </div>
+      <PageHeader
+        title="Користувачі системи"
+        subtitle="Облікові записи працівників служби руху. Доступно лише адміністратору."
+      >
+        <template #actions>
+          <PrimaryButton v-if="!isFormOpen || isEditMode" accent="teal" icon="user-add" @click="openCreateForm">
+            Додати користувача
+          </PrimaryButton>
+        </template>
+      </PageHeader>
 
       <!-- Повідомлення про успіх -->
       <div

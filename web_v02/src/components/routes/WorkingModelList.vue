@@ -13,6 +13,8 @@ import {
   MAX_SHIFTS
 } from '@/models/workMode.js'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
+import PageHeader from '@/components/ui/PageHeader.vue'
+import PrimaryButton from '@/components/ui/PrimaryButton.vue'
 
 const workModesStore = useWorkModesStore()
 const constraintsStore = useConstraintsStore()
@@ -139,23 +141,15 @@ const inputClass = (field: string) => [
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col p-6 w-full max-w-7xl mx-auto mt-14 pb-20">
-    <div class="mb-8 pb-4 border-b border-gray-200 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h2 class="text-2xl font-bold text-gray-900">Режими роботи та глобальні константи</h2>
-        <p class="text-gray-500 text-sm mt-1">
-          Довідник режимів праці водіїв (`workmodes` / `shiftintervals`) та нормативних обмежень підприємства (`globalconstraints`).
-        </p>
-      </div>
-      <button
-        v-if="canManage"
-        @click="openCreate"
-        class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer border-none"
-      >
-        <SvgIcon name="plus" class="h-4 w-4" />
-        <span>Додати режим</span>
-      </button>
-    </div>
+  <div class="flex-1 flex flex-col w-full pb-20">
+    <PageHeader
+      title="Режими роботи та глобальні константи"
+      subtitle="Довідник режимів праці водіїв, інтервалів змін і нормативних обмежень підприємства."
+    >
+      <template #actions>
+        <PrimaryButton v-if="canManage" accent="amber" @click="openCreate">Додати режим</PrimaryButton>
+      </template>
+    </PageHeader>
 
     <transition name="fade">
       <div v-if="successMessage" class="mb-6 px-4 py-2.5 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm">

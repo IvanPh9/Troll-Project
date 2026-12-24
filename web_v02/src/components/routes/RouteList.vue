@@ -4,6 +4,8 @@ import { useRouter, useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
 import { useRoutesStore, type RouteItem } from '@/stores/routes';
 import SvgIcon from '@/components/ui/SvgIcon.vue';
+import PageHeader from '@/components/ui/PageHeader.vue';
+import PrimaryButton from '@/components/ui/PrimaryButton.vue';
 
 const router = useRouter();
 const currentRoute = useRoute();
@@ -155,10 +157,16 @@ const deleteRoute = (id: number) => {
 </script>
 
 <template>
-  <div class="flex-1 flex flex-col p-6 w-full max-w-7xl mx-auto bg-transparent">
+  <div class="flex-1 flex flex-col w-full pb-20">
 
     <!-- Overlay для закриття випадних меню -->
     <div v-if="openMenu" @click="openMenu = null" class="fixed inset-0 z-40"></div>
+
+    <PageHeader title="Маршрути" subtitle="Управління мережею маршрутів та розкладами руху">
+      <template #actions>
+        <PrimaryButton accent="slate" @click="openConstructor()">Створити маршрут</PrimaryButton>
+      </template>
+    </PageHeader>
 
     <!-- ПАНЕЛЬ ПОШУКУ, ФІЛЬТРІВ І СОРТУВАННЯ (Capsule Glass HUD) -->
     <div class="flex justify-center mb-6">
@@ -255,20 +263,6 @@ const deleteRoute = (id: number) => {
         </div>
 
       </div>
-    </div>
-
-    <div class="flex justify-between items-center mb-8 pb-4 border-b border-gray-200">
-      <div>
-        <h1 class="text-2xl font-bold text-gray-900">
-          Маршрути
-        </h1>
-        <p class="text-gray-500 text-sm mt-1">Управління мережею маршрутів та розкладами руху</p>
-      </div>
-      
-      <button @click="openConstructor()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-5 rounded-lg shadow-sm hover:shadow transition-all flex items-center gap-2 cursor-pointer border-none">
-        <SvgIcon name="plus" class="h-4 w-4" />
-        <span>Створити маршрут</span>
-      </button>
     </div>
 
     <!-- Routes Grid -->
