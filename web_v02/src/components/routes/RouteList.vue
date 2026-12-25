@@ -26,16 +26,16 @@ type SortDir = 'asc' | 'desc';
 interface Option<T extends string> { value: T; label: string; dot?: string }
 
 const STATUS_OPTIONS: Option<string>[] = [
-  { value: 'all', label: 'Всі статуси', dot: 'bg-blue-500' },
-  { value: 'Активний', label: 'Активні', dot: 'bg-green-500' },
-  { value: 'Неактивний', label: 'Неактивні', dot: 'bg-gray-400' },
-  { value: 'В розробці', label: 'В розробці', dot: 'bg-amber-500' }
+  { value: 'all', label: 'Всі статуси', dot: 'bg-accent' },
+  { value: 'Активний', label: 'Активні', dot: 'bg-route-status-active' },
+  { value: 'Неактивний', label: 'Неактивні', dot: 'bg-route-status-inactive' },
+  { value: 'В розробці', label: 'В розробці', dot: 'bg-route-status-draft' }
 ];
 
 const TRANSPORT_OPTIONS: Option<string>[] = [
-  { value: 'all', label: 'Весь транспорт', dot: 'bg-blue-500' },
-  { value: 'trolleybus', label: 'Тролейбуси', dot: 'bg-teal-500' },
-  { value: 'bus', label: 'Автобуси', dot: 'bg-orange-500' }
+  { value: 'all', label: 'Весь транспорт', dot: 'bg-accent' },
+  { value: 'trolleybus', label: 'Тролейбуси', dot: 'bg-transport-trolleybus' },
+  { value: 'bus', label: 'Автобуси', dot: 'bg-transport-bus' }
 ];
 
 const SORT_OPTIONS: Option<SortKey>[] = [
@@ -164,13 +164,13 @@ const deleteRoute = (id: number) => {
 
     <PageHeader title="Маршрути" subtitle="Управління мережею маршрутів та розкладами руху">
       <template #actions>
-        <PrimaryButton accent="slate" @click="openConstructor()">Створити маршрут</PrimaryButton>
+        <PrimaryButton @click="openConstructor()">Створити маршрут</PrimaryButton>
       </template>
     </PageHeader>
 
     <!-- ПАНЕЛЬ ПОШУКУ, ФІЛЬТРІВ І СОРТУВАННЯ (Capsule Glass HUD) -->
     <div class="flex justify-center mb-6">
-      <div class="relative z-50 max-w-full flex flex-wrap items-center justify-center gap-2 bg-white/55 backdrop-blur-xl py-1.5 px-3.5 rounded-3xl sm:rounded-full border border-gray-200/40 shadow-[0_12px_24px_rgba(37,99,235,0.05),_0_1px_1px_rgba(255,255,255,0.4)_inset]">
+      <div class="relative z-50 max-w-full flex flex-wrap items-center justify-center gap-2 bg-surface/55 backdrop-blur-xl py-1.5 px-3.5 rounded-3xl sm:rounded-full border border-border/40 shadow-glass-lg">
 
         <!-- Пошук за номером або назвою -->
         <div class="relative flex-shrink-0 w-44">
@@ -179,84 +179,84 @@ const deleteRoute = (id: number) => {
             type="search"
             placeholder="Номер або назва..."
             autocomplete="off"
-            class="w-full bg-transparent border-none text-gray-700 text-xs pl-7 pr-1 py-1.5 outline-none focus:ring-0 font-medium placeholder-gray-400"
+            class="w-full bg-transparent border-none text-text-body text-xs pl-7 pr-1 py-1.5 outline-none focus:ring-0 font-medium placeholder-text-subtle"
             @keydown.esc="searchQuery = ''"
           >
-          <div class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center justify-center">
+          <div class="absolute left-2 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none flex items-center justify-center">
             <SvgIcon name="search" class="w-3.5 h-3.5" />
           </div>
         </div>
 
-        <div class="w-px h-5 bg-gray-200/60"></div>
+        <div class="w-px h-5 bg-surface-pressed/60"></div>
 
         <div class="relative flex-shrink-0">
           <button @click="toggleMenu('status')"
-                  class="h-8 px-3.5 rounded-full bg-white/50 hover:bg-white/80 border border-white/40 text-[11px] font-semibold text-gray-600 flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
-                  :class="{ 'border-blue-300/40 text-blue-700 bg-blue-50/40': statusFilter !== 'all' }">
+                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
+                  :class="{ 'border-accent-border/40 text-accent-text bg-accent-soft/40': statusFilter !== 'all' }">
             <div class="w-1.5 h-1.5 rounded-full" :class="statusOption.dot"></div>
             <span>{{ statusOption.label }}</span>
-            <SvgIcon name="chevron-down" class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="openMenu === 'status' ? 'rotate-180' : ''" />
+            <SvgIcon name="chevron-down" class="w-3 h-3 text-text-subtle transition-transform duration-200" :class="openMenu === 'status' ? 'rotate-180' : ''" />
           </button>
           <transition name="menu-fade">
-            <div v-show="openMenu === 'status'" class="absolute left-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl py-1 z-50">
+            <div v-show="openMenu === 'status'" class="absolute left-0 mt-2 w-48 bg-surface/90 backdrop-blur-xl border border-surface/40 rounded-2xl shadow-xl py-1 z-50">
               <button v-for="o in STATUS_OPTIONS" :key="o.value" @click="setQueryParam('status', o.value)"
-                      class="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between cursor-pointer bg-transparent border-none"
-                      :class="{ 'font-semibold text-blue-700 bg-blue-50/50': statusOption.value === o.value }">
+                      class="w-full text-left px-4 py-1.5 text-xs text-text-body hover:bg-surface-subtle flex items-center justify-between cursor-pointer bg-transparent border-none"
+                      :class="{ 'font-semibold text-accent-text bg-accent-soft/50': statusOption.value === o.value }">
                 <span class="flex items-center gap-2">
                   <div class="w-1.5 h-1.5 rounded-full" :class="o.dot"></div>
                   {{ o.label }}
                 </span>
-                <span v-if="statusOption.value === o.value" class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+                <span v-if="statusOption.value === o.value" class="w-1.5 h-1.5 bg-accent rounded-full"></span>
               </button>
             </div>
           </transition>
         </div>
         <div class="relative flex-shrink-0">
           <button @click="toggleMenu('transport')"
-                  class="h-8 px-3.5 rounded-full bg-white/50 hover:bg-white/80 border border-white/40 text-[11px] font-semibold text-gray-600 flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
-                  :class="{ 'border-blue-300/40 text-blue-700 bg-blue-50/40': transportFilter !== 'all' }">
+                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
+                  :class="{ 'border-accent-border/40 text-accent-text bg-accent-soft/40': transportFilter !== 'all' }">
             <div class="w-1.5 h-1.5 rounded-full" :class="transportOption.dot"></div>
             <span>{{ transportOption.label }}</span>
-            <SvgIcon name="chevron-down" class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="openMenu === 'transport' ? 'rotate-180' : ''" />
+            <SvgIcon name="chevron-down" class="w-3 h-3 text-text-subtle transition-transform duration-200" :class="openMenu === 'transport' ? 'rotate-180' : ''" />
           </button>
           <transition name="menu-fade">
-            <div v-show="openMenu === 'transport'" class="absolute left-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl py-1 z-50">
+            <div v-show="openMenu === 'transport'" class="absolute left-0 mt-2 w-48 bg-surface/90 backdrop-blur-xl border border-surface/40 rounded-2xl shadow-xl py-1 z-50">
               <button v-for="o in TRANSPORT_OPTIONS" :key="o.value" @click="setQueryParam('transport', o.value)"
-                      class="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between cursor-pointer bg-transparent border-none"
-                      :class="{ 'font-semibold text-blue-700 bg-blue-50/50': transportOption.value === o.value }">
+                      class="w-full text-left px-4 py-1.5 text-xs text-text-body hover:bg-surface-subtle flex items-center justify-between cursor-pointer bg-transparent border-none"
+                      :class="{ 'font-semibold text-accent-text bg-accent-soft/50': transportOption.value === o.value }">
                 <span class="flex items-center gap-2">
                   <div class="w-1.5 h-1.5 rounded-full" :class="o.dot"></div>
                   {{ o.label }}
                 </span>
-                <span v-if="transportOption.value === o.value" class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+                <span v-if="transportOption.value === o.value" class="w-1.5 h-1.5 bg-accent rounded-full"></span>
               </button>
             </div>
           </transition>
         </div>
 
-        <div class="w-px h-5 bg-gray-200/60"></div>
+        <div class="w-px h-5 bg-surface-pressed/60"></div>
 
         <!-- Сортування + напрямок -->
         <div class="relative flex-shrink-0 flex items-center gap-1">
           <button @click="toggleMenu('sort')"
-                  class="h-8 px-3.5 rounded-full bg-white/50 hover:bg-white/80 border border-white/40 text-[11px] font-semibold text-gray-600 flex items-center gap-1.5 shadow-xs cursor-pointer transition-all">
-            <SvgIcon name="sort" class="w-3.5 h-3.5 text-gray-400" />
+                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all">
+            <SvgIcon name="sort" class="w-3.5 h-3.5 text-text-subtle" />
             <span>{{ sortOption.label }}</span>
-            <SvgIcon name="chevron-down" class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="openMenu === 'sort' ? 'rotate-180' : ''" />
+            <SvgIcon name="chevron-down" class="w-3 h-3 text-text-subtle transition-transform duration-200" :class="openMenu === 'sort' ? 'rotate-180' : ''" />
           </button>
           <button @click="toggleSortDir"
-                  class="h-8 w-8 rounded-full bg-white/50 hover:bg-white/80 border border-white/40 text-gray-500 hover:text-gray-800 flex items-center justify-center shadow-xs cursor-pointer transition-all"
+                  class="h-8 w-8 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-text-muted hover:text-text-strong flex items-center justify-center shadow-xs cursor-pointer transition-all"
                   :title="sortDir === 'asc' ? 'За зростанням' : 'За спаданням'"
                   :aria-label="sortDir === 'asc' ? 'Сортування за зростанням' : 'Сортування за спаданням'">
             <SvgIcon name="arrow-up" class="w-3.5 h-3.5 transition-transform duration-200" :class="sortDir === 'desc' ? 'rotate-180' : ''" />
           </button>
           <transition name="menu-fade">
-            <div v-show="openMenu === 'sort'" class="absolute right-0 top-full mt-2 w-52 bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl py-1 z-50">
+            <div v-show="openMenu === 'sort'" class="absolute right-0 top-full mt-2 w-52 bg-surface/90 backdrop-blur-xl border border-surface/40 rounded-2xl shadow-xl py-1 z-50">
               <button v-for="o in SORT_OPTIONS" :key="o.value" @click="setQueryParam('sort', o.value)"
-                      class="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between cursor-pointer bg-transparent border-none"
-                      :class="{ 'font-semibold text-blue-700 bg-blue-50/50': sortKey === o.value }">
+                      class="w-full text-left px-4 py-1.5 text-xs text-text-body hover:bg-surface-subtle flex items-center justify-between cursor-pointer bg-transparent border-none"
+                      :class="{ 'font-semibold text-accent-text bg-accent-soft/50': sortKey === o.value }">
                 <span>{{ o.label }}</span>
-                <span v-if="sortKey === o.value" class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
+                <span v-if="sortKey === o.value" class="w-1.5 h-1.5 bg-accent rounded-full"></span>
               </button>
             </div>
           </transition>
@@ -270,53 +270,53 @@ const deleteRoute = (id: number) => {
       <div 
         v-for="route in filteredRoutes" 
         :key="route.id" 
-        class="bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md transition-all group relative flex flex-col justify-between"
+        class="bg-surface border border-border rounded-xl p-5 hover:shadow-md transition-all group relative flex flex-col justify-between"
       >
         <div>
           <!-- Header with Square Badge (Letters & Numbers) and Status -->
           <div class="flex justify-between items-start mb-4">
             <div 
-              class="text-white font-bold text-lg h-14 w-14 rounded-xl flex items-center justify-center text-center shadow-xs select-none"
-              :style="{ backgroundColor: route.color || '#2563eb' }"
+              class="text-on-solid font-bold text-lg h-14 w-14 rounded-xl flex items-center justify-center text-center shadow-xs select-none"
+              :style="{ backgroundColor: route.color || 'var(--color-route-default)' }"
             >
               {{ route.number }}
             </div>
-            <span :class="['px-2.5 py-1 rounded-full text-xs font-medium', route.status === 'Активний' ? 'bg-green-50 text-green-700 border border-green-200' : 'bg-gray-100 text-gray-600 border border-gray-200']">
+            <span :class="['px-2.5 py-1 rounded-full text-xs font-medium', route.status === 'Активний' ? 'bg-success-soft text-success-text border border-success-border' : 'bg-surface-hover text-text-secondary border border-border']">
               {{ route.status }}
             </span>
           </div>
           
-          <h3 class="text-lg font-semibold text-gray-900 mb-1 leading-snug">{{ route.name }}</h3>
+          <h3 class="text-lg font-semibold text-text mb-1 leading-snug">{{ route.name }}</h3>
           
           <!-- Простий сіренький рядок: кількість точок і години обороту -->
-          <div class="mt-3 text-sm text-gray-500 mb-4 space-y-1.5">
-            <div class="flex items-center gap-1.5 text-xs text-gray-400">
-              <SvgIcon name="map-pin" class="h-4 w-4 text-gray-400" />
+          <div class="mt-3 text-sm text-text-muted mb-4 space-y-1.5">
+            <div class="flex items-center gap-1.5 text-xs text-text-subtle">
+              <SvgIcon name="map-pin" class="h-4 w-4 text-text-subtle" />
               <span>{{ route.pointsCount }} точок</span>
             </div>
 
             <!-- Лаконічний сірий список періодів доби -->
-            <div v-if="route.periodTimes && route.periodTimes.length > 0" class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-gray-400 pt-0.5">
+            <div v-if="route.periodTimes && route.periodTimes.length > 0" class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-text-subtle pt-0.5">
               <span v-for="(p, pIdx) in route.periodTimes" :key="pIdx" class="inline-flex items-center gap-1">
                 <span>{{ p.period }}:</span>
-                <span class="text-gray-600 font-medium">{{ p.travelTime }} хв</span>
-                <span v-if="pIdx < route.periodTimes.length - 1" class="text-gray-300">·</span>
+                <span class="text-text-secondary font-medium">{{ p.travelTime }} хв</span>
+                <span v-if="pIdx < route.periodTimes.length - 1" class="text-text-disabled">·</span>
               </span>
             </div>
           </div>
         </div>
         
         <!-- Нижні дії як у минулому варіанті -->
-        <div class="flex justify-between items-center pt-4 border-t border-gray-100">
-          <button @click="viewRoute(route.id)" class="text-blue-600 hover:text-blue-800 font-medium text-sm transition-colors cursor-pointer bg-transparent border-none">
+        <div class="flex justify-between items-center pt-4 border-t border-border-subtle">
+          <button @click="viewRoute(route.id)" class="text-accent hover:text-accent-hover font-medium text-sm transition-colors cursor-pointer bg-transparent border-none">
             Переглянути
           </button>
           
           <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button @click="openConstructor(route.id)" class="p-1.5 text-gray-400 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-all cursor-pointer bg-transparent border-none" title="Редагувати в конструкторі">
+            <button @click="openConstructor(route.id)" class="p-1.5 text-text-subtle hover:text-text hover:bg-surface-hover rounded-md transition-all cursor-pointer bg-transparent border-none" title="Редагувати в конструкторі">
               <SvgIcon name="pencil" class="h-4 w-4" />
             </button>
-            <button @click="deleteRoute(route.id)" class="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded-md transition-all cursor-pointer bg-transparent border-none" title="Видалити">
+            <button @click="deleteRoute(route.id)" class="p-1.5 text-danger hover:text-danger-text hover:bg-danger-soft rounded-md transition-all cursor-pointer bg-transparent border-none" title="Видалити">
               <SvgIcon name="trash" class="h-4 w-4" />
             </button>
           </div>
@@ -325,22 +325,22 @@ const deleteRoute = (id: number) => {
     </div>
     
     <!-- Маршрути є, але під фільтри нічого не підходить -->
-    <div v-else-if="routes.length > 0" class="flex-1 flex flex-col items-center justify-center text-gray-500 bg-white rounded-xl border border-gray-200 border-dashed m-8 p-12">
-      <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-        <SvgIcon name="search" class="h-7 w-7 text-gray-400" />
+    <div v-else-if="routes.length > 0" class="flex-1 flex flex-col items-center justify-center text-text-muted bg-surface rounded-xl border border-border border-dashed m-8 p-12">
+      <div class="w-16 h-16 bg-surface-subtle rounded-full flex items-center justify-center mb-4">
+        <SvgIcon name="search" class="h-7 w-7 text-text-subtle" />
       </div>
-      <p class="text-lg font-medium text-gray-900">Маршрутів не знайдено</p>
+      <p class="text-lg font-medium text-text">Маршрутів не знайдено</p>
       <p class="text-sm mt-1 max-w-sm text-center">Спробуйте змінити запит або фільтри</p>
-      <button v-if="hasActiveFilters" @click="resetFilters" class="mt-6 px-5 py-2 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg text-gray-700 text-sm font-medium transition-colors shadow-sm cursor-pointer">Скинути фільтри</button>
+      <button v-if="hasActiveFilters" @click="resetFilters" class="mt-6 px-5 py-2 bg-surface hover:bg-surface-subtle border border-border-strong rounded-lg text-text-body text-sm font-medium transition-colors shadow-sm cursor-pointer">Скинути фільтри</button>
     </div>
 
-    <div v-else class="flex-1 flex flex-col items-center justify-center text-gray-500 bg-white rounded-xl border border-gray-200 border-dashed m-8 p-12">
-      <div class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4">
-        <SvgIcon name="map" class="h-8 w-8 text-gray-400" />
+    <div v-else class="flex-1 flex flex-col items-center justify-center text-text-muted bg-surface rounded-xl border border-border border-dashed m-8 p-12">
+      <div class="w-16 h-16 bg-surface-subtle rounded-full flex items-center justify-center mb-4">
+        <SvgIcon name="map" class="h-8 w-8 text-text-subtle" />
       </div>
-      <p class="text-lg font-medium text-gray-900">Маршрутів ще не створено</p>
+      <p class="text-lg font-medium text-text">Маршрутів ще не створено</p>
       <p class="text-sm mt-1 max-w-sm text-center">Створіть свій перший маршрут за допомогою конструктора</p>
-      <button @click="openConstructor()" class="mt-6 px-5 py-2 bg-white hover:bg-gray-50 border border-gray-300 rounded-lg text-gray-700 text-sm font-medium transition-colors shadow-sm cursor-pointer">Створити маршрут</button>
+      <button @click="openConstructor()" class="mt-6 px-5 py-2 bg-surface hover:bg-surface-subtle border border-border-strong rounded-lg text-text-body text-sm font-medium transition-colors shadow-sm cursor-pointer">Створити маршрут</button>
     </div>
   </div>
 </template>

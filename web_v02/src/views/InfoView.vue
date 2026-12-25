@@ -74,34 +74,30 @@ const isAssignRouteMode = computed(() => {
   return false
 })
 
-// Розділив activeClass на activeBgClass та activeTextClass для правильного успадкування кольору іконками
+// section → data-section на вкладці: активна вкладка бере акцент свого розділу з tokens.css
 const navLinks = [
   {
     path: '/base/stops',
+    section: 'stops',
     label: 'Зупинки',
-    activeBgClass: 'bg-teal-50/80 border-teal-400',
-    activeTextClass: 'text-teal-700',
     icon: 'stops'
   },
   {
     path: '/base/route',
+    section: 'routes',
     label: 'Маршрути',
-    activeBgClass: 'bg-slate-50/80 border-slate-400',
-    activeTextClass: 'text-slate-700',
     icon: 'route'
   },
   {
     path: '/base/wmode',
+    section: 'wmode',
     label: 'Режими роботи',
-    activeBgClass: 'bg-amber-50/80 border-amber-400',
-    activeTextClass: 'text-amber-700',
     icon: 'wmode'
   },
   {
     path: '/base/users',
+    section: 'users',
     label: 'Користувачі',
-    activeBgClass: 'bg-teal-50/80 border-teal-400',
-    activeTextClass: 'text-teal-700',
     icon: 'user-add',
     permission: PERMISSIONS.USERS_MANAGE
   },
@@ -115,6 +111,8 @@ const visibleNavLinks = computed(() =>
 const route = useRoute()
 const isBaseRoute = computed(() => route.path === '/base' || route.path === '/base/')
 const isMapRoute = computed(() => route.path.startsWith('/base/stops'))
+// Розділ поточної сторінки → data-section: з нього tokens.css бере акцентні кольори
+const currentSection = computed(() => navLinks.find(link => route.path.startsWith(link.path))?.section)
 const isDriversPage = computed(() => route.path.startsWith('/base/drivers'))
 const isVehiclesPage = computed(() => route.path.startsWith('/base/vehicle'))
 const isConstructorRoute = computed(() => route.path.startsWith('/base/route/create') || route.name === 'route-detail' || (route.path.startsWith('/base/route/') && route.path !== '/base/route'))
@@ -135,22 +133,22 @@ const actionButtons = [
   {
     id: 'add',
     label: 'Додати',
-    activeBgClass: 'bg-green-50/80 border-green-400',
-    activeTextClass: 'text-green-700',
+    activeBgClass: 'bg-success-soft/80 border-success-strong',
+    activeTextClass: 'text-success-text',
     icon: 'plus'
   },
   {
     id: 'delete',
     label: 'Видалити',
-    activeBgClass: 'bg-red-50/80 border-red-400',
-    activeTextClass: 'text-red-700',
+    activeBgClass: 'bg-danger-soft/80 border-danger-strong',
+    activeTextClass: 'text-danger-text',
     icon: 'trash'
   },
   {
     id: 'assign-route',
     label: 'Призначити рейс',
-    activeBgClass: 'bg-blue-50/80 border-blue-400',
-    activeTextClass: 'text-blue-700',
+    activeBgClass: 'bg-info-soft/80 border-info-strong',
+    activeTextClass: 'text-info-text',
     icon: 'assign-route'
   }
 ]
@@ -208,7 +206,7 @@ const textSpring = {
 </script>
 
 <template>
-  <div class="page-container min-h-screen flex flex-col bg-gray-50/50">
+  <div class="page-container min-h-screen flex flex-col bg-surface-subtle/50">
 
     <!-- Панель користувача: кружечок із літерою, що розширюється вліво (закріплений справа) -->
     <div
@@ -217,7 +215,7 @@ const textSpring = {
       @mouseleave="scheduleCloseUserTube"
       @focusin="openUserTube"
       @focusout="scheduleCloseUserTube"
-      class="fixed top-4 right-4 z-110 flex items-center justify-end h-11 p-[5px] rounded-full bg-white/55 hover:bg-white/75 backdrop-blur-xl border border-[rgb(222,222,227)] shadow-[0_8px_8px_rgba(31,38,135,0.04),_inset_0_1px_1px_rgba(255,255,255,0.6)] transition-colors duration-300 select-none"
+      class="fixed top-4 right-4 z-110 flex items-center justify-end h-11 p-[5px] rounded-full bg-surface/55 hover:bg-surface/75 backdrop-blur-xl border border-glass-border shadow-glass transition-colors duration-300 select-none"
     >
       <AnimatePresence>
         <motion.div
@@ -234,19 +232,19 @@ const textSpring = {
               type="button"
               @click="handleLogout"
               title="Вийти з системи"
-              class="h-8 px-2.5 rounded-full text-gray-500 hover:text-red-600 hover:bg-red-50/90 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-1.5 text-xs font-medium"
+              class="h-8 px-2.5 rounded-full text-text-muted hover:text-danger hover:bg-danger-soft/90 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-1.5 text-xs font-medium"
             >
               <SvgIcon name="logout" class="w-4 h-4 flex-shrink-0" />
               <span>Вийти</span>
             </button>
 
-            <div class="w-px h-5 bg-gray-200/90 flex-shrink-0"></div>
+            <div class="w-px h-5 bg-surface-pressed/90 flex-shrink-0"></div>
 
             <div class="text-right leading-tight">
-              <div class="text-xs font-semibold text-gray-800">
+              <div class="text-xs font-semibold text-text-strong">
                 {{ authStore.currentUser?.name || authStore.currentUser?.login || 'Користувач' }}
               </div>
-              <div class="text-[10px] text-gray-500">
+              <div class="text-[10px] text-text-muted">
                 {{ userRoleLabel }}
               </div>
             </div>
@@ -259,7 +257,7 @@ const textSpring = {
         type="button"
         @click="isUserTubeOpen = !isUserTubeOpen"
         :title="authStore.currentUser?.name || authStore.currentUser?.login || 'Профіль'"
-        class="w-8 h-8 rounded-full flex-shrink-0 bg-teal-500/15 text-teal-700 font-semibold flex items-center justify-center text-xs transition-transform duration-200 hover:scale-105 cursor-pointer outline-none"
+        class="w-8 h-8 rounded-full flex-shrink-0 bg-accent/15 text-accent-text font-semibold flex items-center justify-center text-xs transition-transform duration-200 hover:scale-105 cursor-pointer outline-none"
       >
         {{ userInitial }}
       </button>
@@ -269,23 +267,20 @@ const textSpring = {
 
       <router-link
           :to="backDestination"
-          class="flex flex-shrink-0 items-center justify-center w-11 h-11 rounded-full bg-white/55 backdrop-blur-xl border border-[rgb(222,222,227)] shadow-[0_8px_8px_rgba(31,38,135,0.04),_inset_0_1px_1px_rgba(255,255,255,0.6)] hover:bg-red-50/70 hover:border-red-300/80 hover:text-red-600 hover:scale-105 active:scale-95 text-gray-700 transition-all duration-300"
+          class="flex flex-shrink-0 items-center justify-center w-11 h-11 rounded-full bg-surface/55 backdrop-blur-xl border border-glass-border shadow-glass hover:bg-danger-soft/70 hover:border-danger-strong/80 hover:text-danger hover:scale-105 active:scale-95 text-text-body transition-all duration-300"
       >
         <SvgIcon name="arrow-left" class="w-5 h-5" />
       </router-link>
 
       <!-- Центральна частина: основне меню навігації -->
       <motion.div
-          class="flex flex-wrap items-center justify-center rounded-full backdrop-blur-xl"
+          class="flex flex-wrap items-center justify-center rounded-full backdrop-blur-xl border-solid border-glass-border transition-[background-color,box-shadow] duration-500"
+          :class="isBaseRoute ? 'bg-transparent shadow-none' : 'bg-surface/55 shadow-glass'"
           :animate="{
             marginTop: isBaseRoute ? 0 : -2,
             gap: isBaseRoute ? 24 : 4,
             padding: isBaseRoute ? 5 : 6,
-            border: isBaseRoute ? '0px solid rgb(222,222,227)' : '1px solid rgb(222,222,227)',
-            backgroundColor: isBaseRoute ? 'rgba(255,255,255,0)' : 'rgba(255,255,255,0.55)',
-            boxShadow: isBaseRoute
-              ? '0 0 0 rgba(0,0,0,0)'
-              : '0 8px 8px rgba(31,38,135,0.04), inset 0 1px 1px rgba(255,255,255,0.6)'
+            borderWidth: isBaseRoute ? 0 : 1
           }"
           :transition="liquidSpring"
       >
@@ -300,11 +295,12 @@ const textSpring = {
         >
           <router-link
               :to="link.path"
+              :data-section="link.section"
               class="relative flex items-center justify-center outline-none overflow-hidden backdrop-blur-md group transition duration-750 "
               :class="[
                 route.path.includes(link.path)
-                  ? link.activeTextClass
-                  : (isBaseRoute ?'text-gray-700 hover:scale-103 shadow-[0_8px_8px_rgba(31,38,135,0.04)]' : 'text-gray-700 hover:scale-107 ' )
+                  ? 'text-accent-text'
+                  : (isBaseRoute ?'text-text-body hover:scale-103 shadow-glass-sm' : 'text-text-body hover:scale-107 ' )
               ]"
               :style="{
                 borderRadius: isBaseRoute ? '20px' : '9999px'
@@ -314,10 +310,10 @@ const textSpring = {
                 class="absolute inset-0 border transition duration-600 ease-in-out"
                 :class="[
                   route.path.includes(link.path)
-                    ? `${link.activeBgClass} shadow-sm`
+                    ? 'bg-accent-soft/80 border-accent-strong shadow-sm'
                     : (isBaseRoute
-                        ? 'border-gray-300 bg-white/60 group-hover:bg-gray-200/60'
-                        : 'border-transparent bg-transparent group-hover:bg-gray-200/60')
+                        ? 'border-border-strong bg-surface/60 group-hover:bg-surface-pressed/60'
+                        : 'border-transparent bg-transparent group-hover:bg-surface-pressed/60')
                 ]"
                 :animate="{ borderRadius: isBaseRoute ? 30 : 9999 }"
                 :transition="liquidSpring"
@@ -357,7 +353,7 @@ const textSpring = {
         <transition-group 
           name="btn-list" 
           tag="div" 
-          class="flex items-center gap-2 rounded-full backdrop-blur-xl bg-white/55 border border-gray-200 shadow-[0_8px_8px_rgba(31,38,135,0.04)] p-1.5 z-50"
+          class="flex items-center gap-2 rounded-full backdrop-blur-xl bg-surface/55 border border-border shadow-glass-sm p-1.5 z-50"
         >
           <button
               v-for="btn in displayedActionButtons"
@@ -368,15 +364,15 @@ const textSpring = {
               :class="[
                 (isDeleteMode && btn.id === 'delete') || (isAssignRouteMode && btn.id === 'assign-route')
                   ? btn.activeTextClass
-                  : 'text-gray-600 hover:text-gray-900 hover:scale-105'
+                  : 'text-text-secondary hover:text-text hover:scale-105'
               ]"
           >
             <div
                 class="absolute inset-0 border transition-colors duration-500 rounded-full pointer-events-none"
                 :class="[
                   (isDeleteMode && btn.id === 'delete') || (isAssignRouteMode && btn.id === 'assign-route')
-                    ? `${btn.activeBgClass} shadow-sm border-gray-200`
-                    : 'border-transparent bg-transparent group-hover:bg-gray-200/50'
+                    ? `${btn.activeBgClass} shadow-sm border-border`
+                    : 'border-transparent bg-transparent group-hover:bg-surface-pressed/50'
                 ]"
             ></div>
 
@@ -389,13 +385,13 @@ const textSpring = {
 
     </nav>
 
-    <div :class="isBaseRoute ? 'flex-1 flex flex-col justify-center items-center pb-20 mt-20' : 
+    <div :data-section="currentSection" :class="isBaseRoute ? 'flex-1 flex flex-col justify-center items-center pb-20 mt-20' : 
                  isMapRoute ? 'relative flex-1 overflow-hidden' : 
                  'flex-1 p-6 flex justify-center mt-[72px]'">
 
       <template v-if="isBaseRoute">
         <h2 class="text-center text-3xl font-semibold font-sans mb-6">Інформаційна база</h2>
-        <p class="text-gray-500 text-sm mb-8 text-center max-w-md">
+        <p class="text-text-muted text-sm mb-8 text-center max-w-md">
           Виберіть потрібний розділ у меню вище для початку роботи з базою даних.
         </p>
       </template>

@@ -222,10 +222,9 @@ const typeLabel = computed(() => {
 })
 
 const typeDotClass = computed(() => {
-  if (currentType.value === 'normal') return 'bg-teal-500 shadow-[0_0_4px_#0d9488]'
-  if (currentType.value === 'end') return 'bg-amber-500 shadow-[0_0_4px_#f59e0b]'
-  if (currentType.value === 'depo') return 'bg-slate-500 shadow-[0_0_4px_#64748b]'
-  return 'bg-teal-500 shadow-[0_0_4px_#0d9488]'
+  if (currentType.value === 'end') return 'bg-stop-end shadow-[0_0_4px_var(--color-stop-end)]'
+  if (currentType.value === 'depo') return 'bg-stop-depot shadow-[0_0_4px_var(--color-stop-depot)]'
+  return 'bg-stop-normal shadow-[0_0_4px_var(--color-stop-normal)]'
 })
 
 // === ВИПАДНИЙ СПИСОК ПОШУКУ ЗУПИНКИ ===
@@ -266,9 +265,9 @@ const suggestionSubtitle = (stop: Stop) =>
   stop.directionComment?.trim() || `Напрямок №${stop.directionCode}`
 
 const suggestionDotClass = (stop: Stop) => {
-  if (stop.type === 'depo') return 'bg-slate-500'
-  if (isStopTerminus(stop)) return 'bg-amber-500'
-  return 'bg-teal-500'
+  if (stop.type === 'depo') return 'bg-stop-depot'
+  if (isStopTerminus(stop)) return 'bg-stop-end'
+  return 'bg-stop-normal'
 }
 
 const openSuggestions = () => {
@@ -414,12 +413,15 @@ onBeforeUnmount(() => {
 })
 
 const createCustomIcon = () => {
-  const borderColor = isDeleteMode.value ? '#EF4444' : '#000000'
-  const shadowColor = isDeleteMode.value ? 'rgba(239, 68, 68, 0.4)' : 'rgba(0,0,0,0.15)'
+  // HTML маркера створює Leaflet, тому кольори — CSS-змінні з tokens.css у inline-стилі
+  const borderColor = isDeleteMode.value ? 'var(--color-danger)' : 'var(--color-map-marker)'
+  const shadowColor = isDeleteMode.value
+    ? 'color-mix(in srgb, var(--color-danger) 40%, transparent)'
+    : 'color-mix(in srgb, var(--color-map-marker) 15%, transparent)'
   const borderSize = isDeleteMode.value ? '3px' : '2.5px'
   
   return L.divIcon({
-    html: `<div class="w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" style="border: ${borderSize} solid ${borderColor}; box-shadow: 0 2px 6px ${shadowColor};"></div>`,
+    html: `<div class="w-6 h-6 rounded-full bg-surface shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer" style="border: ${borderSize} solid ${borderColor}; box-shadow: 0 2px 6px ${shadowColor};"></div>`,
     className: 'leaflet-custom-circle-icon',
     iconSize: [24, 24],
     iconAnchor: [12, 12],
@@ -440,9 +442,9 @@ const renderMapMarkers = () => {
         icon: createCustomIcon()
       })
 
-      const btnBgColor = isDeleteMode.value ? 'bg-red-500 hover:bg-red-650' : 'bg-teal-600 hover:bg-teal-700'
+      const btnBgColor = isDeleteMode.value ? 'bg-danger hover:bg-danger-hover' : 'bg-accent hover:bg-accent-hover'
       const btnText = isDeleteMode.value ? 'Видалити' : 'Детальніше'
-      const indicatorColor = isDeleteMode.value ? 'border-red-500' : 'border-black'
+      const indicatorColor = isDeleteMode.value ? 'border-danger-strong' : 'border-map-marker'
 
       const terminusMap: Record<string, string[]> = {
         'Залізничний вокзал': ['1', '7', '57A'],
@@ -457,17 +459,17 @@ const renderMapMarkers = () => {
       const matchedKey = Object.keys(terminusMap).find(k => k.toLowerCase() === group.name.trim().toLowerCase())
       const routesForTerminus = matchedKey ? terminusMap[matchedKey] : null
       const terminusBadgeHtml = routesForTerminus 
-        ? `<div class="mb-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200/60 inline-block">Кінцева: ${routesForTerminus.map(r => '№' + r).join(', ')}</span></div>`
+        ? `<div class="mb-2"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-warning-soft text-warning-text border border-warning-border/60 inline-block">Кінцева: ${routesForTerminus.map(r => '№' + r).join(', ')}</span></div>`
         : ''
 
       const popupHtml = `
         <div class="p-2 text-center font-sans" style="min-width: 160px;">
-          <div class="w-4 h-4 rounded-full border-2 bg-white mx-auto mb-1 ${indicatorColor}"></div>
-          <h4 class="font-bold text-gray-800 text-sm mb-1 leading-tight">${group.name}</h4>
+          <div class="w-4 h-4 rounded-full border-2 bg-surface mx-auto mb-1 ${indicatorColor}"></div>
+          <h4 class="font-bold text-text-strong text-sm mb-1 leading-tight">${group.name}</h4>
           ${terminusBadgeHtml}
-          <p class="text-xs text-gray-400 font-semibold mb-2">Напрямків: ${group.stops.length}</p>
+          <p class="text-xs text-text-subtle font-semibold mb-2">Напрямків: ${group.stops.length}</p>
           <button 
-            class="px-4 py-1.5 text-white text-[11px] font-bold rounded-lg transition-colors cursor-pointer inline-block ${btnBgColor}"
+            class="px-4 py-1.5 text-on-solid text-[11px] font-bold rounded-lg transition-colors cursor-pointer inline-block ${btnBgColor}"
             onclick="window.viewStopDetail('${group.name.replace(/'/g, "\\'")}')"
           >
             ${btnText}
@@ -503,12 +505,12 @@ watch(isDeleteMode, () => {
     <!-- КАРТА НА 100% ПОВНИЙ ЕКРАН (фіксована підкладка) -->
     <div 
       ref="mapContainer" 
-      class="fixed inset-0 w-screen h-screen z-0 bg-slate-50 overflow-hidden"
+      class="fixed inset-0 w-screen h-screen z-0 bg-surface-muted overflow-hidden"
     ></div>
 
     <!-- КРУГЛА РІДКА СКЛЯНА ПАНЕЛЬ КЕРУВАННЯ ЗВЕРХУ (Capsule Glass HUD) -->
     <div class="fixed top-[90px] inset-x-0 z-50 pointer-events-none flex justify-center px-4">
-      <div class="w-auto flex items-center gap-2 bg-white/55 backdrop-blur-xl py-1.5 px-3.5 rounded-full border border-gray-200/40 shadow-[0_12px_24px_rgba(13,148,136,0.05),_0_1px_1px_rgba(255,255,255,0.4)_inset] pointer-events-auto">
+      <div class="w-auto flex items-center gap-2 bg-surface/55 backdrop-blur-xl py-1.5 px-3.5 rounded-full border border-border/40 shadow-glass-lg pointer-events-auto">
         
         <!-- Рядок пошуку (безваговий, прозорий, обмежений 100px) -->
         <div class="relative flex-shrink-0 w-45">
@@ -523,13 +525,13 @@ watch(isDeleteMode, () => {
               aria-controls="stop-search-suggestions"
               :aria-expanded="showSuggestions"
               :aria-activedescendant="activeSuggestionIndex >= 0 ? `stop-suggestion-${activeSuggestionIndex}` : undefined"
-              class="w-full bg-transparent border-none text-gray-700 text-xs pl-7 pr-1 py-1.5 outline-none focus:ring-0 font-medium placeholder-gray-400"
+              class="w-full bg-transparent border-none text-text-body text-xs pl-7 pr-1 py-1.5 outline-none focus:ring-0 font-medium placeholder-text-subtle"
               @input="onSearchInput"
               @focus="openSuggestions"
               @blur="closeSuggestions"
               @keydown="onSearchKeydown"
           >
-          <div class="absolute left-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none flex items-center justify-center">
+          <div class="absolute left-2 top-1/2 -translate-y-1/2 text-text-subtle pointer-events-none flex items-center justify-center">
             <SvgIcon name="search" class="w-3.5 h-3.5" />
           </div>
 
@@ -537,7 +539,7 @@ watch(isDeleteMode, () => {
           <transition name="menu-fade">
             <div
               v-if="showSuggestions"
-              class="absolute left-0 top-full mt-3 w-72 max-w-[calc(100vw-2rem)] bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl overflow-hidden z-[9999]"
+              class="absolute left-0 top-full mt-3 w-72 max-w-[calc(100vw-2rem)] bg-surface/90 backdrop-blur-xl border border-surface/40 rounded-2xl shadow-xl overflow-hidden z-[9999]"
             >
               <ul
                 v-if="suggestions.length"
@@ -554,22 +556,22 @@ watch(isDeleteMode, () => {
                   role="option"
                   :aria-selected="index === activeSuggestionIndex"
                   class="h-11 px-4 flex items-center gap-2.5 cursor-pointer transition-colors"
-                  :class="index === activeSuggestionIndex ? 'bg-teal-50/80' : 'hover:bg-gray-50'"
+                  :class="index === activeSuggestionIndex ? 'bg-accent-soft/80' : 'hover:bg-surface-subtle'"
                   @mousedown.prevent="selectSuggestion(stop)"
                   @mousemove="activeSuggestionIndex = index"
                 >
                   <div class="w-1.5 h-1.5 rounded-full flex-shrink-0" :class="suggestionDotClass(stop)"></div>
                   <div class="min-w-0 flex-1">
-                    <div class="text-xs text-gray-700 truncate leading-tight">
+                    <div class="text-xs text-text-body truncate leading-tight">
                       <template v-for="(part, i) in highlightParts(stop.name)" :key="i">
-                        <span :class="part.match ? 'font-bold text-gray-900' : 'font-medium'">{{ part.text }}</span>
+                        <span :class="part.match ? 'font-bold text-text' : 'font-medium'">{{ part.text }}</span>
                       </template>
                     </div>
-                    <div class="text-[10px] text-gray-400 truncate leading-tight mt-0.5">{{ suggestionSubtitle(stop) }}</div>
+                    <div class="text-[10px] text-text-subtle truncate leading-tight mt-0.5">{{ suggestionSubtitle(stop) }}</div>
                   </div>
                 </li>
               </ul>
-              <div v-else class="px-4 py-3 text-xs text-gray-400 text-center">
+              <div v-else class="px-4 py-3 text-xs text-text-subtle text-center">
                 Зупинок не знайдено
               </div>
             </div>
@@ -577,44 +579,44 @@ watch(isDeleteMode, () => {
         </div>
 
         <!-- Вибір типу (круглий, скляний) -->
-        <div class="relative w-full md:w-auto flex-shrink-0 border-l border-gray-200/20 pl-2">
+        <div class="relative w-full md:w-auto flex-shrink-0 border-l border-border/20 pl-2">
           <button @click="isTypeMenuOpen = !isTypeMenuOpen; isSortMenuOpen = false; closeSuggestions()"
-                  class="w-full md:w-auto h-8 px-4 rounded-full bg-white/50 hover:bg-white/80 border border-white/40 text-[11px] font-semibold text-gray-600 flex items-center justify-between md:justify-start gap-1.5 shadow-xs cursor-pointer transition-all"
-                  :class="{ 'border-teal-300/40 text-teal-700 bg-teal-55/20': currentType !== 'all' }">
+                  class="w-full md:w-auto h-8 px-4 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center justify-between md:justify-start gap-1.5 shadow-xs cursor-pointer transition-all"
+                  :class="{ 'border-accent-border/40 text-accent-text bg-accent-soft/20': currentType !== 'all' }">
             <div class="w-1.5 h-1.5 rounded-full" :class="typeDotClass"></div>
             <span>{{ typeLabel }}</span>
-            <SvgIcon name="chevron-down" class="w-3 h-3 text-gray-400 transition-transform duration-200" :class="isTypeMenuOpen ? 'rotate-180' : ''" />
+            <SvgIcon name="chevron-down" class="w-3 h-3 text-text-subtle transition-transform duration-200" :class="isTypeMenuOpen ? 'rotate-180' : ''" />
           </button>
           
           <transition name="menu-fade">
-            <div v-show="isTypeMenuOpen" class="pointer-events-auto absolute right-0 mt-2 w-48 bg-white/90 backdrop-blur-xl border border-white/40 rounded-2xl shadow-xl py-1 z-[9999]">
-              <button @click="setTypeFilter('all')" class="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between rounded-t-xl" :class="{ 'font-semibold text-teal-600 bg-teal-50/50': currentType === 'all' }">
+            <div v-show="isTypeMenuOpen" class="pointer-events-auto absolute right-0 mt-2 w-48 bg-surface/90 backdrop-blur-xl border border-surface/40 rounded-2xl shadow-xl py-1 z-[9999]">
+              <button @click="setTypeFilter('all')" class="w-full text-left px-4 py-1.5 text-xs text-text-body hover:bg-surface-subtle flex items-center justify-between rounded-t-xl" :class="{ 'font-semibold text-accent-text bg-accent-soft/50': currentType === 'all' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-1.5 h-1.5 rounded-full bg-teal-500"></div>
+                  <div class="w-1.5 h-1.5 rounded-full bg-stop-normal"></div>
                   Всі типи
                 </span>
-                <span v-if="currentType === 'all'" class="w-1.5 h-1.5 bg-teal-600 rounded-full"></span>
+                <span v-if="currentType === 'all'" class="w-1.5 h-1.5 bg-accent rounded-full"></span>
               </button>
-              <button @click="setTypeFilter('normal')" class="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-teal-600 bg-teal-50/50': currentType === 'normal' }">
+              <button @click="setTypeFilter('normal')" class="w-full text-left px-4 py-1.5 text-xs text-text-body hover:bg-surface-subtle flex items-center justify-between" :class="{ 'font-semibold text-accent-text bg-accent-soft/50': currentType === 'normal' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-1.5 h-1.5 rounded-full bg-teal-500"></div>
+                  <div class="w-1.5 h-1.5 rounded-full bg-stop-normal"></div>
                   Звичайні
                 </span>
-                <span v-if="currentType === 'normal'" class="w-1.5 h-1.5 bg-teal-600 rounded-full"></span>
+                <span v-if="currentType === 'normal'" class="w-1.5 h-1.5 bg-accent rounded-full"></span>
               </button>
-              <button @click="setTypeFilter('end')" class="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-amber-700 bg-amber-50/50': currentType === 'end' }">
+              <button @click="setTypeFilter('end')" class="w-full text-left px-4 py-1.5 text-xs text-text-body hover:bg-surface-subtle flex items-center justify-between" :class="{ 'font-semibold text-accent-text bg-accent-soft/50': currentType === 'end' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-1.5 h-1.5 rounded-full bg-amber-500"></div>
+                  <div class="w-1.5 h-1.5 rounded-full bg-stop-end"></div>
                   Кінцеві
                 </span>
-                <span v-if="currentType === 'end'" class="w-1.5 h-1.5 bg-amber-600 rounded-full"></span>
+                <span v-if="currentType === 'end'" class="w-1.5 h-1.5 bg-accent rounded-full"></span>
               </button>
-              <button @click="setTypeFilter('depo')" class="w-full text-left px-4 py-1.5 text-xs text-gray-700 hover:bg-gray-50 flex items-center justify-between rounded-b-xl" :class="{ 'font-semibold text-slate-700 bg-teal-50/50': currentType === 'depo' }">
+              <button @click="setTypeFilter('depo')" class="w-full text-left px-4 py-1.5 text-xs text-text-body hover:bg-surface-subtle flex items-center justify-between rounded-b-xl" :class="{ 'font-semibold text-accent-text bg-accent-soft/50': currentType === 'depo' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-1.5 h-1.5 rounded-full bg-slate-500"></div>
+                  <div class="w-1.5 h-1.5 rounded-full bg-stop-depot"></div>
                   Депо
                 </span>
-                <span v-if="currentType === 'depo'" class="w-1.5 h-1.5 bg-teal-600 rounded-full"></span>
+                <span v-if="currentType === 'depo'" class="w-1.5 h-1.5 bg-accent rounded-full"></span>
               </button>
             </div>
           </transition>
@@ -632,21 +634,21 @@ watch(isDeleteMode, () => {
       leave-from-class="opacity-100 scale-100"
       leave-to-class="opacity-0 scale-95"
     >
-      <div v-if="isModalOpen" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-        <div class="bg-white rounded-[2rem] w-full max-w-md p-6 shadow-2xl border border-gray-100 transform transition-all relative">
+      <div v-if="isModalOpen" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-overlay backdrop-blur-sm">
+        <div class="bg-surface rounded-[2rem] w-full max-w-md p-6 shadow-2xl border border-border-subtle transform transition-all relative">
           
-          <div class="flex items-start justify-between pb-6 mb-6 border-b border-gray-100 relative">
+          <div class="flex items-start justify-between pb-6 mb-6 border-b border-border-subtle relative">
             <div class="flex items-center gap-4">
-              <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center border border-teal-100">
+              <div class="w-14 h-14 bg-accent-soft text-accent rounded-full flex items-center justify-center border border-accent-border">
                 <SvgIcon name="map-pin" class="w-7 h-7" />
               </div>
               <div>
-                <h3 class="text-2xl font-semibold text-gray-800">Нова зупинка</h3>
-                <p class="text-sm text-gray-500">Створіть першу точку для нової станції</p>
+                <h3 class="text-2xl font-semibold text-text-strong">Нова зупинка</h3>
+                <p class="text-sm text-text-muted">Створіть першу точку для нової станції</p>
               </div>
             </div>
             
-            <button @click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50 absolute right-0 top-0">
+            <button @click="closeModal" class="text-text-subtle hover:text-text-secondary transition-colors p-1.5 rounded-full hover:bg-surface-subtle absolute right-0 top-0">
               <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
@@ -654,23 +656,23 @@ watch(isDeleteMode, () => {
           <form @submit.prevent="saveStop" class="space-y-4" novalidate>
             
             <div class="space-y-1.5">
-              <label class="text-sm font-semibold text-gray-700 pl-1">Назва станції / зупинки <span class="text-red-500">*</span></label>
+              <label class="text-sm font-semibold text-text-body pl-1">Назва станції / зупинки <span class="text-danger">*</span></label>
               <input
                 v-model="formName"
                 type="text"
                 placeholder="Наприклад: Залізничний вокзал"
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
-                :class="validationErrors.name ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                class="w-full bg-surface-muted border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent focus:ring-4 focus:ring-accent-soft transition-all"
+                :class="validationErrors.name ? 'border-danger-strong focus:border-danger-strong focus:ring-danger-soft' : 'border-border'"
                 required
               >
-              <p v-if="validationErrors.name" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.name }}</p>
+              <p v-if="validationErrors.name" class="text-xs text-danger pl-1 mt-1">{{ validationErrors.name }}</p>
             </div>
 
               <div class="space-y-1.5">
-                <label class="text-sm font-semibold text-gray-700 pl-1">Тип зупинки <span class="text-red-500">*</span></label>
+                <label class="text-sm font-semibold text-text-body pl-1">Тип зупинки <span class="text-danger">*</span></label>
                 <select
                   v-model="formType"
-                  class="w-full bg-[#F8FAFC] border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all appearance-none cursor-pointer"
+                  class="w-full bg-surface-muted border border-border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent focus:ring-4 focus:ring-accent-soft transition-all appearance-none cursor-pointer"
                 >
                   <option value="normal">Звичайна</option>
                   <option value="depo">Депо</option>
@@ -678,18 +680,18 @@ watch(isDeleteMode, () => {
               </div>
 
               <!-- Час добирання з наявних депо (тільки якщо тип "Звичайна") -->
-              <div v-if="formType === 'normal' && availableDepots.length > 0" class="space-y-2 p-3.5 bg-amber-50/50 rounded-2xl border border-amber-200/60">
-                <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800">
-                  <SvgIcon name="clock" class="w-4 h-4 text-amber-600" />
+              <div v-if="formType === 'normal' && availableDepots.length > 0" class="space-y-2 p-3.5 bg-warning-soft/50 rounded-2xl border border-warning-border/60">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-warning-text">
+                  <SvgIcon name="clock" class="w-4 h-4 text-warning" />
                   <span>Час добирання з депо (хв)</span>
                 </div>
                 <div class="space-y-2">
                   <div 
                     v-for="depo in availableDepots" 
                     :key="depo.stopId"
-                    class="flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-amber-100 shadow-2xs"
+                    class="flex items-center justify-between gap-3 bg-surface p-2.5 rounded-xl border border-warning-border/60 shadow-2xs"
                   >
-                    <span class="text-xs font-semibold text-gray-700 truncate max-w-[200px]" :title="depo.name">
+                    <span class="text-xs font-semibold text-text-body truncate max-w-[200px]" :title="depo.name">
                       {{ depo.name }}
                     </span>
                     <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -698,9 +700,9 @@ watch(isDeleteMode, () => {
                         type="number"
                         min="0"
                         placeholder="хв"
-                        class="w-16 bg-[#F8FAFC] border border-gray-200 text-gray-800 text-xs text-center font-bold rounded-lg px-2 py-1.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-50 transition-all"
+                        class="w-16 bg-surface-muted border border-border text-text-strong text-xs text-center font-bold rounded-lg px-2 py-1.5 outline-none focus:bg-surface focus:border-accent focus:ring-2 focus:ring-accent-soft transition-all"
                       />
-                      <span class="text-[11px] text-gray-400 font-medium">хв</span>
+                      <span class="text-[11px] text-text-subtle font-medium">хв</span>
                     </div>
                   </div>
                 </div>
@@ -708,55 +710,55 @@ watch(isDeleteMode, () => {
 
             <div class="grid grid-cols-4 gap-3">
               <div class="col-span-1 space-y-1.5">
-                <label class="text-sm font-semibold text-gray-700 pl-1" title="Код напрямку">Код <span class="text-red-500">*</span></label>
+                <label class="text-sm font-semibold text-text-body pl-1" title="Код напрямку">Код <span class="text-danger">*</span></label>
                 <input
                   v-model="formDirectionCode"
                   type="number"
                   min="1"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-3 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all text-center font-bold"
-                  :class="validationErrors.directionCode ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                  class="w-full bg-surface-muted border text-text-strong text-sm rounded-2xl px-3 py-3 outline-none focus:bg-surface focus:border-accent focus:ring-4 focus:ring-accent-soft transition-all text-center font-bold"
+                  :class="validationErrors.directionCode ? 'border-danger-strong focus:border-danger-strong focus:ring-danger-soft' : 'border-border'"
                   required
                 >
               </div>
               <div class="col-span-3 space-y-1.5">
-                <label class="text-sm font-semibold text-gray-700 pl-1">Напрямок руху (коментар)</label>
+                <label class="text-sm font-semibold text-text-body pl-1">Напрямок руху (коментар)</label>
                 <input
                   v-model="formDirectionComment"
                   type="text"
                   placeholder="Наприклад: В бік Хімпрому"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
-                  :class="validationErrors.directionComment ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                  class="w-full bg-surface-muted border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent focus:ring-4 focus:ring-accent-soft transition-all"
+                  :class="validationErrors.directionComment ? 'border-danger-strong focus:border-danger-strong focus:ring-danger-soft' : 'border-border'"
                 >
               </div>
             </div>
-            <p v-if="validationErrors.directionCode" class="text-xs text-red-500 pl-1 mt-0.5">{{ validationErrors.directionCode }}</p>
-            <p v-if="validationErrors.directionComment" class="text-xs text-red-500 pl-1 mt-0.5">{{ validationErrors.directionComment }}</p>
+            <p v-if="validationErrors.directionCode" class="text-xs text-danger pl-1 mt-0.5">{{ validationErrors.directionCode }}</p>
+            <p v-if="validationErrors.directionComment" class="text-xs text-danger pl-1 mt-0.5">{{ validationErrors.directionComment }}</p>
 
             <div class="space-y-1.5">
-              <label class="text-sm font-semibold text-gray-700 pl-1 flex items-center justify-between">
+              <label class="text-sm font-semibold text-text-body pl-1 flex items-center justify-between">
                 <span>Координати (Google Maps)</span>
               </label>
               <input
                 v-model="formCoordinates"
                 type="text"
                 placeholder="50.9077, 34.7981 або посилання..."
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
-                :class="validationErrors.coordinates ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                class="w-full bg-surface-muted border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent focus:ring-4 focus:ring-accent-soft transition-all"
+                :class="validationErrors.coordinates ? 'border-danger-strong focus:border-danger-strong focus:ring-danger-soft' : 'border-border'"
               />
-              <p v-if="validationErrors.coordinates" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.coordinates }}</p>
+              <p v-if="validationErrors.coordinates" class="text-xs text-danger pl-1 mt-1">{{ validationErrors.coordinates }}</p>
             </div>
 
-            <div class="pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-3 justify-end">
+            <div class="pt-6 border-t border-border-subtle flex flex-col sm:flex-row gap-3 justify-end">
               <button
                 type="button"
                 @click="closeModal"
-                class="px-6 py-3 rounded-2xl text-gray-600 bg-gray-50 hover:bg-gray-100 font-medium transition-colors border border-transparent hover:border-gray-200 text-sm"
+                class="px-6 py-3 rounded-2xl text-text-secondary bg-surface-subtle hover:bg-surface-hover font-medium transition-colors border border-transparent hover:border-border text-sm"
               >
                 Скасувати
               </button>
               <button
                 type="submit"
-                class="px-8 py-3 rounded-2xl text-white bg-teal-600 hover:bg-teal-700 font-medium transition-all text-sm shadow-md"
+                class="px-8 py-3 rounded-2xl text-on-solid bg-accent hover:bg-accent-hover font-medium transition-all text-sm shadow-md"
               >
                 Зберегти
               </button>
@@ -776,28 +778,28 @@ watch(isDeleteMode, () => {
       leave-from-class="opacity-100 scale-100"
       leave-to-class="opacity-0 scale-95"
     >
-      <div v-if="isDeleteConfirmModalOpen" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs">
-        <div class="bg-white rounded-[2rem] w-full max-w-sm p-6 shadow-2xl border border-gray-150 relative">
+      <div v-if="isDeleteConfirmModalOpen" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-overlay backdrop-blur-xs">
+        <div class="bg-surface rounded-[2rem] w-full max-w-sm p-6 shadow-2xl border border-border-subtle relative">
           <div class="flex flex-col items-center text-center">
-            <div class="w-14 h-14 bg-red-50 text-red-500 rounded-full flex items-center justify-center mb-4 border border-red-100 shadow-sm animate-pulse">
+            <div class="w-14 h-14 bg-danger-soft text-danger rounded-full flex items-center justify-center mb-4 border border-danger-border shadow-sm animate-pulse">
               <SvgIcon name="trash" class="w-6 h-6" />
             </div>
-            <h3 class="text-xl font-bold text-gray-800 mb-2">Видалити зупинку?</h3>
-            <p class="text-sm text-gray-500 mb-6 px-2">
+            <h3 class="text-xl font-bold text-text-strong mb-2">Видалити зупинку?</h3>
+            <p class="text-sm text-text-muted mb-6 px-2">
               Ви впевнені, що хочете видалити <strong>всі напрямки</strong> для зупинки <strong>"{{ selectedGroupNameForDelete }}"</strong>? Цю дію неможливо буде скасувати.
             </p>
             <div class="flex w-full gap-3">
               <button
                 type="button"
                 @click="closeDeleteConfirmModal"
-                class="flex-1 py-3 rounded-2xl text-gray-600 bg-gray-50 hover:bg-gray-100 font-semibold transition-all text-sm border border-gray-200"
+                class="flex-1 py-3 rounded-2xl text-text-secondary bg-surface-subtle hover:bg-surface-hover font-semibold transition-all text-sm border border-border"
               >
                 Скасувати
               </button>
               <button
                 type="button"
                 @click="confirmDeleteGroup"
-                class="flex-1 py-3 rounded-2xl text-white bg-red-500 hover:bg-red-655 font-semibold transition-all text-sm shadow-md hover:shadow-lg"
+                class="flex-1 py-3 rounded-2xl text-on-solid bg-danger hover:bg-danger-hover font-semibold transition-all text-sm shadow-md hover:shadow-lg"
               >
                 Видалити
               </button>
@@ -829,7 +831,7 @@ watch(isDeleteMode, () => {
   outline: none;
 }
 .leaflet-custom-circle-icon:focus-visible {
-  outline: 2px solid #0d9488;
+  outline: 2px solid var(--color-focus-ring);
   outline-offset: 2px;
   border-radius: 9999px;
 }
