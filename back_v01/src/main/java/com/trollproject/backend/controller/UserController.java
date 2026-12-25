@@ -3,6 +3,8 @@ package com.trollproject.backend.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -31,31 +33,36 @@ public class UserController {
 	}
 	
 	@GetMapping
+	@PreAuthorize("hasRole('ADMIN')")
 	public List<UserResponse> getAll() {
 		return userService.getAllUsers();
 	}
 	
 	@GetMapping("/{id}")
+	@PreAuthorize("hasRole('ADMIN') or #id == authentication.principal")
 	public UserResponse getById(@PathVariable Integer id) {
 		return userService.getById(id);
 	}
 	
 	@PostMapping
-	@ResponseStatus(HttpStatus.CREATED)
+	@ResponseStatus(HttpStatus.CREATED)	
+	@PreAuthorize("hasRole('ADMIN')")
 	public UserResponse create(@Valid @RequestBody CreateUserRequest request) {
 		return userService.createUser(request);
 	}
 	
 	@PutMapping("/{id}")
-	public UserResponse update(@PathVariable Integer id, @Valid @RequestBody UpdateUserRequest request) {
-		return userService.updateUser(id, request);
+	@PreAuthorize("hasRole('ADMIN')")
+	public UserResponse update(@PathVariable Integer id, @Valid @RequestBody UpdateUserRequest request, @AuthenticationPrincipal Integer currentUserId) {
+		return userService.updateUser(id, request, currentUserId);
 	}
 	
 	
 	@DeleteMapping("/{id}") 
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void delete(@PathVariable Integer id) {
-		userService.deleteUser(id);
+	@PreAuthorize("hasRole('ADMIN')")
+	public void delete(@PathVariable Integer id, @AuthenticationPrincipal Integer currentUserId) {
+		userService.deleteUser(id, currentUserId);
 	}
 	
 }

@@ -74,7 +74,7 @@ public class UserService {
 	}
 	
 	@Transactional
-	public UserResponse updateUser(Integer id, UpdateUserRequest request) {
+	public UserResponse updateUser(Integer id, UpdateUserRequest request, Integer currentUserId) {
 		
 		if (id == null || id <=0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Incorrect ID provided");
@@ -105,15 +105,24 @@ public class UserService {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
 		}
 		
-		if (request.password() != null && !request.password().isBlank()) {
-		    if (request.currentPassword() != null && !request.currentPassword().isBlank()) {
-		        if (!passwordEncoder.matches(request.currentPassword().trim().toLowerCase(), user.getPassword())) {
-		            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Current password is incorrect");
-		        }
-		    }
-		    user.setPassword(passwordEncoder.encode(request.password().trim().toLowerCase()));
-		}
 		
+		boolean isSelf = currentUserId != null && id.equals(currentUserId);
+		boolean changingPassword = request.password() != null && !request.password().isBlank();
+		boolean changingLogin = !login.equalsIgnoreCase(user.getLogin());
+		boolean hasCurrentPassword = request.currentPassword() != null && !request.currentPassword().isBlank();
+		
+		boolean mustVerifyCurrent = (isSelf && (changingPassword || changingLogin) || (changingPassword && hasCurrentPassword));
+		
+		if (mustVerifyCurrent) {
+			if(!hasCurrentPassword || !passwordEncoder.matches(request.currentPassword().trim().toLowerCase(), user.getPassword())) {
+				throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Current password is incorrect");
+			}
+		}
+		if (changingPassword) {
+			user.setPassword(passwordEncoder.encode(request.password().trim().toLowerCase()));
+		}
+		    
+
 		user.setLogin(login);
 		user.setFirstName(firstName);
 		user.setLastName(lastName);
@@ -126,7 +135,7 @@ public class UserService {
 	}
 	
 	@Transactional
-	public void deleteUser(Integer id) {
+	public void deleteUser(Integer id, Integer currentUserId) {
 		if (id == null || id <=0) {
 			throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Incorrect ID provided");
 		}
@@ -137,6 +146,10 @@ public class UserService {
 		
 		if ("ADMIN".equalsIgnoreCase(target.getAccessLevel())) {
 			throw new ResponseStatusException(HttpStatus.CONFLICT, "It is not possible to delete a user");
+		}
+		
+		if (currentUserId != null && target.getId().equals(currentUserId)) {
+			throw new ResponseStatusException(HttpStatus.CONFLICT, "Cannot delete your own account");
 		}
 		
 		userRepository.delete(target);
