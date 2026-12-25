@@ -29,11 +29,26 @@
 
 1. **Жодних hex / rgb у компонентах.** Усі кольори — через токени: класи (`bg-surface`, `text-ios-label`) або `var(--color-…)` там, де клас неможливий (SVG-атрибути, inline-стилі, HTML від Leaflet, JS-рядки). Прозорість — модифікатором `bg-x/50` або `color-mix(in srgb, var(--color-x) 50%, transparent)`.
    Єдині винятки: `src/theme/routeColors.js` (кольори маршрутів — дані) і `LOG_COLORS` у `graphHistory.js` (стилі `console.log`, DevTools не знає CSS-змінних).
-   Для типового UI — семантичні та акцентні токени. Класи палітри Tailwind (`bg-gray-100`) — теж токени (`var(--color-gray-100)`), але це нижній рівень: у нових сторінках їх не використовуємо, у конструкторі вони ще лишаються.
+   Класи й змінні палітри Tailwind (`bg-gray-100`, `var(--color-blue-600)`) у компонентах **не використовуємо** — лише токени з `tokens.css`. Для типового UI — ролі (`surface`, `text-muted`, `danger-soft`, `accent`), для складних компонентів — шкали (розділ 1.1).
 2. Компонент **не знає кольору свого розділу** — лише `accent`. Колір обирає `data-section`, який ставить `InfoView`.
 3. Стан (редагування, вибраний рядок, активна вкладка) показуємо відтінком свого акценту (`accent-soft`, `accent-border`), а не новим кольором.
 4. Небезпечні дії — завжди `danger`, незалежно від розділу.
 5. **Похідні змінні обчислюються там, де оголошені.** `--x: var(--color-accent)` у `@theme` зафіксує teal з `:root`. Тому для кожного розділу (і в майбутньому — для кожної теми) перевизначаємо весь набір змінних, а не одну.
+
+### 1.1. Шкали
+
+Там, де ролей замало (конструктор, транспорт, водії, графіки), — повні ряди відтінків `50…950`:
+
+| Шкала | База | Призначення |
+|---|---|---|
+| `ink-*`, `ink-black` | gray, black | нейтральні відтінки поза ролями `text-*` / `surface-*` / `border-*` |
+| `ink-cool-*` | slate | холодні нейтральні (довідник, картки) |
+| `danger-*`, `success-*`, `warning-*` | red, green, amber | стани |
+| `highlight-*` | yellow | підсвічування |
+| `accent-*` | акцент розділу | змінюється з `data-section`, як і ролі `accent*` |
+| `cat-<hue>-*` | emerald, purple, violet, cyan, indigo, rose, orange, blue, teal, sky, pink | категорії: види ТЗ, бейджі, сегменти схеми, діаграми |
+
+Темна тема для шкал: інвертувати ряд (`50 ↔ 950`, `100 ↔ 900` …), а для `accent-*` — у кожному блоці `data-section`.
 
 ---
 
@@ -45,6 +60,11 @@
 | Користувачі | `users` | teal | CTA, рамка форми редагування, вибраний рядок |
 | Маршрути | `routes` | slate | CTA «Створити маршрут» |
 | Режими роботи | `wmode` | amber | CTA «Додати режим» |
+| Транспорт | `vehicles` | sky | фільтри, кнопки, бейджі (розділ без вкладки в навігації) |
+| Водії | `drivers` | blue | фільтри, кнопки, профіль |
+| Конструктор маршрутів | `editor` | blue | редактор, майстер, таблиця (ставиться на корені `RouteConstructor` / `RouteTableView`) |
+
+`Teleport to="body"` виносить розмітку з-під `data-section`, тому вміст телепорту обгортаємо `<div data-section="…" class="contents">` (`display: contents` не впливає на розкладку).
 
 | Токен | Призначення |
 |---|---|
@@ -245,8 +265,15 @@
 | Оболонка: InfoView (навігація, дії, «скло», аватар), PageHeader, PrimaryButton | ✅ |
 | Сторінки: Користувачі, Маршрути, Режими роботи, Зупинки (карта) | ✅ |
 | Hex / rgb прибрано з усіх компонентів (StopDetail, StopFormModal, *Stats, Welcome, Login, Транспорт, Водії, конструктор, SymbolsView, RouteDetailView) | ✅ |
-| Класи палітри → семантичні токени: Транспорт, Водії, StopDetail, модалки, *Stats | ⏳ окрема задача |
-| Класи палітри → семантичні токени: конструктор маршрутів | ⏳ окрема задача |
+| Класи й змінні палітри → токени: Транспорт, Водії, StopDetail, модалки, *Stats, Login, Welcome, SymbolsView | ✅ |
+| Класи й змінні палітри → токени: конструктор маршрутів | ✅ |
+
+Перевірка, що палітра не повернулась (має нічого не вивести):
+
+```bash
+grep -rnE '(^|[^-[:alnum:]_[#.])(bg|text|border|ring|divide|outline|placeholder|from|to|via|fill|stroke|shadow)(-[trblxyse])?-(slate|gray|red|orange|amber|yellow|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|pink|rose)-[0-9]{2,3}\b|var\(--color-(white|black|slate|gray|red|amber|green|blue|sky|teal)(-[0-9]+)?\)' \
+  src --include='*.vue' --include='*.js' --include='*.ts'
+```
 
 Перевірка, що hex не повернувся (має вивести лише коментарі в `colorContrast.js` і динамічний `rgb(${r}, …)` у `RouteTableView`):
 

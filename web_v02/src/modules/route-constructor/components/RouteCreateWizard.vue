@@ -1,5 +1,5 @@
 <template>
-  <div class="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-white/80 backdrop-blur-sm p-6 select-none animate-in fade-in duration-300"
+  <div class="fixed inset-0 z-[120] flex flex-col items-center justify-center bg-surface/80 backdrop-blur-sm p-6 select-none animate-in fade-in duration-300"
        @keydown.left="handleBack"
        @keydown.right="handleNext"
        @keydown.enter="handleNext"
@@ -8,7 +8,7 @@
     <!-- Subtle cancel button in top-right -->
     <button type="button"
             @click="$emit('cancel')"
-            class="absolute top-6 right-6 w-9 h-9 rounded-full bg-gray-100/80 hover:bg-gray-200/90 flex items-center justify-center text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+            class="absolute top-6 right-6 w-9 h-9 rounded-full bg-surface-hover/80 hover:bg-surface-pressed/90 flex items-center justify-center text-text-subtle hover:text-text-body transition-colors cursor-pointer"
             title="Скасувати створення">
       ✕
     </button>
@@ -20,10 +20,10 @@
       <div class="text-center mb-6 min-h-[58px] flex flex-col items-center justify-center">
         <transition name="wizard-title" mode="out-in">
           <div :key="currentStep" class="flex flex-col items-center">
-            <h2 class="text-xl font-extrabold text-gray-900 tracking-tight">
+            <h2 class="text-xl font-extrabold text-text tracking-tight">
               {{ stepTitles[currentStep - 1] }}
             </h2>
-            <p class="text-xs text-gray-500 mt-1">
+            <p class="text-xs text-text-muted mt-1">
               {{ stepSubtitles[currentStep - 1] }}
             </p>
           </div>
@@ -42,9 +42,9 @@
             <div @click="selectTransport('trolleybus')"
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.transportType === 'trolleybus'
-                   ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
-              <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
+                   ? 'bg-surface shadow-sm border-accent-500'
+                   : 'bg-ios-fill border-transparent hover:bg-surface-pressed/60'">
+              <div class="text-base font-bold italic tracking-tight text-text text-center select-none leading-snug">
                 Тролейбусний<br />маршрут
               </div>
 
@@ -61,8 +61,8 @@
                       @click.stop="form.transportType === 'trolleybus' ? confirmStep1() : selectTransport('trolleybus')"
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.transportType === 'trolleybus'
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
+                        ? 'bg-accent-600 hover:bg-accent-700 text-on-solid shadow-md'
+                        : 'bg-ios-separator text-text-secondary hover:bg-ink-300'">
                 <span>{{ form.transportType === 'trolleybus' ? 'Підтвердити' : 'Обрати' }}</span>
                 <span v-if="form.transportType === 'trolleybus'" class="ml-1">→</span>
               </button>
@@ -72,9 +72,9 @@
             <div @click="selectTransport('bus')"
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.transportType === 'bus'
-                   ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
-              <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
+                   ? 'bg-surface shadow-sm border-accent-500'
+                   : 'bg-ios-fill border-transparent hover:bg-surface-pressed/60'">
+              <div class="text-base font-bold italic tracking-tight text-text text-center select-none leading-snug">
                 Автобусний<br />маршрут
               </div>
 
@@ -83,7 +83,7 @@
                 <!-- Outer thick dark line running right into destination circle -->
                 <line x1="16" y1="18" x2="118" y2="18" stroke="var(--color-ios-label)" stroke-width="9" stroke-linecap="round" class="drive-line" />
                 <!-- White center line running along the bus route -->
-                <line x1="16" y1="18" x2="118" y2="18" stroke="var(--color-white)" stroke-width="2.8" stroke-linecap="round" class="drive-line" />
+                <line x1="16" y1="18" x2="118" y2="18" stroke="var(--color-on-solid)" stroke-width="2.8" stroke-linecap="round" class="drive-line" />
                 <!-- End destination circle node -->
                 <circle cx="118" cy="18" r="9" stroke="var(--color-ios-label)" stroke-width="4.5" fill="white" class="drive-circle" />
               </svg>
@@ -93,8 +93,8 @@
                       @click.stop="form.transportType === 'bus' ? confirmStep1() : selectTransport('bus')"
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.transportType === 'bus'
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
+                        ? 'bg-accent-600 hover:bg-accent-700 text-on-solid shadow-md'
+                        : 'bg-ios-separator text-text-secondary hover:bg-ink-300'">
                 <span>{{ form.transportType === 'bus' ? 'Підтвердити' : 'Обрати' }}</span>
                 <span v-if="form.transportType === 'bus'" class="ml-1">→</span>
               </button>
@@ -108,7 +108,7 @@
             <!-- Top row: Live Preview Badge + Inputs -->
             <div class="flex items-center gap-4">
               <!-- Route Badge Preview -->
-              <div class="w-16 h-16 rounded-[22px] flex items-center justify-center text-white font-black text-2xl tracking-tight transition-all duration-300 shadow-xs shrink-0 select-none"
+              <div class="w-16 h-16 rounded-[22px] flex items-center justify-center text-on-solid font-black text-2xl tracking-tight transition-all duration-300 shadow-xs shrink-0 select-none"
                    :style="{ backgroundColor: form.color }">
                 {{ (form.number || '1') + (form.letter || '') }}
               </div>
@@ -116,50 +116,50 @@
               <!-- Inputs for Number & Letter -->
               <div class="grid grid-cols-2 gap-3 flex-1">
                 <div>
-                  <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">НОМЕР МАРШРУТУ</label>
+                  <label class="text-[10px] font-bold text-text-subtle uppercase tracking-wider block mb-1">НОМЕР МАРШРУТУ</label>
                   <input v-model="form.number"
                          type="text"
                          maxlength="4"
                          placeholder="1"
-                         class="w-full text-center text-base font-bold bg-ios-fill border border-gray-200/80 rounded-2xl py-2.5 text-gray-900 focus:outline-none focus:bg-white focus:border-blue-500 transition-all duration-200" />
+                         class="w-full text-center text-base font-bold bg-ios-fill border border-border/80 rounded-2xl py-2.5 text-text focus:outline-none focus:bg-surface focus:border-accent-500 transition-all duration-200" />
                 </div>
                 <div>
-                  <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">БУКВА (ОПЦІЯ)</label>
+                  <label class="text-[10px] font-bold text-text-subtle uppercase tracking-wider block mb-1">БУКВА (ОПЦІЯ)</label>
                   <input v-model="form.letter"
                          type="text"
                          maxlength="2"
                          placeholder="А"
-                         class="w-full text-center text-base font-bold bg-ios-fill border border-gray-200/80 rounded-2xl py-2.5 text-gray-900 focus:outline-none focus:bg-white focus:border-blue-500 transition-all duration-200" />
+                         class="w-full text-center text-base font-bold bg-ios-fill border border-border/80 rounded-2xl py-2.5 text-text focus:outline-none focus:bg-surface focus:border-accent-500 transition-all duration-200" />
                 </div>
               </div>
             </div>
 
             <!-- Color Swatches Row -->
             <div>
-              <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-2">КОЛІР МАРШРУТУ</label>
+              <label class="text-[10px] font-bold text-text-subtle uppercase tracking-wider block mb-2">КОЛІР МАРШРУТУ</label>
               <div class="flex items-center gap-2.5 flex-wrap">
                 <button v-for="c in presetColors" :key="c"
                         type="button"
                         @click="form.color = c"
-                        class="w-8 h-8 rounded-full transition-all duration-250 flex items-center justify-center text-white text-xs font-bold shadow-xs cursor-pointer active:scale-95"
-                        :class="form.color.toLowerCase() === c.toLowerCase() ? 'scale-110 ring-2 ring-offset-2 ring-gray-400' : 'hover:scale-105'"
+                        class="w-8 h-8 rounded-full transition-all duration-250 flex items-center justify-center text-on-solid text-xs font-bold shadow-xs cursor-pointer active:scale-95"
+                        :class="form.color.toLowerCase() === c.toLowerCase() ? 'scale-110 ring-2 ring-offset-2 ring-ink-400' : 'hover:scale-105'"
                         :style="{ backgroundColor: c }">
                   <span v-if="form.color.toLowerCase() === c.toLowerCase()">✓</span>
                 </button>
 
                 <!-- Custom color button with Pipette ("для останнього кольору") -->
-                <label class="w-8 h-8 rounded-full border border-gray-200/90 relative flex items-center justify-center cursor-pointer shadow-xs transition-all duration-250 shrink-0 active:scale-95"
-                       :class="isCustomColor ? 'scale-110 ring-2 ring-offset-2 ring-gray-400' : 'hover:scale-105'"
+                <label class="w-8 h-8 rounded-full border border-border/90 relative flex items-center justify-center cursor-pointer shadow-xs transition-all duration-250 shrink-0 active:scale-95"
+                       :class="isCustomColor ? 'scale-110 ring-2 ring-offset-2 ring-ink-400' : 'hover:scale-105'"
                        :style="isCustomColor ? { backgroundColor: form.color } : { backgroundColor: 'var(--color-ios-fill)' }"
                        title="Обрати власний колір">
                   <SvgIcon name="pipette" width="15" height="17" class="transition-colors duration-200"
-                           :class="isCustomColor && !isSelectedColorLowContrast ? 'text-white' : 'text-ios-label'" />
+                           :class="isCustomColor && !isSelectedColorLowContrast ? 'text-on-solid' : 'text-ios-label'" />
                   <input type="color" v-model="form.color" class="opacity-0 absolute inset-0 cursor-pointer w-full h-full" />
                 </label>
               </div>
               <p v-if="isSelectedColorLowContrast"
-                 class="mt-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200/80 text-[11px] font-semibold text-amber-800 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+                 class="mt-2 px-2.5 py-1.5 rounded-xl bg-warning-50 border border-warning-200/80 text-[11px] font-semibold text-warning-800 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-warning-400 shrink-0"></span>
                 <span>Колір погано читається на білому фоні — краще обрати темніший</span>
               </p>
             </div>
@@ -169,34 +169,34 @@
                STEP 3: FIRST TIME PERIOD (06:00 - 09:00)
           ════════════════════════════════════════ -->
           <div v-else-if="currentStep === 3" key="step3" class="w-full flex flex-col gap-3">
-            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">ЧАСОВИЙ ДІАПАЗОН ДОБИ</label>
+            <label class="text-[10px] font-bold text-text-subtle uppercase tracking-wider block">ЧАСОВИЙ ДІАПАЗОН ДОБИ</label>
             
             <div class="flex items-center gap-3">
               <!-- Start Time -->
               <div class="flex-1">
-                <span class="text-[11px] text-gray-400 block mb-1">Початок</span>
-                <div class="bg-ios-fill border border-gray-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-white focus-within:border-blue-500 transition-all duration-200">
+                <span class="text-[11px] text-text-subtle block mb-1">Початок</span>
+                <div class="bg-ios-fill border border-border/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-surface focus-within:border-accent-500 transition-all duration-200">
                   <input v-model="form.timeStart"
                          type="text"
                          maxlength="5"
                          placeholder="06:00"
-                         class="text-base font-bold text-gray-900 bg-transparent focus:outline-none w-full" />
-                  <SvgIcon name="clock" class="w-4 h-4 text-gray-500 shrink-0 ml-2" stroke-width="2" />
+                         class="text-base font-bold text-text bg-transparent focus:outline-none w-full" />
+                  <SvgIcon name="clock" class="w-4 h-4 text-text-muted shrink-0 ml-2" stroke-width="2" />
                 </div>
               </div>
 
-              <span class="text-gray-400 font-bold self-end mb-3.5">—</span>
+              <span class="text-text-subtle font-bold self-end mb-3.5">—</span>
 
               <!-- End Time -->
               <div class="flex-1">
-                <span class="text-[11px] text-gray-400 block mb-1">Кінець</span>
-                <div class="bg-ios-fill border border-gray-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-white focus-within:border-blue-500 transition-all duration-200">
+                <span class="text-[11px] text-text-subtle block mb-1">Кінець</span>
+                <div class="bg-ios-fill border border-border/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-surface focus-within:border-accent-500 transition-all duration-200">
                   <input v-model="form.timeEnd"
                          type="text"
                          maxlength="5"
                          placeholder="09:00"
-                         class="text-base font-bold text-gray-900 bg-transparent focus:outline-none w-full" />
-                  <SvgIcon name="clock" class="w-4 h-4 text-gray-500 shrink-0 ml-2" stroke-width="2" />
+                         class="text-base font-bold text-text bg-transparent focus:outline-none w-full" />
+                  <SvgIcon name="clock" class="w-4 h-4 text-text-muted shrink-0 ml-2" stroke-width="2" />
                 </div>
               </div>
             </div>
@@ -206,25 +206,25 @@
                STEP 4: TERMINI COUNT (1 vs 2) & NAMES
           ════════════════════════════════════════ -->
           <div v-else-if="currentStep === 4" key="step4" class="w-full flex flex-col gap-4">
-            <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block">ОБЕРІТЬ СТРУКТУРУ КІНЦЕВИХ ТОЧОК</label>
+            <label class="text-[10px] font-bold text-text-subtle uppercase tracking-wider block">ОБЕРІТЬ СТРУКТУРУ КІНЦЕВИХ ТОЧОК</label>
 
             <div class="flex flex-col gap-3">
               <!-- 2 Termini Option (Classic) -->
               <div @click="form.terminiCount = 2"
                    class="rounded-2xl p-4 flex items-start gap-3.5 cursor-pointer transition-all duration-250 border-2"
                    :class="form.terminiCount === 2
-                     ? 'border-blue-500 bg-white shadow-xs'
-                     : 'border-transparent bg-ios-fill hover:bg-gray-200/60'">
+                     ? 'border-accent-500 bg-surface shadow-xs'
+                     : 'border-transparent bg-ios-fill hover:bg-surface-pressed/60'">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-base transition-colors duration-250"
-                     :class="form.terminiCount === 2 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'">
+                     :class="form.terminiCount === 2 ? 'bg-accent-600 text-on-solid' : 'bg-surface-pressed text-text-secondary'">
                   <SvgIcon name="swap-horizontal" class="w-5 h-5" />
                 </div>
                 <div class="flex-1">
                   <div class="flex items-center justify-between">
-                    <span class="text-sm font-bold text-gray-900">2 кінцеві станції</span>
-                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">Класичний</span>
+                    <span class="text-sm font-bold text-text">2 кінцеві станції</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-accent-100 text-accent-700">Класичний</span>
                   </div>
-                  <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                  <p class="text-xs text-text-muted mt-1 leading-relaxed">
                     Двосторонній маршрут між двома кінцевими точками (Кінцева 1 ⇄ Кінцева 2).
                   </p>
                 </div>
@@ -234,18 +234,18 @@
               <div @click="form.terminiCount = 1"
                    class="rounded-2xl p-4 flex items-start gap-3.5 cursor-pointer transition-all duration-250 border-2"
                    :class="form.terminiCount === 1
-                     ? 'border-purple-500 bg-white shadow-xs'
-                     : 'border-transparent bg-ios-fill hover:bg-gray-200/60'">
+                     ? 'border-cat-purple-500 bg-surface shadow-xs'
+                     : 'border-transparent bg-ios-fill hover:bg-surface-pressed/60'">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-base transition-colors duration-250"
-                     :class="form.terminiCount === 1 ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-600'">
+                     :class="form.terminiCount === 1 ? 'bg-cat-purple-600 text-on-solid' : 'bg-surface-pressed text-text-secondary'">
                   <SvgIcon name="refresh" class="w-5 h-5" />
                 </div>
                 <div class="flex-1">
                   <div class="flex items-center justify-between">
-                    <span class="text-sm font-bold text-gray-900">1 кінцева станція</span>
-                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">Кільцевий</span>
+                    <span class="text-sm font-bold text-text">1 кінцева станція</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cat-purple-100 text-cat-purple-700">Кільцевий</span>
                   </div>
-                  <p class="text-xs text-gray-500 mt-1 leading-relaxed">
+                  <p class="text-xs text-text-muted mt-1 leading-relaxed">
                     Кільцевий маршрут з однією базовою кінцевою станцією відправлення та прибуття.
                   </p>
                 </div>
@@ -254,21 +254,21 @@
 
             <!-- Termini Names -->
             <div>
-              <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">НАЗВИ КІНЦЕВИХ ТОЧОК</label>
+              <label class="text-[10px] font-bold text-text-subtle uppercase tracking-wider block mb-1.5">НАЗВИ КІНЦЕВИХ ТОЧОК</label>
               <div class="bg-ios-fill rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-gray-600 w-24 shrink-0">Кінцева 1:</span>
+                  <span class="text-xs font-bold text-text-secondary w-24 shrink-0">Кінцева 1:</span>
                   <input v-model="form.terminus1Name"
                          type="text"
                          placeholder="Кінцева 1"
-                         class="flex-1 text-xs font-bold bg-white border border-gray-200/80 rounded-xl px-3 py-2 text-gray-800 focus:outline-none focus:border-blue-400 transition-all duration-200" />
+                         class="flex-1 text-xs font-bold bg-surface border border-border/80 rounded-xl px-3 py-2 text-text-strong focus:outline-none focus:border-accent-400 transition-all duration-200" />
                 </div>
                 <div v-if="form.terminiCount === 2" class="flex items-center gap-2">
-                  <span class="text-xs font-bold text-gray-600 w-24 shrink-0">Кінцева 2:</span>
+                  <span class="text-xs font-bold text-text-secondary w-24 shrink-0">Кінцева 2:</span>
                   <input v-model="form.terminus2Name"
                          type="text"
                          placeholder="Кінцева 2"
-                         class="flex-1 text-xs font-bold bg-white border border-gray-200/80 rounded-xl px-3 py-2 text-gray-800 focus:outline-none focus:border-blue-400 transition-all duration-200" />
+                         class="flex-1 text-xs font-bold bg-surface border border-border/80 rounded-xl px-3 py-2 text-text-strong focus:outline-none focus:border-accent-400 transition-all duration-200" />
                 </div>
               </div>
             </div>
@@ -283,9 +283,9 @@
                  @dblclick="form.initialView = 'canvas'; handleFinish()"
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.initialView === 'canvas'
-                   ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
-              <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
+                   ? 'bg-surface shadow-sm border-accent-500'
+                   : 'bg-ios-fill border-transparent hover:bg-surface-pressed/60'">
+              <div class="text-base font-bold italic tracking-tight text-text text-center select-none leading-snug">
                 Почати<br />зі схеми
               </div>
 
@@ -296,12 +296,12 @@
                       stroke-width="5"
                       class="transition-colors duration-200" />
                 <rect v-if="form.transportType === 'bus'" x="36" y="8" width="40" height="66" rx="20"
-                      stroke="var(--color-white)" stroke-width="1.8" />
+                      stroke="var(--color-on-solid)" stroke-width="1.8" />
                 <circle cx="56" cy="8" r="5.5" fill="white"
-                        stroke="var(--color-gray-900)"
+                        stroke="var(--color-ink-900)"
                         stroke-width="3" />
                 <circle cx="56" cy="74" r="5.5" fill="white"
-                        stroke="var(--color-gray-900)"
+                        stroke="var(--color-ink-900)"
                         stroke-width="3" />
                 <circle cx="76" cy="41" r="3.2" fill="white"
                         :stroke="form.initialView === 'canvas' ? form.color : 'var(--color-ios-label)'"
@@ -313,8 +313,8 @@
                       @click.stop="form.initialView === 'canvas' ? handleFinish() : (form.initialView = 'canvas')"
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.initialView === 'canvas'
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
+                        ? 'bg-accent-600 hover:bg-accent-700 text-on-solid shadow-md'
+                        : 'bg-ios-separator text-text-secondary hover:bg-ink-300'">
                 <span>{{ form.initialView === 'canvas' ? 'Обрано ✓' : 'Обрати' }}</span>
               </button>
             </div>
@@ -324,51 +324,51 @@
                  @dblclick="form.initialView = 'table'; handleFinish()"
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.initialView === 'table'
-                   ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
-              <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
+                   ? 'bg-surface shadow-sm border-accent-500'
+                   : 'bg-ios-fill border-transparent hover:bg-surface-pressed/60'">
+              <div class="text-base font-bold italic tracking-tight text-text text-center select-none leading-snug">
                 Почати<br />з таблиці
               </div>
 
               <!-- Table view mini schematic -->
               <svg width="124" height="72" viewBox="0 0 124 72" fill="none" class="my-auto overflow-visible">
                 <!-- Left spine deck -->
-                <rect x="10" y="9" width="52" height="54" rx="10" fill="white" stroke="var(--color-gray-300)" stroke-width="1.5" />
-                <line x1="10" y1="27" x2="62" y2="27" stroke="var(--color-gray-200)" stroke-width="1.2" />
-                <line x1="10" y1="45" x2="62" y2="45" stroke="var(--color-gray-200)" stroke-width="1.2" />
+                <rect x="10" y="9" width="52" height="54" rx="10" fill="white" stroke="var(--color-ink-300)" stroke-width="1.5" />
+                <line x1="10" y1="27" x2="62" y2="27" stroke="var(--color-ink-200)" stroke-width="1.2" />
+                <line x1="10" y1="45" x2="62" y2="45" stroke="var(--color-ink-200)" stroke-width="1.2" />
                 <!-- Spine rail & dots -->
                 <line x1="21" y1="18" x2="21" y2="54"
                       :stroke="form.initialView === 'table' ? form.color : 'var(--color-ios-label)'"
                       stroke-width="4" stroke-linecap="round"
                       class="transition-colors duration-200" />
-                <circle cx="21" cy="18" r="3" fill="white" stroke="var(--color-gray-900)" stroke-width="1.8" />
+                <circle cx="21" cy="18" r="3" fill="white" stroke="var(--color-ink-900)" stroke-width="1.8" />
                 <circle cx="21" cy="36" r="2.2" fill="white"
                         :stroke="form.initialView === 'table' ? form.color : 'var(--color-ios-label)'"
                         stroke-width="1.5" />
-                <circle cx="21" cy="54" r="3" fill="white" stroke="var(--color-gray-900)" stroke-width="1.8" />
+                <circle cx="21" cy="54" r="3" fill="white" stroke="var(--color-ink-900)" stroke-width="1.8" />
                 <!-- Mini row labels -->
-                <rect x="29" y="16" width="24" height="4" rx="2" fill="var(--color-gray-300)" />
-                <rect x="29" y="34" width="20" height="4" rx="2" fill="var(--color-gray-300)" />
-                <rect x="29" y="52" width="25" height="4" rx="2" fill="var(--color-gray-300)" />
+                <rect x="29" y="16" width="24" height="4" rx="2" fill="var(--color-ink-300)" />
+                <rect x="29" y="34" width="20" height="4" rx="2" fill="var(--color-ink-300)" />
+                <rect x="29" y="52" width="25" height="4" rx="2" fill="var(--color-ink-300)" />
                 <!-- Right intervals grid -->
-                <rect x="68" y="9" width="46" height="54" rx="10" fill="white" stroke="var(--color-gray-300)" stroke-width="1.5" />
-                <line x1="91" y1="9" x2="91" y2="63" stroke="var(--color-gray-200)" stroke-width="1.2" />
-                <line x1="68" y1="27" x2="114" y2="27" stroke="var(--color-gray-200)" stroke-width="1.2" />
-                <line x1="68" y1="45" x2="114" y2="45" stroke="var(--color-gray-200)" stroke-width="1.2" />
-                <rect x="74" y="15.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
-                <rect x="97" y="15.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
-                <rect x="74" y="33.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
-                <rect x="97" y="33.5" width="11" height="5" rx="2.5" fill="var(--color-gray-300)" />
-                <rect x="74" y="51.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
-                <rect x="97" y="51.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
+                <rect x="68" y="9" width="46" height="54" rx="10" fill="white" stroke="var(--color-ink-300)" stroke-width="1.5" />
+                <line x1="91" y1="9" x2="91" y2="63" stroke="var(--color-ink-200)" stroke-width="1.2" />
+                <line x1="68" y1="27" x2="114" y2="27" stroke="var(--color-ink-200)" stroke-width="1.2" />
+                <line x1="68" y1="45" x2="114" y2="45" stroke="var(--color-ink-200)" stroke-width="1.2" />
+                <rect x="74" y="15.5" width="11" height="5" rx="2.5" fill="var(--color-ink-400)" />
+                <rect x="97" y="15.5" width="11" height="5" rx="2.5" fill="var(--color-ink-400)" />
+                <rect x="74" y="33.5" width="11" height="5" rx="2.5" fill="var(--color-ink-400)" />
+                <rect x="97" y="33.5" width="11" height="5" rx="2.5" fill="var(--color-ink-300)" />
+                <rect x="74" y="51.5" width="11" height="5" rx="2.5" fill="var(--color-ink-400)" />
+                <rect x="97" y="51.5" width="11" height="5" rx="2.5" fill="var(--color-ink-400)" />
               </svg>
 
               <button type="button"
                       @click.stop="form.initialView === 'table' ? handleFinish() : (form.initialView = 'table')"
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.initialView === 'table'
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
+                        ? 'bg-accent-600 hover:bg-accent-700 text-on-solid shadow-md'
+                        : 'bg-ios-separator text-text-secondary hover:bg-ink-300'">
                 <span>{{ form.initialView === 'table' ? 'Обрано ✓' : 'Обрати' }}</span>
               </button>
             </div>
@@ -385,8 +385,8 @@
                 @click="goToStep(s)"
                 class="transition-all duration-400 ease-out cursor-pointer"
                 :class="currentStep === s
-                  ? 'w-7 h-2 rounded-full bg-gray-400/90 shadow-2xs'
-                  : 'w-2 h-2 rounded-full bg-gray-300/80 hover:bg-gray-400 hover:scale-125'"
+                  ? 'w-7 h-2 rounded-full bg-ink-400/90 shadow-2xs'
+                  : 'w-2 h-2 rounded-full bg-ink-300/80 hover:bg-ink-400 hover:scale-125'"
                 :title="`Крок ${s}`" />
       </div>
 
@@ -396,7 +396,7 @@
           <div v-if="currentStep > 1" class="flex items-center justify-center gap-4 w-full">
             <button type="button"
                     @click="handleBack"
-                    class="text-xs font-bold text-gray-400 hover:text-gray-700 px-3 py-1.5 transition-colors cursor-pointer active:scale-95">
+                    class="text-xs font-bold text-text-subtle hover:text-text-body px-3 py-1.5 transition-colors cursor-pointer active:scale-95">
               ← Назад
             </button>
 
@@ -404,7 +404,7 @@
             <button v-if="currentStep < TOTAL_STEPS"
                     type="button"
                     @click="handleNext"
-                    class="text-xs font-bold text-gray-700 hover:text-black bg-gray-100 hover:bg-gray-200/80 px-5 py-2 rounded-full transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95">
+                    class="text-xs font-bold text-text-body hover:text-ink-black bg-surface-hover hover:bg-surface-pressed/80 px-5 py-2 rounded-full transition-all duration-200 cursor-pointer flex items-center gap-1.5 active:scale-95">
               <span>Далі</span>
               <span>→</span>
             </button>
@@ -413,7 +413,7 @@
             <button v-else
                     type="button"
                     @click="handleFinish"
-                    class="text-xs font-bold text-white px-5 py-2 rounded-full shadow-xs hover:opacity-95 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-1.5"
+                    class="text-xs font-bold text-on-solid px-5 py-2 rounded-full shadow-xs hover:opacity-95 active:scale-95 transition-all duration-200 cursor-pointer flex items-center gap-1.5"
                     :style="{ backgroundColor: form.color }">
               <span>{{ form.initialView === 'table' ? 'Почати з таблиці' : 'Почати зі схеми' }}</span>
               <span>✓</span>

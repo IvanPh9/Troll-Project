@@ -16,10 +16,10 @@ const pieSlices = computed(() => {
 
   // Підраховуємо скільки водіїв у кожному діапазоні
   const buckets = [
-    { label: '0–40 год.', min: 0, max: 40, color: 'var(--color-blue-200)', drivers: [] as any[], totalHours: 0 },
-    { label: '41–80 год.', min: 41, max: 80, color: 'var(--color-blue-300)', drivers: [] as any[], totalHours: 0 },
-    { label: '81–120 год.', min: 81, max: 120, color: 'var(--color-blue-400)', drivers: [] as any[], totalHours: 0 },
-    { label: '121+ год.', min: 121, max: Infinity, color: 'var(--color-blue-600)', drivers: [] as any[], totalHours: 0 }
+    { label: '0–40 год.', min: 0, max: 40, color: 'var(--color-accent-200)', drivers: [] as any[], totalHours: 0 },
+    { label: '41–80 год.', min: 41, max: 80, color: 'var(--color-accent-300)', drivers: [] as any[], totalHours: 0 },
+    { label: '81–120 год.', min: 81, max: 120, color: 'var(--color-accent-400)', drivers: [] as any[], totalHours: 0 },
+    { label: '121+ год.', min: 121, max: Infinity, color: 'var(--color-accent-600)', drivers: [] as any[], totalHours: 0 }
   ]
 
   let totalHours = 0
@@ -88,7 +88,7 @@ const pieSlices = computed(() => {
   <div class="flex flex-col sm:flex-row gap-4 w-full lg:w-auto relative z-10">
 
     <!-- Віджет "Відпрацьовані години" -->
-    <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm flex items-center gap-4 w-full sm:w-[22rem]">
+    <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm flex items-center gap-4 w-full sm:w-[22rem]">
       <div class="relative flex-shrink-0" @mouseleave="hoveredSlice = null">
 
         <svg viewBox="-1 -1 2 2" class="w-20 h-20 transform -rotate-90 rounded-full overflow-hidden">
@@ -106,11 +106,11 @@ const pieSlices = computed(() => {
         </svg>
 
         <!-- Повідомлення порожньої діаграми -->
-        <div v-if="pieSlices.length === 0" class="absolute inset-0 bg-gray-50 rounded-full flex items-center justify-center text-gray-400">
+        <div v-if="pieSlices.length === 0" class="absolute inset-0 bg-surface-subtle rounded-full flex items-center justify-center text-text-subtle">
           <SvgIcon name="empty-chart" class="w-6 h-6" />
         </div>
 
-        <div class="absolute inset-0 rounded-full shadow-inner pointer-events-none border border-black/5"></div>
+        <div class="absolute inset-0 rounded-full shadow-inner pointer-events-none border border-ink-black/5"></div>
 
         <!-- Тултип -->
         <div
@@ -118,53 +118,53 @@ const pieSlices = computed(() => {
             class="absolute z-50 pointer-events-none flex flex-col items-center transform transition-all duration-150 ease-out bottom-full left-1/2 -translate-x-1/2 mb-2"
             :class="hoveredSlice ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'"
         >
-          <div class="relative z-10 w-max max-w-[220px] bg-white/80 backdrop-blur-md border border-white/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_color-mix(in_srgb,var(--color-black)_8%,transparent)]">
-            <div class="font-semibold text-blue-700 mb-1">
-              {{ hoveredSlice?.hours }} <span class="text-gray-500 font-normal">({{ hoveredSlice?.count }} {{ hoveredSlice?.driverWord }})</span>
+          <div class="relative z-10 w-max max-w-[220px] bg-surface/80 backdrop-blur-md border border-surface/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_color-mix(in_srgb,var(--color-ink-black)_8%,transparent)]">
+            <div class="font-semibold text-accent-700 mb-1">
+              {{ hoveredSlice?.hours }} <span class="text-text-muted font-normal">({{ hoveredSlice?.count }} {{ hoveredSlice?.driverWord }})</span>
             </div>
-            <div class="text-gray-700 leading-relaxed whitespace-normal break-words">
+            <div class="text-text-body leading-relaxed whitespace-normal break-words">
               {{ hoveredSlice?.driversText }}
             </div>
           </div>
-          <div class="w-3 h-3 bg-white/80 backdrop-blur-md border-b border-r border-white/60 transform rotate-45 -mt-1.5 shadow-sm relative z-0"></div>
+          <div class="w-3 h-3 bg-surface/80 backdrop-blur-md border-b border-r border-surface/60 transform rotate-45 -mt-1.5 shadow-sm relative z-0"></div>
         </div>
 
       </div>
 
       <div class="flex-1 min-w-0">
-        <h3 class="text-sm font-semibold text-gray-800 leading-tight">Відпрацьовані години</h3>
-        <p class="text-[10px] text-gray-400 mt-0.5 mb-2">За поточний місяць</p>
+        <h3 class="text-sm font-semibold text-text-strong leading-tight">Відпрацьовані години</h3>
+        <p class="text-[10px] text-text-subtle mt-0.5 mb-2">За поточний місяць</p>
         
         <!-- Легенда діаграми -->
         <div class="space-y-1">
           <div 
               v-for="slice in pieSlices" 
               :key="'legend-' + slice.hours" 
-              class="flex items-center gap-2 text-[11px] text-gray-600 hover:text-gray-900 transition-colors"
+              class="flex items-center gap-2 text-[11px] text-text-secondary hover:text-text transition-colors"
           >
             <div class="w-2.5 h-2.5 rounded-full flex-shrink-0" :style="{ backgroundColor: slice.color }"></div>
             <span class="font-medium truncate">{{ slice.hours }}</span>
-            <span class="text-gray-400 ml-auto flex-shrink-0">({{ slice.count }})</span>
+            <span class="text-text-subtle ml-auto flex-shrink-0">({{ slice.count }})</span>
           </div>
         </div>
       </div>
     </div>
 
     <!-- Віджет "Сьогодні на рейсі" -->
-    <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm w-full sm:w-64 flex flex-col justify-between">
-      <div class="flex justify-between items-center border-b border-gray-100 pb-2 mb-2">
-        <h3 class="text-sm font-semibold text-gray-800">Сьогодні на рейсі</h3>
-        <span class="text-xs font-medium bg-blue-50 text-blue-600 px-2 py-0.5 rounded-full">08.07</span>
+    <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm w-full sm:w-64 flex flex-col justify-between">
+      <div class="flex justify-between items-center border-b border-border-subtle pb-2 mb-2">
+        <h3 class="text-sm font-semibold text-text-strong">Сьогодні на рейсі</h3>
+        <span class="text-xs font-medium bg-accent-50 text-accent-600 px-2 py-0.5 rounded-full">08.07</span>
       </div>
-      <ul class="text-sm text-gray-600 space-y-1.5 overflow-y-auto max-h-20 pr-1">
+      <ul class="text-sm text-text-secondary space-y-1.5 overflow-y-auto max-h-20 pr-1">
         <li v-for="active in activeDrivers" :key="'active-' + active.id" class="flex justify-between items-center">
           <span class="flex items-center gap-1.5">
-            <div class="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_4px_var(--color-green-500)]"></div>
+            <div class="w-1.5 h-1.5 bg-success-500 rounded-full shadow-[0_0_4px_var(--color-success-500)]"></div>
             {{ active.name }} {{ active.surname.charAt(0) }}.
           </span>
-          <span class="text-xs text-gray-400">{{ active.currentRoute }}</span>
+          <span class="text-xs text-text-subtle">{{ active.currentRoute }}</span>
         </li>
-        <li v-if="activeDrivers.length === 0" class="text-xs text-gray-400 text-center py-2">
+        <li v-if="activeDrivers.length === 0" class="text-xs text-text-subtle text-center py-2">
           Немає активних водіїв
         </li>
       </ul>

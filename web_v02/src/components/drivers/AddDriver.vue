@@ -71,7 +71,7 @@ const submitForm = () => {
     <div class="w-full flex justify-start mb-6">
       <button
           @click="goBack"
-          class="flex items-center gap-2 text-sm text-gray-600 hover:text-blue-600 transition-colors bg-white px-4 py-2 rounded-full shadow-sm border border-gray-200"
+          class="flex items-center gap-2 text-sm text-text-secondary hover:text-accent-600 transition-colors bg-surface px-4 py-2 rounded-full shadow-sm border border-border"
       >
         <SvgIcon name="chevron-left" class="w-4 h-4" />
         Скасувати
@@ -79,16 +79,16 @@ const submitForm = () => {
     </div>
 
     <!-- Картка форми -->
-    <div class="w-full bg-white border border-gray-100 rounded-[2rem] p-8 shadow-sm">
+    <div class="w-full bg-surface border border-border-subtle rounded-[2rem] p-8 shadow-sm">
 
       <!-- Заголовок -->
-      <div class="flex items-center gap-4 mb-8 border-b border-gray-100 pb-6">
-        <div class="w-14 h-14 bg-green-50 text-green-600 rounded-full flex items-center justify-center border border-green-100">
+      <div class="flex items-center gap-4 mb-8 border-b border-border-subtle pb-6">
+        <div class="w-14 h-14 bg-success-50 text-success-600 rounded-full flex items-center justify-center border border-success-100">
           <SvgIcon name="driver-add" class="w-7 h-7" />
         </div>
         <div>
-          <h2 class="text-2xl font-semibold text-gray-800">Додати водія</h2>
-          <p class="text-sm text-gray-500">Внесіть дані нового співробітника депо</p>
+          <h2 class="text-2xl font-semibold text-text-strong">Додати водія</h2>
+          <p class="text-sm text-text-muted">Внесіть дані нового співробітника депо</p>
         </div>
       </div>
 
@@ -98,61 +98,61 @@ const submitForm = () => {
         <!-- Ім'я та Прізвище (у два стовпці) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <div class="space-y-1.5">
-            <label class="text-sm font-medium text-gray-700 pl-1">Ім'я <span class="text-red-500">*</span></label>
+            <label class="text-sm font-medium text-text-body pl-1">Ім'я <span class="text-danger-500">*</span></label>
             <input
                 v-model="name"
                 type="text"
                 required
                 placeholder="Наприклад: John"
-                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
-                :class="validationErrors.name ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-400 focus:ring-4 focus:ring-accent-50 transition-all"
+                :class="validationErrors.name ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
             >
-            <p v-if="validationErrors.name" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.name }}</p>
+            <p v-if="validationErrors.name" class="text-xs text-danger-500 pl-1 mt-1">{{ validationErrors.name }}</p>
           </div>
           <div class="space-y-1.5">
-            <label class="text-sm font-medium text-gray-700 pl-1">Прізвище <span class="text-red-500">*</span></label>
+            <label class="text-sm font-medium text-text-body pl-1">Прізвище <span class="text-danger-500">*</span></label>
             <input
                 v-model="surname"
                 type="text"
                 required
                 placeholder="Наприклад: Doe"
-                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
-                :class="validationErrors.surname ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-400 focus:ring-4 focus:ring-accent-50 transition-all"
+                :class="validationErrors.surname ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
             >
-            <p v-if="validationErrors.surname" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.surname }}</p>
+            <p v-if="validationErrors.surname" class="text-xs text-danger-500 pl-1 mt-1">{{ validationErrors.surname }}</p>
           </div>
         </div>
 
         <!-- Телефон -->
         <div class="space-y-1.5">
-          <label class="text-sm font-medium text-gray-700 pl-1">Телефон <span class="text-red-500">*</span></label>
+          <label class="text-sm font-medium text-text-body pl-1">Телефон <span class="text-danger-500">*</span></label>
           <input
               v-model="phone"
               type="tel"
               required
               placeholder="+38 (000) 000-00-00"
-              class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
-              :class="validationErrors.phone ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+              class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-400 focus:ring-4 focus:ring-accent-50 transition-all"
+              :class="validationErrors.phone ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
           >
-          <p v-if="validationErrors.phone" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.phone }}</p>
+          <p v-if="validationErrors.phone" class="text-xs text-danger-500 pl-1 mt-1">{{ validationErrors.phone }}</p>
         </div>
 
         <!-- Email -->
         <div class="space-y-1.5">
-          <label class="text-sm font-medium text-gray-700 pl-1">Email</label>
+          <label class="text-sm font-medium text-text-body pl-1">Email</label>
           <input
               v-model="email"
               type="email"
               placeholder="info@gmail.com"
-              class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
-              :class="validationErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+              class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-400 focus:ring-4 focus:ring-accent-50 transition-all"
+              :class="validationErrors.email ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
           >
-          <p v-if="validationErrors.email" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.email }}</p>
+          <p v-if="validationErrors.email" class="text-xs text-danger-500 pl-1 mt-1">{{ validationErrors.email }}</p>
         </div>
 
         <!-- Робочі години -->
         <div class="space-y-1.5">
-          <label class="text-sm font-medium text-gray-700 pl-1">Відпрацьовані години <span class="text-red-500">*</span></label>
+          <label class="text-sm font-medium text-text-body pl-1">Відпрацьовані години <span class="text-danger-500">*</span></label>
           <div class="relative">
             <input
                 v-model="workingHours"
@@ -160,26 +160,26 @@ const submitForm = () => {
                 min="0"
                 required
                 placeholder="0"
-                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
-                :class="validationErrors.working_hours ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-400 focus:ring-4 focus:ring-accent-50 transition-all"
+                :class="validationErrors.working_hours ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
             >
-            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">год.</span>
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-text-subtle text-sm">год.</span>
           </div>
-          <p v-if="validationErrors.working_hours" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.working_hours }}</p>
+          <p v-if="validationErrors.working_hours" class="text-xs text-danger-500 pl-1 mt-1">{{ validationErrors.working_hours }}</p>
         </div>
 
         <!-- Кнопки керування -->
-        <div class="pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-3 justify-end">
+        <div class="pt-6 border-t border-border-subtle flex flex-col sm:flex-row gap-3 justify-end">
           <button
               type="button"
               @click="goBack"
-              class="px-6 py-3 rounded-2xl text-gray-600 bg-gray-50 hover:bg-gray-100 font-medium transition-colors border border-transparent hover:border-gray-200"
+              class="px-6 py-3 rounded-2xl text-text-secondary bg-surface-subtle hover:bg-surface-hover font-medium transition-colors border border-transparent hover:border-border"
           >
             Відмінити
           </button>
           <button
               type="submit"
-              class="px-8 py-3 rounded-2xl text-white bg-blue-600 hover:bg-blue-700 font-medium shadow-[0_8px_16px_color-mix(in_srgb,var(--color-blue-600)_20%,transparent)] hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-blue-600)_30%,transparent)] hover:-translate-y-0.5 transition-all"
+              class="px-8 py-3 rounded-2xl text-on-solid bg-accent-600 hover:bg-accent-700 font-medium shadow-[0_8px_16px_color-mix(in_srgb,var(--color-accent-600)_20%,transparent)] hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-accent-600)_30%,transparent)] hover:-translate-y-0.5 transition-all"
           >
             Зберегти водія
           </button>

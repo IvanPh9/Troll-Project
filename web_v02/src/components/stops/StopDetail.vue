@@ -27,13 +27,13 @@ const goBack = () => {
 // === ЦВЕТОВА СХЕМА ДЛЯ МАРШРУТІВ ===
 const getFlowColor = (index: number) => {
   const colors = [
-    'var(--color-red-500)', // Red
-    'var(--color-purple-500)', // Purple
-    'var(--color-blue-500)', // Light Blue
-    'var(--color-amber-500)', // Amber
-    'var(--color-teal-600)', // Teal
-    'var(--color-pink-500)', // Pink
-    'var(--color-emerald-500)'  // Green
+    'var(--color-danger-500)', // Red
+    'var(--color-cat-purple-500)', // Purple
+    'var(--color-cat-blue-500)', // Light Blue
+    'var(--color-warning-500)', // Amber
+    'var(--color-accent-600)', // Teal
+    'var(--color-cat-pink-500)', // Pink
+    'var(--color-cat-emerald-500)'  // Green
   ]
   return colors[index % colors.length]
 }
@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
 const createFlowIcon = (directionCode: number, type: string) => {
   const typeBorderColor = type === 'depo' ? 'var(--color-stop-depot)' : type === 'end' ? 'var(--color-stop-end)' : 'var(--color-stop-normal)'
   return L.divIcon({
-    html: `<div class="w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer font-bold text-xs text-gray-800" style="border: 2.5px solid ${typeBorderColor};">${directionCode}</div>`,
+    html: `<div class="w-7 h-7 rounded-full bg-surface shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer font-bold text-xs text-text-strong" style="border: 2.5px solid ${typeBorderColor};">${directionCode}</div>`,
     className: 'leaflet-custom-flow-icon',
     iconSize: [28, 28],
     iconAnchor: [14, 14],
@@ -314,12 +314,12 @@ const renderMarkersAndZoom = () => {
 
       const popupHtml = `
         <div class="p-1.5 text-center font-sans">
-          <div class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold bg-teal-55 text-teal-700 border border-teal-100/50 mb-1">
+          <div class="inline-block px-2 py-0.5 rounded-full text-[9px] font-bold text-accent-700 border border-accent-100/50 mb-1">
             Напрямок ${stop.directionCode}
           </div>
-          <h4 class="font-bold text-gray-800 text-xs leading-tight mb-1">${stop.name}</h4>
-          <p class="text-[11px] text-gray-550 font-semibold mb-1">${stop.directionComment || 'Без коментаря'}</p>
-          <p class="text-[10px] text-gray-400 font-medium">${stop.platformsCount} платформи</p>
+          <h4 class="font-bold text-text-strong text-xs leading-tight mb-1">${stop.name}</h4>
+          <p class="text-[11px] font-semibold mb-1">${stop.directionComment || 'Без коментаря'}</p>
+          <p class="text-[10px] text-text-subtle font-medium">${stop.platformsCount} платформи</p>
         </div>
       `
       marker.bindPopup(popupHtml)
@@ -355,15 +355,15 @@ watch(stops, () => {
     <div class="w-full md:w-1/3 flex flex-col gap-5 h-full flex-shrink-0 overflow-hidden">
       
       <!-- БЛОК 1 (Зверху ліворуч): Схема маршрутів та легенда -->
-      <div class="flex-shrink-0 bg-white rounded-3xl p-6 flex flex-col justify-center shadow-sm border-none">
+      <div class="flex-shrink-0 bg-surface rounded-3xl p-6 flex flex-col justify-center shadow-sm border-none">
         
-        <div class="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-4 text-center">Схема маршрутів</div>
+        <div class="text-[11px] font-bold text-text-subtle uppercase tracking-widest mb-4 text-center">Схема маршрутів</div>
         
         <!-- Зразок капсули та ліній маршрутів -->
         <div class="flex items-center justify-center w-full my-4">
           <!-- Вертикальна капсула / коло -->
           <div 
-            class="w-8 border-[3px] border-slate-800 bg-white rounded-full z-10 flex-shrink-0 transition-all duration-300 shadow-sm"
+            class="w-8 border-[3px] border-ink-cool-800 bg-surface rounded-full z-10 flex-shrink-0 transition-all duration-300 shadow-sm"
             :style="{ height: Math.max(32, stopRoutes.length * 12 + (stopRoutes.length - 1) * 8 + 20) + 'px' }"
           ></div>
           <!-- Горизонтальні лінії маршрутів -->
@@ -381,12 +381,12 @@ watch(stops, () => {
         </div>
         
         <!-- Легенда маршрутів (круглі квадрати) -->
-        <div class="mt-4 w-full border-t border-gray-100 pt-4 flex flex-col items-center">
+        <div class="mt-4 w-full border-t border-border-subtle pt-4 flex flex-col items-center">
           <div class="flex items-center justify-center gap-3 flex-wrap">
             <div 
               v-for="(routeNum, index) in stopRoutes" 
               :key="routeNum"
-              class="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-sm transition-transform hover:scale-105"
+              class="w-10 h-10 rounded-xl flex items-center justify-center text-on-solid font-bold text-sm shadow-sm transition-transform hover:scale-105"
               :style="{ backgroundColor: getFlowColor(index) }"
             >
               {{ routeNum }}
@@ -398,25 +398,25 @@ watch(stops, () => {
       <!-- БЛОК 2 (Знизу ліворуч): Карта напрямків у власному заокругленому боксі -->
       <div 
         ref="mapContainer" 
-        class="w-full flex-1 rounded-3xl border-none shadow-sm overflow-hidden bg-slate-50 relative z-0"
+        class="w-full flex-1 rounded-3xl border-none shadow-sm overflow-hidden bg-ink-cool-50 relative z-0"
       ></div>
     </div>
 
     <!-- ПРАВА КОЛОНКА (Вся інформація у власному окремому заокругленому боксі) -->
-    <div class="w-full md:w-2/3 flex flex-col bg-white rounded-3xl overflow-hidden h-full p-8 shadow-sm border-none">
+    <div class="w-full md:w-2/3 flex flex-col bg-surface rounded-3xl overflow-hidden h-full p-8 shadow-sm border-none">
       
       <!-- Заголовок та кнопка створення нового напрямку -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-gray-100 pb-6 mb-6 flex-shrink-0">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-5 border-b border-border-subtle pb-6 mb-6 flex-shrink-0">
         <div class="flex flex-col">
-          <h2 class="text-3xl font-bold text-gray-800 leading-tight tracking-tight">{{ stopName }}</h2>
+          <h2 class="text-3xl font-bold text-text-strong leading-tight tracking-tight">{{ stopName }}</h2>
           <div class="mt-1.5 flex items-center flex-wrap gap-2">
-            <span class="text-[10px] text-teal-700 bg-teal-50 px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider">Станція мережі</span>
+            <span class="text-[10px] text-accent-700 bg-accent-50 px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider">Станція мережі</span>
           </div>
         </div>
         
         <button 
           @click="openAddModal"
-          class="px-6 py-3 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-2xl flex items-center gap-2 shadow-sm hover:shadow-md transition-all cursor-pointer self-start sm:self-auto border-none"
+          class="px-6 py-3 bg-accent-600 hover:bg-accent-700 text-on-solid text-sm font-bold rounded-2xl flex items-center gap-2 shadow-sm hover:shadow-md transition-all cursor-pointer self-start sm:self-auto border-none"
         >
           <SvgIcon name="plus" class="w-4 h-4" stroke-width="2.5" />
           Додати напрямок
@@ -425,7 +425,7 @@ watch(stops, () => {
 
       <!-- Список потоків (займає весь залишок висоти правої колонки) -->
       <div class="flex-1 overflow-y-auto space-y-3.5 pr-2 custom-scrollbar">
-        <div v-if="stops.length === 0" class="text-center py-16 text-gray-400 text-sm font-medium">
+        <div v-if="stops.length === 0" class="text-center py-16 text-text-subtle text-sm font-medium">
           Напрямків не створено
         </div>
 
@@ -433,33 +433,33 @@ watch(stops, () => {
           v-for="stop in stops" 
           :key="stop.stopId"
           @click="focusOnStop(stop)"
-          class="relative p-5 bg-white border border-gray-100 hover:border-teal-200 rounded-3xl shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 cursor-pointer overflow-hidden group"
+          class="relative p-5 bg-surface border border-border-subtle hover:border-accent-200 rounded-3xl shadow-xs hover:shadow-md transition-all flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5 cursor-pointer overflow-hidden group"
         >
           <!-- Accent border on hover -->
-          <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-teal-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-accent-500 opacity-0 group-hover:opacity-100 transition-opacity"></div>
 
           <div class="space-y-2 flex-1 pl-1">
             <div class="flex items-center flex-wrap gap-2.5">
-              <span class="text-[10px] px-2.5 py-1 rounded-lg font-bold bg-teal-50 text-teal-700 border-none">
+              <span class="text-[10px] px-2.5 py-1 rounded-lg font-bold bg-accent-50 text-accent-700 border-none">
                 Напрямок {{ stop.directionCode }}
               </span>
               
               <span 
                 class="text-[9px] px-2.5 py-1 rounded-lg font-bold uppercase tracking-wider border-none"
                 :class="[
-                  stop.type === 'depo' ? 'bg-slate-100 text-slate-600' :
-                  'bg-teal-50 text-teal-600'
+                  stop.type === 'depo' ? 'bg-ink-cool-100 text-ink-cool-600' :
+                  'bg-accent-50 text-accent-600'
                 ]"
               >
                 {{ stop.type === 'depo' ? 'Депо' : 'Звичайна' }}
               </span>
 
-              <span v-if="getTerminusRoutes(stop.directionCode, stop.directionComment).length > 0" class="text-[9px] px-2.5 py-1 rounded-lg font-bold bg-amber-50 text-amber-800 border border-amber-200/50 tracking-wider">
+              <span v-if="getTerminusRoutes(stop.directionCode, stop.directionComment).length > 0" class="text-[9px] px-2.5 py-1 rounded-lg font-bold bg-warning-50 text-warning-800 border border-warning-200/50 tracking-wider">
                 Кінцева: {{ getTerminusRoutes(stop.directionCode, stop.directionComment).map(r => '№' + r).join(', ') }}
               </span>
             </div>
 
-            <h4 class="text-base font-bold text-gray-800">
+            <h4 class="text-base font-bold text-text-strong">
               {{ stop.directionComment || 'Без коментаря до напрямку' }}
             </h4>
 
@@ -468,22 +468,22 @@ watch(stops, () => {
               <span 
                 v-for="(time, dId) in stop.depotTravelTimes" 
                 :key="dId"
-                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200/60"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-cat-blue-50 text-cat-blue-700 border border-cat-blue-200/60"
               >
-                <SvgIcon name="depot" class="w-3 h-3 text-blue-600" />
+                <SvgIcon name="depot" class="w-3 h-3 text-cat-blue-600" />
                 <span>з {{ availableDepots.find(d => d.stopId === Number(dId))?.name || 'Депо' }}: <strong>{{ time }} хв</strong></span>
               </span>
             </div>
 
-            <div class="flex items-center gap-2 text-[12px] text-gray-400 font-semibold pt-1">
-              <SvgIcon name="map-pin" class="w-4 h-4 text-gray-300 flex-shrink-0" />
+            <div class="flex items-center gap-2 text-[12px] text-text-subtle font-semibold pt-1">
+              <SvgIcon name="map-pin" class="w-4 h-4 text-text-disabled flex-shrink-0" />
               <span>{{ stop.getLatLngString() }}</span>
-              <span class="text-gray-300 mx-1">•</span>
+              <span class="text-text-disabled mx-1">•</span>
               <a 
                 :href="stop.getGoogleMapsUrl()" 
                 target="_blank" 
                 @click.stop
-                class="text-teal-600 hover:text-teal-700 hover:underline font-bold transition-colors"
+                class="text-accent-600 hover:text-accent-700 hover:underline font-bold transition-colors"
               >
                 Google Maps
               </a>
@@ -494,14 +494,14 @@ watch(stops, () => {
           <div class="flex items-center gap-1.5 self-end sm:self-center relative z-10">
             <button
               @click.stop="openEditModal(stop)"
-              class="w-10 h-10 rounded-xl flex items-center justify-center text-gray-400 hover:text-teal-600 hover:bg-teal-50 transition-colors bg-transparent border-none shadow-none cursor-pointer"
+              class="w-10 h-10 rounded-xl flex items-center justify-center text-text-subtle hover:text-accent-600 hover:bg-accent-50 transition-colors bg-transparent border-none shadow-none cursor-pointer"
               title="Редагувати"
             >
               <SvgIcon name="pencil" class="w-4.5 h-4.5" />
             </button>
             <button
               @click.stop="deleteStop(stop.stopId)"
-              class="w-10 h-10 rounded-xl flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors bg-transparent border-none shadow-none cursor-pointer"
+              class="w-10 h-10 rounded-xl flex items-center justify-center text-text-subtle hover:text-danger-600 hover:bg-danger-50 transition-colors bg-transparent border-none shadow-none cursor-pointer"
               title="Видалити"
             >
               <SvgIcon name="trash" class="w-4.5 h-4.5" />
@@ -521,23 +521,23 @@ watch(stops, () => {
       leave-from-class="opacity-100 scale-100"
       leave-to-class="opacity-0 scale-95"
     >
-      <div v-if="isModalOpen" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
-        <div class="bg-white rounded-[2rem] w-full max-w-md p-6 shadow-2xl border border-gray-100 transform transition-all relative">
+      <div v-if="isModalOpen" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-ink-black/40 backdrop-blur-sm">
+        <div class="bg-surface rounded-[2rem] w-full max-w-md p-6 shadow-2xl border border-border-subtle transform transition-all relative">
           
-          <div class="flex items-start justify-between pb-6 mb-6 border-b border-gray-100 relative">
+          <div class="flex items-start justify-between pb-6 mb-6 border-b border-border-subtle relative">
             <div class="flex items-center gap-4">
-              <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center border border-teal-100">
+              <div class="w-14 h-14 bg-accent-50 text-accent-600 rounded-full flex items-center justify-center border border-accent-100">
                 <SvgIcon name="map-pin" class="w-7 h-7" />
               </div>
               <div>
-                <h3 class="text-xl font-bold text-gray-800">
+                <h3 class="text-xl font-bold text-text-strong">
                   {{ formStopId ? 'Редагувати напрямок' : 'Додати напрямок' }}
                 </h3>
-                <p class="text-xs text-gray-500">Вкажіть характеристики точки зупинки</p>
+                <p class="text-xs text-text-muted">Вкажіть характеристики точки зупинки</p>
               </div>
             </div>
             
-            <button @click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors p-1.5 rounded-full hover:bg-gray-50 absolute right-0 top-0">
+            <button @click="closeModal" class="text-text-subtle hover:text-text-secondary transition-colors p-1.5 rounded-full hover:bg-surface-subtle absolute right-0 top-0">
               <SvgIcon name="close" class="w-5 h-5" />
             </button>
           </div>
@@ -545,20 +545,20 @@ watch(stops, () => {
           <form @submit.prevent="saveStop" class="space-y-4" novalidate>
             
             <div class="space-y-1.5">
-              <label class="text-sm font-semibold text-gray-700 pl-1">Назва станції / зупинки</label>
+              <label class="text-sm font-semibold text-text-body pl-1">Назва станції / зупинки</label>
               <input
                 v-model="formName"
                 type="text"
-                class="w-full bg-gray-50 border border-gray-200 text-gray-400 text-sm rounded-2xl px-4 py-3 outline-none cursor-not-allowed"
+                class="w-full bg-surface-subtle border border-border text-text-subtle text-sm rounded-2xl px-4 py-3 outline-none cursor-not-allowed"
                 disabled
               >
             </div>
 
             <div class="space-y-1.5">
-              <label class="text-sm font-semibold text-gray-700 pl-1">Тип зупинки <span class="text-red-500">*</span></label>
+              <label class="text-sm font-semibold text-text-body pl-1">Тип зупинки <span class="text-danger-500">*</span></label>
               <select
                 v-model="formType"
-                class="w-full bg-slate-50 border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all appearance-none cursor-pointer"
+                class="w-full bg-ink-cool-50 border border-border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-500 focus:ring-4 focus:ring-accent-50 transition-all appearance-none cursor-pointer"
               >
                 <option value="normal">Звичайна</option>
                 <option value="depo">Депо</option>
@@ -566,18 +566,18 @@ watch(stops, () => {
             </div>
 
             <!-- Час добирання з наявних депо (тільки якщо тип "Звичайна") -->
-            <div v-if="formType === 'normal' && availableDepots.length > 0" class="space-y-2 p-3.5 bg-amber-50/50 rounded-2xl border border-amber-200/60">
-              <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800">
-                <SvgIcon name="clock" class="w-4 h-4 text-amber-600" />
+            <div v-if="formType === 'normal' && availableDepots.length > 0" class="space-y-2 p-3.5 bg-warning-50/50 rounded-2xl border border-warning-200/60">
+              <div class="flex items-center gap-1.5 text-xs font-bold text-warning-800">
+                <SvgIcon name="clock" class="w-4 h-4 text-warning-600" />
                 <span>Час добирання з депо (хв)</span>
               </div>
               <div class="space-y-2">
                 <div 
                   v-for="depo in availableDepots" 
                   :key="depo.stopId"
-                  class="flex items-center justify-between gap-3 bg-white p-2.5 rounded-xl border border-amber-100 shadow-2xs"
+                  class="flex items-center justify-between gap-3 bg-surface p-2.5 rounded-xl border border-warning-100 shadow-2xs"
                 >
-                  <span class="text-xs font-semibold text-gray-700 truncate max-w-[200px]" :title="depo.name">
+                  <span class="text-xs font-semibold text-text-body truncate max-w-[200px]" :title="depo.name">
                     {{ depo.name }}
                   </span>
                   <div class="flex items-center gap-1.5 flex-shrink-0">
@@ -586,9 +586,9 @@ watch(stops, () => {
                       type="number"
                       min="0"
                       placeholder="хв"
-                      class="w-16 bg-slate-50 border border-gray-200 text-gray-800 text-xs text-center font-bold rounded-lg px-2 py-1.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-50 transition-all"
+                      class="w-16 bg-ink-cool-50 border border-border text-text-strong text-xs text-center font-bold rounded-lg px-2 py-1.5 outline-none focus:bg-surface focus:border-accent-500 focus:ring-2 focus:ring-accent-50 transition-all"
                     />
-                    <span class="text-[11px] text-gray-400 font-medium">хв</span>
+                    <span class="text-[11px] text-text-subtle font-medium">хв</span>
                   </div>
                 </div>
               </div>
@@ -596,53 +596,53 @@ watch(stops, () => {
 
             <div class="grid grid-cols-4 gap-3">
               <div class="col-span-1 space-y-1.5">
-                <label class="text-sm font-semibold text-gray-700 pl-1" title="Код напрямку">Код <span class="text-red-500">*</span></label>
+                <label class="text-sm font-semibold text-text-body pl-1" title="Код напрямку">Код <span class="text-danger-500">*</span></label>
                 <input
                   v-model="formDirectionCode"
                   type="number"
                   min="1"
-                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-3 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all text-center font-bold"
-                  :class="validationErrors.directionCode ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                  class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-3 py-3 outline-none focus:bg-surface focus:border-accent-500 focus:ring-4 focus:ring-accent-50 transition-all text-center font-bold"
+                  :class="validationErrors.directionCode ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
                   required
                 >
               </div>
               <div class="col-span-3 space-y-1.5">
-                <label class="text-sm font-semibold text-gray-700 pl-1">Напрямок руху (коментар)</label>
+                <label class="text-sm font-semibold text-text-body pl-1">Напрямок руху (коментар)</label>
                 <input
                   v-model="formDirectionComment"
                   type="text"
                   placeholder="Наприклад: В бік Хімпрому"
-                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
-                  :class="validationErrors.directionComment ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                  class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-500 focus:ring-4 focus:ring-accent-50 transition-all"
+                  :class="validationErrors.directionComment ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
                 >
               </div>
             </div>
-            <p v-if="validationErrors.directionCode" class="text-xs text-red-500 pl-1 mt-0.5">{{ validationErrors.directionCode }}</p>
-            <p v-if="validationErrors.directionComment" class="text-xs text-red-500 pl-1 mt-0.5">{{ validationErrors.directionComment }}</p>
+            <p v-if="validationErrors.directionCode" class="text-xs text-danger-500 pl-1 mt-0.5">{{ validationErrors.directionCode }}</p>
+            <p v-if="validationErrors.directionComment" class="text-xs text-danger-500 pl-1 mt-0.5">{{ validationErrors.directionComment }}</p>
 
             <div class="space-y-1.5">
-              <label class="text-sm font-semibold text-gray-700 pl-1">Координати (Google Maps)</label>
+              <label class="text-sm font-semibold text-text-body pl-1">Координати (Google Maps)</label>
               <input
                 v-model="formCoordinates"
                 type="text"
                 placeholder="50.9077, 34.7981 або посилання..."
-                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
-                :class="validationErrors.coordinates ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
+                class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-2xl px-4 py-3 outline-none focus:bg-surface focus:border-accent-500 focus:ring-4 focus:ring-accent-50 transition-all"
+                :class="validationErrors.coordinates ? 'border-danger-400 focus:border-danger-400 focus:ring-danger-50' : 'border-border'"
               />
-              <p v-if="validationErrors.coordinates" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.coordinates }}</p>
+              <p v-if="validationErrors.coordinates" class="text-xs text-danger-500 pl-1 mt-1">{{ validationErrors.coordinates }}</p>
             </div>
 
-            <div class="pt-6 border-t border-gray-100 flex flex-col sm:flex-row gap-3 justify-end">
+            <div class="pt-6 border-t border-border-subtle flex flex-col sm:flex-row gap-3 justify-end">
               <button
                 type="button"
                 @click="closeModal"
-                class="px-6 py-3 rounded-2xl text-gray-600 bg-gray-50 hover:bg-gray-100 font-medium transition-colors border border-transparent hover:border-gray-200 text-sm"
+                class="px-6 py-3 rounded-2xl text-text-secondary bg-surface-subtle hover:bg-surface-hover font-medium transition-colors border border-transparent hover:border-border text-sm"
               >
                 Скасувати
               </button>
               <button
                 type="submit"
-                class="px-8 py-3 rounded-2xl text-white bg-teal-600 hover:bg-teal-700 font-medium transition-all text-sm shadow-md"
+                class="px-8 py-3 rounded-2xl text-on-solid bg-accent-600 hover:bg-accent-700 font-medium transition-all text-sm shadow-md"
               >
                 Зберегти
               </button>
@@ -673,10 +673,10 @@ watch(stops, () => {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--color-slate-200);
+  background: var(--color-ink-cool-200);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: var(--color-slate-300);
+  background: var(--color-ink-cool-300);
 }
 </style>

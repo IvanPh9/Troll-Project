@@ -169,6 +169,220 @@
 
 
   /* ------------------------------------------------------------------------
+     5. ШКАЛИ — повні ряди відтінків для складних компонентів (конструктор,
+        транспорт, водії, графіки), де ролей «soft / border / text» замало.
+        Класи: bg-danger-100, text-ink-500, border-accent-200 …
+        Для типового UI — ролі вище (surface, text-muted, danger-soft …).
+     ------------------------------------------------------------------------ */
+
+  /* Нейтральні: ink = gray, ink-cool = slate */
+  --color-ink-50: var(--color-gray-50);
+  --color-ink-100: var(--color-gray-100);
+  --color-ink-200: var(--color-gray-200);
+  --color-ink-300: var(--color-gray-300);
+  --color-ink-400: var(--color-gray-400);
+  --color-ink-500: var(--color-gray-500);
+  --color-ink-600: var(--color-gray-600);
+  --color-ink-700: var(--color-gray-700);
+  --color-ink-800: var(--color-gray-800);
+  --color-ink-900: var(--color-gray-900);
+  --color-ink-950: var(--color-gray-950);
+  --color-ink-black: var(--color-black);
+  --color-ink-cool-50: var(--color-slate-50);
+  --color-ink-cool-100: var(--color-slate-100);
+  --color-ink-cool-200: var(--color-slate-200);
+  --color-ink-cool-300: var(--color-slate-300);
+  --color-ink-cool-400: var(--color-slate-400);
+  --color-ink-cool-500: var(--color-slate-500);
+  --color-ink-cool-600: var(--color-slate-600);
+  --color-ink-cool-700: var(--color-slate-700);
+  --color-ink-cool-800: var(--color-slate-800);
+  --color-ink-cool-900: var(--color-slate-900);
+  --color-ink-cool-950: var(--color-slate-950);
+
+  /* Стани */
+  --color-danger-50: var(--color-red-50);
+  --color-danger-100: var(--color-red-100);
+  --color-danger-200: var(--color-red-200);
+  --color-danger-300: var(--color-red-300);
+  --color-danger-400: var(--color-red-400);
+  --color-danger-500: var(--color-red-500);
+  --color-danger-600: var(--color-red-600);
+  --color-danger-700: var(--color-red-700);
+  --color-danger-800: var(--color-red-800);
+  --color-danger-900: var(--color-red-900);
+  --color-danger-950: var(--color-red-950);
+  --color-success-50: var(--color-green-50);
+  --color-success-100: var(--color-green-100);
+  --color-success-200: var(--color-green-200);
+  --color-success-300: var(--color-green-300);
+  --color-success-400: var(--color-green-400);
+  --color-success-500: var(--color-green-500);
+  --color-success-600: var(--color-green-600);
+  --color-success-700: var(--color-green-700);
+  --color-success-800: var(--color-green-800);
+  --color-success-900: var(--color-green-900);
+  --color-success-950: var(--color-green-950);
+  --color-warning-50: var(--color-amber-50);
+  --color-warning-100: var(--color-amber-100);
+  --color-warning-200: var(--color-amber-200);
+  --color-warning-300: var(--color-amber-300);
+  --color-warning-400: var(--color-amber-400);
+  --color-warning-500: var(--color-amber-500);
+  --color-warning-600: var(--color-amber-600);
+  --color-warning-700: var(--color-amber-700);
+  --color-warning-800: var(--color-amber-800);
+  --color-warning-900: var(--color-amber-900);
+  --color-warning-950: var(--color-amber-950);
+  --color-highlight-50: var(--color-yellow-50);
+  --color-highlight-100: var(--color-yellow-100);
+  --color-highlight-200: var(--color-yellow-200);
+  --color-highlight-300: var(--color-yellow-300);
+  --color-highlight-400: var(--color-yellow-400);
+  --color-highlight-500: var(--color-yellow-500);
+  --color-highlight-600: var(--color-yellow-600);
+  --color-highlight-700: var(--color-yellow-700);
+  --color-highlight-800: var(--color-yellow-800);
+  --color-highlight-900: var(--color-yellow-900);
+  --color-highlight-950: var(--color-yellow-950);
+
+  /* Акцент розділу — шкала (за замовчуванням teal; підміняється data-section) */
+  --color-accent-50: var(--color-teal-50);
+  --color-accent-100: var(--color-teal-100);
+  --color-accent-200: var(--color-teal-200);
+  --color-accent-300: var(--color-teal-300);
+  --color-accent-400: var(--color-teal-400);
+  --color-accent-500: var(--color-teal-500);
+  --color-accent-600: var(--color-teal-600);
+  --color-accent-700: var(--color-teal-700);
+  --color-accent-800: var(--color-teal-800);
+  --color-accent-900: var(--color-teal-900);
+  --color-accent-950: var(--color-teal-950);
+
+  /* Категорії та графіки: види ТЗ, бейджі, сегменти схеми, діаграми */
+  --color-cat-emerald-50: var(--color-emerald-50);
+  --color-cat-emerald-100: var(--color-emerald-100);
+  --color-cat-emerald-200: var(--color-emerald-200);
+  --color-cat-emerald-300: var(--color-emerald-300);
+  --color-cat-emerald-400: var(--color-emerald-400);
+  --color-cat-emerald-500: var(--color-emerald-500);
+  --color-cat-emerald-600: var(--color-emerald-600);
+  --color-cat-emerald-700: var(--color-emerald-700);
+  --color-cat-emerald-800: var(--color-emerald-800);
+  --color-cat-emerald-900: var(--color-emerald-900);
+  --color-cat-emerald-950: var(--color-emerald-950);
+  --color-cat-purple-50: var(--color-purple-50);
+  --color-cat-purple-100: var(--color-purple-100);
+  --color-cat-purple-200: var(--color-purple-200);
+  --color-cat-purple-300: var(--color-purple-300);
+  --color-cat-purple-400: var(--color-purple-400);
+  --color-cat-purple-500: var(--color-purple-500);
+  --color-cat-purple-600: var(--color-purple-600);
+  --color-cat-purple-700: var(--color-purple-700);
+  --color-cat-purple-800: var(--color-purple-800);
+  --color-cat-purple-900: var(--color-purple-900);
+  --color-cat-purple-950: var(--color-purple-950);
+  --color-cat-violet-50: var(--color-violet-50);
+  --color-cat-violet-100: var(--color-violet-100);
+  --color-cat-violet-200: var(--color-violet-200);
+  --color-cat-violet-300: var(--color-violet-300);
+  --color-cat-violet-400: var(--color-violet-400);
+  --color-cat-violet-500: var(--color-violet-500);
+  --color-cat-violet-600: var(--color-violet-600);
+  --color-cat-violet-700: var(--color-violet-700);
+  --color-cat-violet-800: var(--color-violet-800);
+  --color-cat-violet-900: var(--color-violet-900);
+  --color-cat-violet-950: var(--color-violet-950);
+  --color-cat-cyan-50: var(--color-cyan-50);
+  --color-cat-cyan-100: var(--color-cyan-100);
+  --color-cat-cyan-200: var(--color-cyan-200);
+  --color-cat-cyan-300: var(--color-cyan-300);
+  --color-cat-cyan-400: var(--color-cyan-400);
+  --color-cat-cyan-500: var(--color-cyan-500);
+  --color-cat-cyan-600: var(--color-cyan-600);
+  --color-cat-cyan-700: var(--color-cyan-700);
+  --color-cat-cyan-800: var(--color-cyan-800);
+  --color-cat-cyan-900: var(--color-cyan-900);
+  --color-cat-cyan-950: var(--color-cyan-950);
+  --color-cat-indigo-50: var(--color-indigo-50);
+  --color-cat-indigo-100: var(--color-indigo-100);
+  --color-cat-indigo-200: var(--color-indigo-200);
+  --color-cat-indigo-300: var(--color-indigo-300);
+  --color-cat-indigo-400: var(--color-indigo-400);
+  --color-cat-indigo-500: var(--color-indigo-500);
+  --color-cat-indigo-600: var(--color-indigo-600);
+  --color-cat-indigo-700: var(--color-indigo-700);
+  --color-cat-indigo-800: var(--color-indigo-800);
+  --color-cat-indigo-900: var(--color-indigo-900);
+  --color-cat-indigo-950: var(--color-indigo-950);
+  --color-cat-rose-50: var(--color-rose-50);
+  --color-cat-rose-100: var(--color-rose-100);
+  --color-cat-rose-200: var(--color-rose-200);
+  --color-cat-rose-300: var(--color-rose-300);
+  --color-cat-rose-400: var(--color-rose-400);
+  --color-cat-rose-500: var(--color-rose-500);
+  --color-cat-rose-600: var(--color-rose-600);
+  --color-cat-rose-700: var(--color-rose-700);
+  --color-cat-rose-800: var(--color-rose-800);
+  --color-cat-rose-900: var(--color-rose-900);
+  --color-cat-rose-950: var(--color-rose-950);
+  --color-cat-orange-50: var(--color-orange-50);
+  --color-cat-orange-100: var(--color-orange-100);
+  --color-cat-orange-200: var(--color-orange-200);
+  --color-cat-orange-300: var(--color-orange-300);
+  --color-cat-orange-400: var(--color-orange-400);
+  --color-cat-orange-500: var(--color-orange-500);
+  --color-cat-orange-600: var(--color-orange-600);
+  --color-cat-orange-700: var(--color-orange-700);
+  --color-cat-orange-800: var(--color-orange-800);
+  --color-cat-orange-900: var(--color-orange-900);
+  --color-cat-orange-950: var(--color-orange-950);
+  --color-cat-blue-50: var(--color-blue-50);
+  --color-cat-blue-100: var(--color-blue-100);
+  --color-cat-blue-200: var(--color-blue-200);
+  --color-cat-blue-300: var(--color-blue-300);
+  --color-cat-blue-400: var(--color-blue-400);
+  --color-cat-blue-500: var(--color-blue-500);
+  --color-cat-blue-600: var(--color-blue-600);
+  --color-cat-blue-700: var(--color-blue-700);
+  --color-cat-blue-800: var(--color-blue-800);
+  --color-cat-blue-900: var(--color-blue-900);
+  --color-cat-blue-950: var(--color-blue-950);
+  --color-cat-teal-50: var(--color-teal-50);
+  --color-cat-teal-100: var(--color-teal-100);
+  --color-cat-teal-200: var(--color-teal-200);
+  --color-cat-teal-300: var(--color-teal-300);
+  --color-cat-teal-400: var(--color-teal-400);
+  --color-cat-teal-500: var(--color-teal-500);
+  --color-cat-teal-600: var(--color-teal-600);
+  --color-cat-teal-700: var(--color-teal-700);
+  --color-cat-teal-800: var(--color-teal-800);
+  --color-cat-teal-900: var(--color-teal-900);
+  --color-cat-teal-950: var(--color-teal-950);
+  --color-cat-sky-50: var(--color-sky-50);
+  --color-cat-sky-100: var(--color-sky-100);
+  --color-cat-sky-200: var(--color-sky-200);
+  --color-cat-sky-300: var(--color-sky-300);
+  --color-cat-sky-400: var(--color-sky-400);
+  --color-cat-sky-500: var(--color-sky-500);
+  --color-cat-sky-600: var(--color-sky-600);
+  --color-cat-sky-700: var(--color-sky-700);
+  --color-cat-sky-800: var(--color-sky-800);
+  --color-cat-sky-900: var(--color-sky-900);
+  --color-cat-sky-950: var(--color-sky-950);
+  --color-cat-pink-50: var(--color-pink-50);
+  --color-cat-pink-100: var(--color-pink-100);
+  --color-cat-pink-200: var(--color-pink-200);
+  --color-cat-pink-300: var(--color-pink-300);
+  --color-cat-pink-400: var(--color-pink-400);
+  --color-cat-pink-500: var(--color-pink-500);
+  --color-cat-pink-600: var(--color-pink-600);
+  --color-cat-pink-700: var(--color-pink-700);
+  --color-cat-pink-800: var(--color-pink-800);
+  --color-cat-pink-900: var(--color-pink-900);
+  --color-cat-pink-950: var(--color-pink-950);
+
+  /* ------------------------------------------------------------------------
      4. КОЛЬОРИ МАРШРУТІВ — дані (обирає користувач, зберігаються в БД),
         тому живуть у src/theme/routeColors.js, а не тут.
      ------------------------------------------------------------------------ */
@@ -195,6 +409,17 @@
   --color-accent-border: var(--color-teal-300);
   --color-accent-strong: var(--color-teal-400);
   --color-accent-text:   var(--color-teal-700);
+  --color-accent-50: var(--color-teal-50);
+  --color-accent-100: var(--color-teal-100);
+  --color-accent-200: var(--color-teal-200);
+  --color-accent-300: var(--color-teal-300);
+  --color-accent-400: var(--color-teal-400);
+  --color-accent-500: var(--color-teal-500);
+  --color-accent-600: var(--color-teal-600);
+  --color-accent-700: var(--color-teal-700);
+  --color-accent-800: var(--color-teal-800);
+  --color-accent-900: var(--color-teal-900);
+  --color-accent-950: var(--color-teal-950);
 }
 
 /* Маршрути — slate */
@@ -205,6 +430,17 @@
   --color-accent-border: var(--color-slate-300);
   --color-accent-strong: var(--color-slate-400);
   --color-accent-text:   var(--color-slate-700);
+  --color-accent-50: var(--color-slate-50);
+  --color-accent-100: var(--color-slate-100);
+  --color-accent-200: var(--color-slate-200);
+  --color-accent-300: var(--color-slate-300);
+  --color-accent-400: var(--color-slate-400);
+  --color-accent-500: var(--color-slate-500);
+  --color-accent-600: var(--color-slate-600);
+  --color-accent-700: var(--color-slate-700);
+  --color-accent-800: var(--color-slate-800);
+  --color-accent-900: var(--color-slate-900);
+  --color-accent-950: var(--color-slate-950);
 }
 
 /* Режими роботи — amber */
@@ -215,6 +451,17 @@
   --color-accent-border: var(--color-amber-300);
   --color-accent-strong: var(--color-amber-400);
   --color-accent-text:   var(--color-amber-700);
+  --color-accent-50: var(--color-amber-50);
+  --color-accent-100: var(--color-amber-100);
+  --color-accent-200: var(--color-amber-200);
+  --color-accent-300: var(--color-amber-300);
+  --color-accent-400: var(--color-amber-400);
+  --color-accent-500: var(--color-amber-500);
+  --color-accent-600: var(--color-amber-600);
+  --color-accent-700: var(--color-amber-700);
+  --color-accent-800: var(--color-amber-800);
+  --color-accent-900: var(--color-amber-900);
+  --color-accent-950: var(--color-amber-950);
 }
 
 
@@ -236,4 +483,48 @@
   --color-print-border-subtle:  #e2e8f0;
   --color-print-header-bg:      #f1f5f9;
   --color-print-cell-bg:        #f8fafc;
+}
+
+
+/* Транспорт — sky */
+[data-section="vehicles"] {
+  --color-accent:        var(--color-sky-600);
+  --color-accent-hover:  var(--color-sky-700);
+  --color-accent-soft:   var(--color-sky-50);
+  --color-accent-border: var(--color-sky-300);
+  --color-accent-strong: var(--color-sky-400);
+  --color-accent-text:   var(--color-sky-700);
+  --color-accent-50: var(--color-sky-50);
+  --color-accent-100: var(--color-sky-100);
+  --color-accent-200: var(--color-sky-200);
+  --color-accent-300: var(--color-sky-300);
+  --color-accent-400: var(--color-sky-400);
+  --color-accent-500: var(--color-sky-500);
+  --color-accent-600: var(--color-sky-600);
+  --color-accent-700: var(--color-sky-700);
+  --color-accent-800: var(--color-sky-800);
+  --color-accent-900: var(--color-sky-900);
+  --color-accent-950: var(--color-sky-950);
+}
+
+/* Водії та конструктор маршрутів (редактор) — blue */
+[data-section="drivers"],
+[data-section="editor"] {
+  --color-accent:        var(--color-blue-600);
+  --color-accent-hover:  var(--color-blue-700);
+  --color-accent-soft:   var(--color-blue-50);
+  --color-accent-border: var(--color-blue-300);
+  --color-accent-strong: var(--color-blue-400);
+  --color-accent-text:   var(--color-blue-700);
+  --color-accent-50: var(--color-blue-50);
+  --color-accent-100: var(--color-blue-100);
+  --color-accent-200: var(--color-blue-200);
+  --color-accent-300: var(--color-blue-300);
+  --color-accent-400: var(--color-blue-400);
+  --color-accent-500: var(--color-blue-500);
+  --color-accent-600: var(--color-blue-600);
+  --color-accent-700: var(--color-blue-700);
+  --color-accent-800: var(--color-blue-800);
+  --color-accent-900: var(--color-blue-900);
+  --color-accent-950: var(--color-blue-950);
 }

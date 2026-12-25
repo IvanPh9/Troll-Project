@@ -720,41 +720,41 @@ const exportToPdf = async () => {
 </script>
 
 <template>
-  <div class="symbols-page min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-100 p-4 sm:p-6 md:p-10 font-sans text-slate-800">
+  <div class="symbols-page min-h-screen bg-gradient-to-br from-ink-cool-50 via-surface to-ink-cool-100 p-4 sm:p-6 md:p-10 font-sans text-ink-cool-800">
     
     <!-- Шапка сторінки -->
     <header class="max-w-7xl mx-auto mb-8">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-ink-cool-200">
         <div>
           <div class="flex items-center gap-3 mb-2">
             <router-link
               to="/"
-              class="flex items-center justify-center w-10 h-10 rounded-full bg-white border border-slate-200 shadow-sm hover:bg-slate-50 text-slate-700 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              class="flex items-center justify-center w-10 h-10 rounded-full bg-surface border border-ink-cool-200 shadow-sm hover:bg-ink-cool-50 text-ink-cool-700 transition-all hover:scale-105 active:scale-95 cursor-pointer"
               title="На головну"
             >
               <SvgIcon name="arrow-left" class="w-4 h-4" />
             </router-link>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Довідник символів та іконок</h1>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-ink-cool-900 tracking-tight">Довідник символів та іконок</h1>
           </div>
-          <p class="text-slate-500 text-sm">
+          <p class="text-ink-cool-500 text-sm">
             Оберіть необхідні символи за допомогою чекбоксів та натисніть <strong>«Завантажити PDF»</strong> для збереження файлу на пристрій.
           </p>
         </div>
 
         <!-- Кнопка прямого завантаження PDF та лічильник -->
         <div class="flex flex-wrap items-center gap-3">
-          <div class="px-3.5 py-2 bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold rounded-xl">
-            Обрано: <span class="text-blue-600 font-bold">{{ selectedIcons.length }}</span> з {{ iconsDocumentation.length }}
+          <div class="px-3.5 py-2 bg-ink-cool-100 border border-ink-cool-200 text-ink-cool-700 text-xs font-semibold rounded-xl">
+            Обрано: <span class="text-cat-blue-600 font-bold">{{ selectedIcons.length }}</span> з {{ iconsDocumentation.length }}
           </div>
 
           <button
             @click="exportToPdf"
             :disabled="isGeneratingPdf || selectedIcons.length === 0"
-            class="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-400 active:scale-95 text-white text-sm font-bold rounded-xl shadow-md transition-all cursor-pointer"
+            class="flex items-center gap-2 px-5 py-2.5 bg-cat-blue-600 hover:bg-cat-blue-700 disabled:bg-ink-cool-400 active:scale-95 text-on-solid text-sm font-bold rounded-xl shadow-md transition-all cursor-pointer"
             title="Завантажити вибрані символи як файл PDF"
           >
             <SvgIcon name="download" v-if="!isGeneratingPdf" class="w-4 h-4" />
-            <SvgIcon name="spinner" v-else class="animate-spin w-4 h-4 text-white" />
+            <SvgIcon name="spinner" v-else class="animate-spin w-4 h-4 text-on-solid" />
             <span>{{ isGeneratingPdf ? (pdfProgress || 'Генерація...') : 'Завантажити PDF' }}</span>
           </button>
         </div>
@@ -767,27 +767,27 @@ const exportToPdf = async () => {
         <div class="flex flex-wrap items-center gap-3 flex-1">
           <!-- Пошук -->
           <div class="relative flex-1 min-w-[240px] max-w-md">
-            <SvgIcon name="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+            <SvgIcon name="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-cool-400" />
             <input
               v-model="searchQuery"
               type="text"
               placeholder="Пошук за назвою чи описом..."
-              class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/10 focus:border-slate-400 shadow-sm transition"
+              class="w-full pl-10 pr-4 py-2.5 bg-surface border border-ink-cool-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-ink-cool-900/10 focus:border-ink-cool-400 shadow-sm transition"
             />
           </div>
 
           <!-- Швидкі кнопки вибору -->
-          <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-xs">
+          <div class="flex items-center gap-1.5 bg-surface p-1 rounded-xl border border-ink-cool-200 shadow-xs">
             <button
               @click="selectAll"
-              class="px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 rounded-lg transition cursor-pointer"
+              class="px-2.5 py-1.5 text-xs font-semibold text-ink-cool-700 hover:bg-ink-cool-100 rounded-lg transition cursor-pointer"
             >
               Обрати всі ({{ iconsDocumentation.length }})
             </button>
-            <div class="h-4 w-px bg-slate-200"></div>
+            <div class="h-4 w-px bg-ink-cool-200"></div>
             <button
               @click="deselectAll"
-              class="px-2.5 py-1.5 text-xs font-semibold text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer"
+              class="px-2.5 py-1.5 text-xs font-semibold text-ink-cool-500 hover:text-danger-600 hover:bg-danger-50 rounded-lg transition cursor-pointer"
             >
               Зняти вибір
             </button>
@@ -802,8 +802,8 @@ const exportToPdf = async () => {
             @click="selectedCategory = cat"
             :class="[
               selectedCategory === cat
-                ? 'bg-slate-900 text-white shadow-xs font-medium'
-                : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                ? 'bg-ink-cool-900 text-on-solid shadow-xs font-medium'
+                : 'bg-surface text-ink-cool-600 border border-ink-cool-200 hover:bg-ink-cool-50'
             ]"
             class="px-3 py-1.5 rounded-lg text-xs transition cursor-pointer"
           >
@@ -816,11 +816,11 @@ const exportToPdf = async () => {
 
     <!-- Головна таблиця символів (Інтерактивна на екрані) -->
     <main class="max-w-7xl mx-auto">
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="bg-surface rounded-2xl shadow-sm border border-ink-cool-200 overflow-hidden">
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse">
             <thead>
-              <tr class="bg-slate-50/80 border-b border-slate-200 text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <tr class="bg-ink-cool-50/80 border-b border-ink-cool-200 text-xs font-bold text-ink-cool-500 uppercase tracking-wider">
                 
                 <!-- Чекбокс у шапці -->
                 <th class="py-4 px-3 w-10 text-center">
@@ -829,7 +829,7 @@ const exportToPdf = async () => {
                     :checked="isAllFilteredSelected"
                     :indeterminate.prop="isSomeFilteredSelected"
                     @change="toggleSelectAllFiltered"
-                    class="w-4 h-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                    class="w-4 h-4 text-cat-blue-600 rounded border-border-strong focus:ring-cat-blue-500 cursor-pointer"
                     title="Обрати всі відфільтровані"
                   />
                 </th>
@@ -843,13 +843,13 @@ const exportToPdf = async () => {
                 <th class="py-4 px-4 w-36 text-right">Дія</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100 text-sm">
+            <tbody class="divide-y divide-ink-cool-100 text-sm">
               
               <tr 
                 v-for="(item, idx) in filteredIcons" 
                 :key="item.name"
-                :class="selectedIcons.includes(item.name as string) ? 'bg-blue-50/20' : 'opacity-60 bg-slate-50/30'"
-                class="hover:bg-slate-50/80 transition-colors group"
+                :class="selectedIcons.includes(item.name as string) ? 'bg-cat-blue-50/20' : 'opacity-60 bg-ink-cool-50/30'"
+                class="hover:bg-ink-cool-50/80 transition-colors group"
               >
                 <!-- Чекбокс вибору -->
                 <td class="py-4 px-3 text-center">
@@ -857,22 +857,22 @@ const exportToPdf = async () => {
                     type="checkbox"
                     :checked="selectedIcons.includes(item.name as string)"
                     @change="toggleIconSelection(item.name as string)"
-                    class="w-4.5 h-4.5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 cursor-pointer"
+                    class="w-4.5 h-4.5 text-cat-blue-600 rounded border-border-strong focus:ring-cat-blue-500 cursor-pointer"
                   />
                 </td>
 
                 <!-- Номер -->
-                <td class="py-4 px-3 text-center font-mono text-xs text-slate-400">
+                <td class="py-4 px-3 text-center font-mono text-xs text-ink-cool-400">
                   {{ idx + 1 }}
                 </td>
 
                 <!-- Превʼю -->
                 <td class="py-4 px-4">
                   <div class="flex items-center gap-2">
-                    <div class="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-800 shadow-2xs group-hover:scale-105 transition-transform">
+                    <div class="w-9 h-9 rounded-xl bg-ink-cool-100 border border-ink-cool-200 flex items-center justify-center text-ink-cool-800 shadow-2xs group-hover:scale-105 transition-transform">
                       <SvgIcon :name="item.name" class="w-5 h-5" />
                     </div>
-                    <div class="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 hidden sm:flex items-center justify-center text-blue-600">
+                    <div class="w-7 h-7 rounded-lg bg-cat-blue-50 border border-cat-blue-200 hidden sm:flex items-center justify-center text-cat-blue-600">
                       <SvgIcon :name="item.name" class="w-4 h-4" />
                     </div>
                   </div>
@@ -880,12 +880,12 @@ const exportToPdf = async () => {
 
                 <!-- Назва та тип -->
                 <td class="py-4 px-4">
-                  <div class="font-bold text-slate-900 font-mono text-sm mb-0.5">
+                  <div class="font-bold text-ink-cool-900 font-mono text-sm mb-0.5">
                     {{ item.name }}
                   </div>
-                  <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                  <div class="text-xs text-ink-cool-500 flex items-center gap-1.5">
                     <span 
-                      :class="item.type === 'stroke' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-indigo-50 text-indigo-700 border-indigo-200'"
+                      :class="item.type === 'stroke' ? 'bg-cat-emerald-50 text-cat-emerald-700 border-cat-emerald-200' : 'bg-cat-indigo-50 text-cat-indigo-700 border-cat-indigo-200'"
                       class="px-1.5 py-0.5 rounded text-[10px] font-semibold border"
                     >
                       {{ item.type === 'stroke' ? 'Stroke' : 'Fill' }}
@@ -895,19 +895,19 @@ const exportToPdf = async () => {
 
                 <!-- Категорія -->
                 <td class="py-4 px-4">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium bg-ink-cool-100 text-ink-cool-700">
                     {{ item.category }}
                   </span>
                 </td>
 
                 <!-- Опис -->
-                <td class="py-4 px-4 text-slate-700 font-medium">
-                  <div class="text-slate-900 font-semibold text-xs mb-0.5">{{ item.title }}</div>
-                  <div class="text-xs leading-relaxed text-slate-600">{{ item.description }}</div>
+                <td class="py-4 px-4 text-ink-cool-700 font-medium">
+                  <div class="text-ink-cool-900 font-semibold text-xs mb-0.5">{{ item.title }}</div>
+                  <div class="text-xs leading-relaxed text-ink-cool-600">{{ item.description }}</div>
                 </td>
 
                 <!-- Де використовується -->
-                <td class="py-4 px-4 text-xs text-slate-500">
+                <td class="py-4 px-4 text-xs text-ink-cool-500">
                   {{ item.usageContext }}
                 </td>
 
@@ -917,8 +917,8 @@ const exportToPdf = async () => {
                     @click.stop="copySnippet(item.name as string)"
                     class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition cursor-pointer shadow-2xs"
                     :class="copiedName === item.name 
-                      ? 'bg-emerald-500 text-white border-emerald-600' 
-                      : 'bg-white hover:bg-slate-100 text-slate-700 border-slate-200'"
+                      ? 'bg-cat-emerald-500 text-on-solid border-cat-emerald-600' 
+                      : 'bg-surface hover:bg-ink-cool-100 text-ink-cool-700 border-ink-cool-200'"
                     title="Скопіювати Vue компонент"
                   >
                     <span>{{ copiedName === item.name ? 'Скопійовано!' : 'Код' }}</span>
@@ -927,7 +927,7 @@ const exportToPdf = async () => {
               </tr>
 
               <tr v-if="filteredIcons.length === 0">
-                <td colspan="8" class="py-12 text-center text-slate-400">
+                <td colspan="8" class="py-12 text-center text-ink-cool-400">
                   Символів за запитом «{{ searchQuery }}» не знайдено
                 </td>
               </tr>
@@ -940,12 +940,12 @@ const exportToPdf = async () => {
     <!-- МОДАЛЬНЕ ВІКНО / КОНТЕЙНЕР ДЛЯ РЕНДЕРИНГУ ЧИСТОГО A4 PDF ДОКУМЕНТА -->
     <div 
       v-if="isGeneratingPdf"
-      class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-[99999] flex flex-col items-center justify-center p-4"
+      class="fixed inset-0 bg-ink-cool-900/80 backdrop-blur-sm z-[99999] flex flex-col items-center justify-center p-4"
     >
-      <div class="bg-white p-6 rounded-2xl shadow-2xl text-center max-w-sm w-full">
-        <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-blue-600 border-t-transparent mb-3"></div>
-        <h3 class="text-lg font-bold text-slate-900 mb-1">Генерація PDF файлу</h3>
-        <p class="text-sm text-slate-500">{{ pdfProgress || 'Будь ласка, зачекайте...' }}</p>
+      <div class="bg-surface p-6 rounded-2xl shadow-2xl text-center max-w-sm w-full">
+        <div class="inline-block animate-spin rounded-full h-10 w-10 border-4 border-cat-blue-600 border-t-transparent mb-3"></div>
+        <h3 class="text-lg font-bold text-ink-cool-900 mb-1">Генерація PDF файлу</h3>
+        <p class="text-sm text-ink-cool-500">{{ pdfProgress || 'Будь ласка, зачекайте...' }}</p>
       </div>
 
       <!-- Внутрішній рендер сторінок для захоплення html2canvas (видимий під час генерації у фіксованому контейнері) -->

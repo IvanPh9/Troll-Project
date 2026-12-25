@@ -230,6 +230,7 @@ async function handleSubmit() {
 
 <template>
   <Teleport to="body">
+    <div data-section="stops" class="contents">
     <Transition
       enter-active-class="transition ease-out duration-200"
       enter-from-class="opacity-0"
@@ -240,26 +241,26 @@ async function handleSubmit() {
     >
       <div
         v-if="isOpen"
-        class="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs"
+        class="fixed inset-0 z-[260] flex items-center justify-center p-4 bg-ink-black/45 backdrop-blur-xs"
         @click.self="emit('close')"
       >
-        <div class="bg-white rounded-3xl w-full max-w-lg max-h-[92vh] overflow-hidden shadow-2xl border border-gray-200 flex flex-col">
+        <div class="bg-surface rounded-3xl w-full max-w-lg max-h-[92vh] overflow-hidden shadow-2xl border border-border flex flex-col">
           <!-- Header -->
-          <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 bg-white">
+          <div class="px-6 py-4 border-b border-border-subtle flex items-center justify-between gap-4 shrink-0 bg-surface">
             <div class="flex items-center gap-3.5 min-w-0">
-              <div class="w-11 h-11 rounded-2xl bg-teal-50 text-teal-600 border border-teal-100 flex items-center justify-center shrink-0">
+              <div class="w-11 h-11 rounded-2xl bg-accent-50 text-accent-600 border border-accent-100 flex items-center justify-center shrink-0">
                 <SvgIcon name="map-pin" class="w-5 h-5" />
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="text-lg font-bold text-gray-900">
+                  <h3 class="text-lg font-bold text-text">
                     {{ mode === 'edit' ? 'Конструктор зупинки' : 'Нова зупинка / напрямок' }}
                   </h3>
-                  <span v-if="mode === 'edit' && stopData?.stopId" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-gray-100 text-gray-700">
+                  <span v-if="mode === 'edit' && stopData?.stopId" class="text-[11px] font-mono font-bold px-2 py-0.5 rounded-md bg-surface-hover text-text-body">
                     #{{ stopData.stopId }}
                   </span>
                 </div>
-                <p class="text-xs text-gray-500 truncate">
+                <p class="text-xs text-text-muted truncate">
                   {{ mode === 'edit'
                     ? 'Відредагуйте координати, напрямок або параметри зупинки'
                     : 'Задайте координати, код напрямку та параметри зупинки' }}
@@ -273,7 +274,7 @@ async function handleSubmit() {
                 :href="stopDetailHref"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-600 hover:text-teal-700 hover:border-teal-200 hover:bg-teal-50/50 transition-colors"
+                class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border text-xs font-semibold text-text-secondary hover:text-accent-700 hover:border-accent-200 hover:bg-accent-50/50 transition-colors"
                 title="Відкрити повну сторінку зупинки в базі у новій вкладці"
               >
                 <span>В базі зупинок</span>
@@ -282,7 +283,7 @@ async function handleSubmit() {
               <button
                 type="button"
                 @click="emit('close')"
-                class="text-gray-400 hover:text-gray-700 hover:bg-gray-100 p-2 rounded-full transition-colors cursor-pointer"
+                class="text-text-subtle hover:text-text-body hover:bg-surface-hover p-2 rounded-full transition-colors cursor-pointer"
                 title="Закрити"
               >
                 <SvgIcon name="close" class="w-5 h-5" />
@@ -296,9 +297,9 @@ async function handleSubmit() {
               <!-- Existing sibling directions notice -->
               <div
                 v-if="existingSiblingStops.length > 0"
-                class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs"
+                class="p-3 rounded-2xl bg-ink-cool-50 border border-ink-cool-200/80 text-xs"
               >
-                <div class="font-bold text-slate-700 mb-1.5">
+                <div class="font-bold text-ink-cool-700 mb-1.5">
                   Наявні напрямки для «{{ formName.trim() }}» ({{ existingSiblingStops.length }}):
                 </div>
                 <div class="flex flex-wrap gap-1.5">
@@ -307,39 +308,39 @@ async function handleSubmit() {
                     :key="sib.stopId"
                     class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[11px]"
                     :class="mode === 'edit' && Number(sib.stopId) === Number(stopData?.stopId)
-                      ? 'bg-teal-50 border-teal-300 text-teal-800 font-bold'
-                      : 'bg-white border-gray-200 text-gray-600'"
+                      ? 'bg-accent-50 border-accent-300 text-accent-800 font-bold'
+                      : 'bg-surface border-border text-text-secondary'"
                   >
                     <span class="font-mono font-bold">#{{ sib.stopId }}</span>
                     <span>Н{{ sib.directionCode }}</span>
-                    <span v-if="sib.directionComment" class="text-gray-400 truncate max-w-[120px]">· {{ sib.directionComment }}</span>
+                    <span v-if="sib.directionComment" class="text-text-subtle truncate max-w-[120px]">· {{ sib.directionComment }}</span>
                   </span>
                 </div>
               </div>
 
               <!-- Name -->
               <div class="space-y-1">
-                <label class="text-xs font-bold text-gray-700 pl-1">
-                  Назва станції / зупинки <span class="text-red-500">*</span>
+                <label class="text-xs font-bold text-text-body pl-1">
+                  Назва станції / зупинки <span class="text-danger-500">*</span>
                 </label>
                 <input
                   v-model="formName"
                   type="text"
                   placeholder="Наприклад: Друга прохідна Хімпром"
-                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
-                  :class="validationErrors.name ? 'border-red-400' : 'border-gray-200'"
+                  class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-surface focus:border-accent-500 focus:ring-3 focus:ring-accent-50 transition-all"
+                  :class="validationErrors.name ? 'border-danger-400' : 'border-border'"
                   required
                 />
-                <p v-if="validationErrors.name" class="text-xs text-red-500 pl-1">{{ validationErrors.name }}</p>
+                <p v-if="validationErrors.name" class="text-xs text-danger-500 pl-1">{{ validationErrors.name }}</p>
               </div>
 
               <!-- Type & Platforms -->
               <div class="grid grid-cols-3 gap-3">
                 <div class="col-span-2 space-y-1">
-                  <label class="text-xs font-bold text-gray-700 pl-1">Тип зупинки <span class="text-red-500">*</span></label>
+                  <label class="text-xs font-bold text-text-body pl-1">Тип зупинки <span class="text-danger-500">*</span></label>
                   <select
                     v-model="formType"
-                    class="w-full bg-slate-50 border border-gray-200 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all cursor-pointer"
+                    class="w-full bg-ink-cool-50 border border-border text-text-strong text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-surface focus:border-accent-500 focus:ring-3 focus:ring-accent-50 transition-all cursor-pointer"
                   >
                     <option value="normal">Звичайна</option>
                     <option value="end">Кінцева</option>
@@ -347,56 +348,56 @@ async function handleSubmit() {
                   </select>
                 </div>
                 <div class="col-span-1 space-y-1">
-                  <label class="text-xs font-bold text-gray-700 pl-1" title="Кількість платформ">Платформи</label>
+                  <label class="text-xs font-bold text-text-body pl-1" title="Кількість платформ">Платформи</label>
                   <input
                     v-model.number="formPlatformsCount"
                     type="number"
                     min="1"
-                    class="w-full bg-slate-50 border text-gray-800 text-sm text-center font-bold rounded-xl px-3 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
-                    :class="validationErrors.platformsCount ? 'border-red-400' : 'border-gray-200'"
+                    class="w-full bg-ink-cool-50 border text-text-strong text-sm text-center font-bold rounded-xl px-3 py-2.5 outline-none focus:bg-surface focus:border-accent-500 focus:ring-3 focus:ring-accent-50 transition-all"
+                    :class="validationErrors.platformsCount ? 'border-danger-400' : 'border-border'"
                   />
                 </div>
               </div>
-              <p v-if="validationErrors.platformsCount" class="text-xs text-red-500 pl-1">{{ validationErrors.platformsCount }}</p>
+              <p v-if="validationErrors.platformsCount" class="text-xs text-danger-500 pl-1">{{ validationErrors.platformsCount }}</p>
 
               <!-- Direction Code & Comment -->
               <div class="grid grid-cols-4 gap-3">
                 <div class="col-span-1 space-y-1">
-                  <label class="text-xs font-bold text-gray-700 pl-1" title="Код напрямку">Код <span class="text-red-500">*</span></label>
+                  <label class="text-xs font-bold text-text-body pl-1" title="Код напрямку">Код <span class="text-danger-500">*</span></label>
                   <input
                     v-model.number="formDirectionCode"
                     type="number"
                     min="1"
                     @input="directionCodeManuallyEdited = true"
-                    class="w-full bg-slate-50 border text-gray-800 text-sm text-center font-bold rounded-xl px-2.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
-                    :class="validationErrors.directionCode ? 'border-red-400' : 'border-gray-200'"
+                    class="w-full bg-ink-cool-50 border text-text-strong text-sm text-center font-bold rounded-xl px-2.5 py-2.5 outline-none focus:bg-surface focus:border-accent-500 focus:ring-3 focus:ring-accent-50 transition-all"
+                    :class="validationErrors.directionCode ? 'border-danger-400' : 'border-border'"
                     required
                   />
                 </div>
                 <div class="col-span-3 space-y-1">
-                  <label class="text-xs font-bold text-gray-700 pl-1">Напрямок руху (коментар)</label>
+                  <label class="text-xs font-bold text-text-body pl-1">Напрямок руху (коментар)</label>
                   <input
                     v-model="formDirectionComment"
                     type="text"
                     placeholder="Наприклад: В бік ТОВ ГТВ / У місто"
-                    class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
-                    :class="validationErrors.directionComment ? 'border-red-400' : 'border-gray-200'"
+                    class="w-full bg-ink-cool-50 border text-text-strong text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-surface focus:border-accent-500 focus:ring-3 focus:ring-accent-50 transition-all"
+                    :class="validationErrors.directionComment ? 'border-danger-400' : 'border-border'"
                   />
                 </div>
               </div>
-              <p v-if="validationErrors.directionCode" class="text-xs text-red-500 pl-1">{{ validationErrors.directionCode }}</p>
-              <p v-if="validationErrors.directionComment" class="text-xs text-red-500 pl-1">{{ validationErrors.directionComment }}</p>
+              <p v-if="validationErrors.directionCode" class="text-xs text-danger-500 pl-1">{{ validationErrors.directionCode }}</p>
+              <p v-if="validationErrors.directionComment" class="text-xs text-danger-500 pl-1">{{ validationErrors.directionComment }}</p>
 
               <!-- Coordinates -->
               <div class="space-y-1">
                 <div class="flex items-center justify-between gap-2 pl-1">
-                  <label class="text-xs font-bold text-gray-700">
-                    Координати (широта, довгота) <span class="text-red-500">*</span>
+                  <label class="text-xs font-bold text-text-body">
+                    Координати (широта, довгота) <span class="text-danger-500">*</span>
                   </label>
                   <button
                     type="button"
                     @click="useCenterSumyCoordinates"
-                    class="text-[11px] font-semibold text-gray-500 hover:text-teal-700 underline decoration-dotted cursor-pointer"
+                    class="text-[11px] font-semibold text-text-muted hover:text-accent-700 underline decoration-dotted cursor-pointer"
                   >
                     Центр Сум (тимч.)
                   </button>
@@ -405,60 +406,60 @@ async function handleSubmit() {
                   v-model="formCoordinates"
                   type="text"
                   placeholder="50.9077, 34.7981 або посилання Google Maps..."
-                  class="w-full bg-slate-50 border text-gray-800 text-sm font-mono rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
-                  :class="validationErrors.coordinates ? 'border-red-400' : 'border-gray-200'"
+                  class="w-full bg-ink-cool-50 border text-text-strong text-sm font-mono rounded-xl px-3.5 py-2.5 outline-none focus:bg-surface focus:border-accent-500 focus:ring-3 focus:ring-accent-50 transition-all"
+                  :class="validationErrors.coordinates ? 'border-danger-400' : 'border-border'"
                 />
-                <p v-if="validationErrors.coordinates" class="text-xs text-red-500 pl-1">{{ validationErrors.coordinates }}</p>
-                <p v-else-if="isPlaceholderSumyCoords && mode === 'edit'" class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200/80 rounded-lg px-2.5 py-1.5">
+                <p v-if="validationErrors.coordinates" class="text-xs text-danger-500 pl-1">{{ validationErrors.coordinates }}</p>
+                <p v-else-if="isPlaceholderSumyCoords && mode === 'edit'" class="text-[11px] text-warning-700 bg-warning-50 border border-warning-200/80 rounded-lg px-2.5 py-1.5">
                   Зараз стоять типові координати (центр Сум `50.9077, 34.7981`). За потреби вставте точні координати з Google Maps.
                 </p>
               </div>
 
               <!-- Depot Travel Times -->
-              <div v-if="formType !== 'depo' && availableDepots.length > 0" class="space-y-2 p-3 bg-amber-50/50 rounded-2xl border border-amber-200/60">
-                <div class="flex items-center gap-1.5 text-xs font-bold text-amber-800">
-                  <SvgIcon name="clock" class="w-4 h-4 text-amber-600" />
+              <div v-if="formType !== 'depo' && availableDepots.length > 0" class="space-y-2 p-3 bg-warning-50/50 rounded-2xl border border-warning-200/60">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-warning-800">
+                  <SvgIcon name="clock" class="w-4 h-4 text-warning-600" />
                   <span>Час добирання з депо (хв)</span>
                 </div>
                 <div class="space-y-1.5">
                   <div
                     v-for="depo in availableDepots"
                     :key="depo.stopId"
-                    class="flex items-center justify-between gap-2 bg-white px-2.5 py-2 rounded-xl border border-amber-100"
+                    class="flex items-center justify-between gap-2 bg-surface px-2.5 py-2 rounded-xl border border-warning-100"
                   >
-                    <span class="text-xs font-semibold text-gray-700 truncate" :title="depo.name">{{ depo.name }}</span>
+                    <span class="text-xs font-semibold text-text-body truncate" :title="depo.name">{{ depo.name }}</span>
                     <div class="flex items-center gap-1 shrink-0">
                       <input
                         v-model.number="formDepotTravelTimes[depo.stopId]"
                         type="number"
                         min="0"
                         placeholder="хв"
-                        class="w-16 bg-slate-50 border border-gray-200 text-gray-800 text-xs text-center font-bold rounded-lg px-2 py-1 outline-none focus:bg-white focus:border-teal-500"
+                        class="w-16 bg-ink-cool-50 border border-border text-text-strong text-xs text-center font-bold rounded-lg px-2 py-1 outline-none focus:bg-surface focus:border-accent-500"
                       />
-                      <span class="text-[11px] text-gray-400 font-medium">хв</span>
+                      <span class="text-[11px] text-text-subtle font-medium">хв</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <p v-if="submitError" class="text-xs text-red-600 font-medium bg-red-50 border border-red-200 rounded-xl px-3 py-2">
+              <p v-if="submitError" class="text-xs text-danger-600 font-medium bg-danger-50 border border-danger-200 rounded-xl px-3 py-2">
                 {{ submitError }}
               </p>
             </div>
 
             <!-- Footer -->
-            <div class="pt-4 border-t border-gray-100 flex items-center justify-end gap-2.5">
+            <div class="pt-4 border-t border-border-subtle flex items-center justify-end gap-2.5">
               <button
                 type="button"
                 @click="emit('close')"
-                class="px-5 py-2.5 rounded-xl text-gray-600 bg-gray-100 hover:bg-gray-200 font-semibold text-sm transition-colors cursor-pointer"
+                class="px-5 py-2.5 rounded-xl text-text-secondary bg-surface-hover hover:bg-surface-pressed font-semibold text-sm transition-colors cursor-pointer"
               >
                 Скасувати
               </button>
               <button
                 type="submit"
                 :disabled="isSubmitting"
-                class="px-6 py-2.5 rounded-xl text-white bg-teal-600 hover:bg-teal-700 disabled:opacity-60 font-semibold text-sm shadow-sm transition-colors cursor-pointer"
+                class="px-6 py-2.5 rounded-xl text-on-solid bg-accent-600 hover:bg-accent-700 disabled:opacity-60 font-semibold text-sm shadow-sm transition-colors cursor-pointer"
               >
                 {{ isSubmitting ? 'Збереження...' : (mode === 'edit' ? 'Зберегти зміни' : 'Створити та прив’язати') }}
               </button>
@@ -467,5 +468,6 @@ async function handleSubmit() {
         </div>
       </div>
     </Transition>
+    </div>
   </Teleport>
 </template>

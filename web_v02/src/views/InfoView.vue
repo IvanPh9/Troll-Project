@@ -112,7 +112,14 @@ const route = useRoute()
 const isBaseRoute = computed(() => route.path === '/base' || route.path === '/base/')
 const isMapRoute = computed(() => route.path.startsWith('/base/stops'))
 // Розділ поточної сторінки → data-section: з нього tokens.css бере акцентні кольори
-const currentSection = computed(() => navLinks.find(link => route.path.startsWith(link.path))?.section)
+// Розділи без вкладки в навігації (відкриваються з головної) — свої акценти теж
+const extraSections = [
+  { path: '/base/vehicle', section: 'vehicles' },
+  { path: '/base/drivers', section: 'drivers' }
+]
+const currentSection = computed(() =>
+  [...navLinks, ...extraSections].find(link => route.path.startsWith(link.path))?.section
+)
 const isDriversPage = computed(() => route.path.startsWith('/base/drivers'))
 const isVehiclesPage = computed(() => route.path.startsWith('/base/vehicle'))
 const isConstructorRoute = computed(() => route.path.startsWith('/base/route/create') || route.name === 'route-detail' || (route.path.startsWith('/base/route/') && route.path !== '/base/route'))

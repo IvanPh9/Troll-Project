@@ -3978,14 +3978,15 @@ const hierarchicalBranches = computed(() => {
 </script>
 
 <template>
-  <div class="fixed inset-0 z-50 flex overflow-hidden"
-       :class="isViewMode ? 'bg-white' : 'bg-editor-canvas'"
+  <!-- data-section="editor": у конструктора свій синій акцент (tokens.css) -->
+  <div data-section="editor" class="fixed inset-0 z-50 flex overflow-hidden"
+       :class="isViewMode ? 'bg-surface' : 'bg-editor-canvas'"
        style="font-family:'Inter',sans-serif;">
 
     <!-- ════════════════════════════════════════
          CANVAS AREA
     ════════════════════════════════════════ -->
-    <div class="flex-1 relative overflow-hidden bg-white">
+    <div class="flex-1 relative overflow-hidden bg-surface">
 
       <!-- Creation Wizard (when creating a new route) -->
       <RouteCreateWizard
@@ -3995,11 +3996,11 @@ const hierarchicalBranches = computed(() => {
       />
 
       <!-- Empty canvas backdrop while wizard is open -->
-      <div v-if="showCreateWizard" class="absolute inset-0 z-40 bg-slate-50 flex items-center justify-center pointer-events-none">
+      <div v-if="showCreateWizard" class="absolute inset-0 z-40 bg-ink-cool-50 flex items-center justify-center pointer-events-none">
         <svg class="w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="wizard-empty-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="color-mix(in srgb, var(--color-black) 12%, transparent)" stroke-width="1"/>
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="color-mix(in srgb, var(--color-ink-black) 12%, transparent)" stroke-width="1"/>
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#wizard-empty-grid)"/>
@@ -4117,17 +4118,17 @@ const hierarchicalBranches = computed(() => {
         leave-to-class="opacity-0"
       >
         <div v-if="isRotatingAnim"
-             class="absolute inset-0 z-40 flex items-center justify-center bg-white/25 backdrop-blur-md pointer-events-none select-none">
-          <div class="bg-white/95 border border-gray-200/90 shadow-2xl rounded-3xl px-8 py-6 flex flex-col items-center gap-4">
+             class="absolute inset-0 z-40 flex items-center justify-center bg-surface/25 backdrop-blur-md pointer-events-none select-none">
+          <div class="bg-surface/95 border border-border/90 shadow-2xl rounded-3xl px-8 py-6 flex flex-col items-center gap-4">
             <div class="my-1.5">
-              <div class="w-14 h-14 rounded-xl flex items-center justify-center text-white shadow-lg diamond-rotate-once-180"
+              <div class="w-14 h-14 rounded-xl flex items-center justify-center text-on-solid shadow-lg diamond-rotate-once-180"
                    :style="{ backgroundColor: routeColor }">
                 <SvgIcon name="rotate-180" class="w-7 h-7 -rotate-45" stroke-width="2.2" />
               </div>
             </div>
             <div class="text-center">
-              <div class="text-sm font-bold text-gray-900">Розворот схеми на 180°</div>
-              <div class="text-xs font-medium text-gray-500 mt-0.5">Зміна сторін напрямків маршруту...</div>
+              <div class="text-sm font-bold text-text">Розворот схеми на 180°</div>
+              <div class="text-xs font-medium text-text-muted mt-0.5">Зміна сторін напрямків маршруту...</div>
             </div>
           </div>
         </div>
@@ -4135,51 +4136,53 @@ const hierarchicalBranches = computed(() => {
 
       <!-- Branch Config Modal -->
       <Teleport to="body">
-        <div v-if="activeBranchToConfig" class="fixed inset-0 z-[150] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm" @click="activeBranchToConfig = null">
-          <div class="bg-white rounded-2xl shadow-xl w-96 p-6 border border-gray-100 flex flex-col gap-4" @click.stop>
+        <div data-section="editor" class="contents">
+        <div v-if="activeBranchToConfig" class="fixed inset-0 z-[150] flex items-center justify-center bg-ink-900/40 backdrop-blur-sm" @click="activeBranchToConfig = null">
+          <div class="bg-surface rounded-2xl shadow-xl w-96 p-6 border border-border-subtle flex flex-col gap-4" @click.stop>
             <div class="text-center">
-              <SvgIcon name="question-circle" class="w-10 h-10 text-blue-600 fill-current mx-auto mb-2 drop-shadow-sm" />
-              <h3 class="text-base font-bold text-gray-900">Основна ділянка перед з'єднанням</h3>
-              <p class="text-xs text-gray-500 mt-1">Оберіть, що робити з основною ділянкою усередині цього з'єднання:</p>
+              <SvgIcon name="question-circle" class="w-10 h-10 text-accent-600 fill-current mx-auto mb-2 drop-shadow-sm" />
+              <h3 class="text-base font-bold text-text">Основна ділянка перед з'єднанням</h3>
+              <p class="text-xs text-text-muted mt-1">Оберіть, що робити з основною ділянкою усередині цього з'єднання:</p>
             </div>
             
             <div class="flex flex-col gap-2.5">
               <button @click="configNormalMerge"
-                      class="flex items-start gap-3 p-3 rounded-xl border-2 border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 text-left transition group">
-                <div class="w-8 h-8 rounded-lg bg-gray-100 group-hover:bg-blue-100 flex items-center justify-center text-gray-600 group-hover:text-blue-600 shrink-0 mt-0.5">
+                      class="flex items-start gap-3 p-3 rounded-xl border-2 border-border-subtle hover:border-accent-200 hover:bg-accent-50/30 text-left transition group">
+                <div class="w-8 h-8 rounded-lg bg-surface-hover group-hover:bg-accent-100 flex items-center justify-center text-text-secondary group-hover:text-accent-600 shrink-0 mt-0.5">
                   <SvgIcon name="ban" class="w-4 h-4" />
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-gray-800 group-hover:text-blue-700">Нічого не робити (залишити порожньою)</div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">Пряма ділянка без додавання нових зупинок і пілів</div>
+                  <div class="text-xs font-bold text-text-strong group-hover:text-accent-700">Нічого не робити (залишити порожньою)</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">Пряма ділянка без додавання нових зупинок і пілів</div>
                 </div>
               </button>
 
               <button @click="configAddMainLoopSegment"
-                      class="flex items-start gap-3 p-3 rounded-xl border-2 border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 text-left transition group">
-                <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center text-blue-600 shrink-0 mt-0.5">
+                      class="flex items-start gap-3 p-3 rounded-xl border-2 border-border-subtle hover:border-accent-200 hover:bg-accent-50/30 text-left transition group">
+                <div class="w-8 h-8 rounded-lg bg-accent-50 flex items-center justify-center text-accent-600 shrink-0 mt-0.5">
                   <SvgIcon name="plus" class="w-4 h-4" />
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-gray-800 group-hover:text-blue-700">Додати піли (зупинки та контрольні точки)</div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">Відобразити кнопку додавання зупинок і вузлів усередині цієї ділянки</div>
+                  <div class="text-xs font-bold text-text-strong group-hover:text-accent-700">Додати піли (зупинки та контрольні точки)</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">Відобразити кнопку додавання зупинок і вузлів усередині цієї ділянки</div>
                 </div>
               </button>
 
               <button @click="configMakeControlNode"
-                      class="flex items-start gap-3 p-3 rounded-xl border-2 border-gray-100 hover:border-blue-200 hover:bg-blue-50/30 text-left transition group">
-                <div class="w-8 h-8 rounded-lg bg-gray-100 group-hover:bg-blue-100 flex items-center justify-center text-gray-600 group-hover:text-blue-600 shrink-0 mt-0.5">
+                      class="flex items-start gap-3 p-3 rounded-xl border-2 border-border-subtle hover:border-accent-200 hover:bg-accent-50/30 text-left transition group">
+                <div class="w-8 h-8 rounded-lg bg-surface-hover group-hover:bg-accent-100 flex items-center justify-center text-text-secondary group-hover:text-accent-600 shrink-0 mt-0.5">
                   <SvgIcon name="circle" class="w-4 h-4" />
                 </div>
                 <div>
-                  <div class="text-xs font-bold text-gray-800 group-hover:text-blue-700">Зробити точку з'єднання контрольною</div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">Створити окремий контрольний вузол у точці злиття</div>
+                  <div class="text-xs font-bold text-text-strong group-hover:text-accent-700">Зробити точку з'єднання контрольною</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">Створити окремий контрольний вузол у точці злиття</div>
                 </div>
               </button>
             </div>
 
-            <button @click="activeBranchToConfig = null" class="w-full py-2 rounded-xl text-xs font-bold text-gray-500 hover:bg-gray-100 transition">Закрити</button>
+            <button @click="activeBranchToConfig = null" class="w-full py-2 rounded-xl text-xs font-bold text-text-muted hover:bg-surface-hover transition">Закрити</button>
           </div>
+        </div>
         </div>
       </Teleport>
 
@@ -4187,33 +4190,34 @@ const hierarchicalBranches = computed(() => {
            DEVELOPER GRAPH INSPECTOR PANEL (Only in Constructor Mode)
       ════════════════════════════════════════ -->
       <Teleport to="body" v-if="ENABLE_GRAPH_INSPECTOR">
+        <div data-section="editor" class="contents">
         <button v-if="!isViewMode"
                 @click="showGraphInspector = !showGraphInspector"
-                class="fixed bottom-5 left-6 z-[160] flex items-center gap-2 px-3.5 py-2 bg-gray-900/90 hover:bg-gray-900 text-white rounded-full shadow-xl border border-gray-700/60 backdrop-blur-md transition-all hover:scale-105 active:scale-95 text-xs font-mono cursor-pointer select-none">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                class="fixed bottom-5 left-6 z-[160] flex items-center gap-2 px-3.5 py-2 bg-ink-900/90 hover:bg-ink-900 text-on-solid rounded-full shadow-xl border border-ink-700/60 backdrop-blur-md transition-all hover:scale-105 active:scale-95 text-xs font-mono cursor-pointer select-none">
+          <span class="w-2.5 h-2.5 rounded-full bg-cat-emerald-400 animate-pulse"></span>
           <span class="font-bold">🔗 Graph Inspector</span>
-          <span class="bg-gray-800 text-emerald-400 font-bold text-[10px] px-2 py-0.5 rounded-full border border-gray-700 font-sans">{{ developerLinkedList.length }} елементів</span>
+          <span class="bg-ink-800 text-cat-emerald-400 font-bold text-[10px] px-2 py-0.5 rounded-full border border-ink-700 font-sans">{{ developerLinkedList.length }} елементів</span>
         </button>
 
         <div v-if="!isViewMode && showGraphInspector"
-             class="fixed top-4 left-4 bottom-16 z-[160] w-[460px] bg-gray-950/95 text-gray-100 rounded-2xl shadow-2xl border border-gray-800 backdrop-blur-xl flex flex-col overflow-hidden font-mono select-none">
+             class="fixed top-4 left-4 bottom-16 z-[160] w-[460px] bg-ink-950/95 text-ink-100 rounded-2xl shadow-2xl border border-ink-800 backdrop-blur-xl flex flex-col overflow-hidden font-mono select-none">
           
-          <div class="p-3.5 border-b border-gray-800 flex items-center justify-between bg-gray-900/90">
+          <div class="p-3.5 border-b border-ink-800 flex items-center justify-between bg-ink-900/90">
             <div class="flex items-center gap-2">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span class="text-xs font-bold tracking-wider text-emerald-400 uppercase">Зв'язний список (Debug)</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-cat-emerald-400"></span>
+              <span class="text-xs font-bold tracking-wider text-cat-emerald-400 uppercase">Зв'язний список (Debug)</span>
             </div>
             <div class="flex items-center gap-1.5">
-              <button @click="inspectorTab = 'chain'" :class="inspectorTab === 'chain' ? 'bg-blue-600 text-white font-bold' : 'bg-gray-800 text-gray-400 hover:text-white'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Ланцюжок</button>
-              <button @click="inspectorTab = 'branches'" :class="inspectorTab === 'branches' ? 'bg-purple-600 text-white font-bold' : 'bg-gray-800 text-gray-400 hover:text-white'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">🌿 Розгалуження</button>
-              <button @click="inspectorTab = 'nodes'" :class="inspectorTab === 'nodes' ? 'bg-blue-600 text-white font-bold' : 'bg-gray-800 text-gray-400 hover:text-white'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Вузли</button>
-              <button @click="inspectorTab = 'segs'" :class="inspectorTab === 'segs' ? 'bg-blue-600 text-white font-bold' : 'bg-gray-800 text-gray-400 hover:text-white'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Ділянки</button>
-              <button @click="inspectorTab = 'stops'" :class="inspectorTab === 'stops' ? 'bg-blue-600 text-white font-bold' : 'bg-gray-800 text-gray-400 hover:text-white'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Зупинки</button>
-              <button @click="inspectorTab = 'history'" :class="inspectorTab === 'history' ? 'bg-amber-600 text-white font-bold' : 'bg-gray-800 text-gray-400 hover:text-white'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer flex items-center gap-1">
+              <button @click="inspectorTab = 'chain'" :class="inspectorTab === 'chain' ? 'bg-accent-600 text-on-solid font-bold' : 'bg-ink-800 text-text-subtle hover:text-on-solid'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Ланцюжок</button>
+              <button @click="inspectorTab = 'branches'" :class="inspectorTab === 'branches' ? 'bg-cat-purple-600 text-on-solid font-bold' : 'bg-ink-800 text-text-subtle hover:text-on-solid'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">🌿 Розгалуження</button>
+              <button @click="inspectorTab = 'nodes'" :class="inspectorTab === 'nodes' ? 'bg-accent-600 text-on-solid font-bold' : 'bg-ink-800 text-text-subtle hover:text-on-solid'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Вузли</button>
+              <button @click="inspectorTab = 'segs'" :class="inspectorTab === 'segs' ? 'bg-accent-600 text-on-solid font-bold' : 'bg-ink-800 text-text-subtle hover:text-on-solid'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Ділянки</button>
+              <button @click="inspectorTab = 'stops'" :class="inspectorTab === 'stops' ? 'bg-accent-600 text-on-solid font-bold' : 'bg-ink-800 text-text-subtle hover:text-on-solid'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer">Зупинки</button>
+              <button @click="inspectorTab = 'history'" :class="inspectorTab === 'history' ? 'bg-warning-600 text-on-solid font-bold' : 'bg-ink-800 text-text-subtle hover:text-on-solid'" class="px-2 py-1 rounded text-[10px] transition cursor-pointer flex items-center gap-1">
                 <span>📜 Логи</span>
-                <span v-if="undoStack.length > 0" class="px-1 py-0.2 rounded-full bg-amber-900 text-amber-200 text-[8px]">{{ undoStack.length }}</span>
+                <span v-if="undoStack.length > 0" class="px-1 py-0.2 rounded-full bg-warning-900 text-warning-200 text-[8px]">{{ undoStack.length }}</span>
               </button>
-              <button @click="showGraphInspector = false" class="text-gray-400 hover:text-white ml-2 text-sm cursor-pointer p-1">✕</button>
+              <button @click="showGraphInspector = false" class="text-text-subtle hover:text-on-solid ml-2 text-sm cursor-pointer p-1">✕</button>
             </div>
           </div>
 
@@ -4222,51 +4226,51 @@ const hierarchicalBranches = computed(() => {
             
             <!-- TAB 1: CHAIN (Sequential Linked List) -->
             <div v-if="inspectorTab === 'chain'" class="space-y-2">
-              <div class="text-[10px] text-gray-400 mb-1 flex items-center justify-between bg-gray-900/60 p-2 rounded-lg border border-gray-800">
-                <span>Start Node ID: <b class="text-emerald-400">{{ routeGraph.startNodeId }}</b></span>
-                <span>Всього в обході: <b class="text-white">{{ developerLinkedList.length }}</b></span>
+              <div class="text-[10px] text-text-subtle mb-1 flex items-center justify-between bg-ink-900/60 p-2 rounded-lg border border-ink-800">
+                <span>Start Node ID: <b class="text-cat-emerald-400">{{ routeGraph.startNodeId }}</b></span>
+                <span>Всього в обході: <b class="text-on-solid">{{ developerLinkedList.length }}</b></span>
               </div>
 
               <div v-for="(item, idx) in developerLinkedList" :key="'chain-' + idx + '-' + item.id"
                    class="p-2.5 rounded-xl border transition"
-                   :class="item.type === 'node' ? 'bg-gray-900/90 border-blue-900/50 hover:border-blue-500/50' : 'bg-gray-900/40 border-gray-800 hover:border-gray-700'">
+                   :class="item.type === 'node' ? 'bg-ink-900/90 border-accent-900/50 hover:border-accent-500/50' : 'bg-ink-900/40 border-ink-800 hover:border-ink-700'">
                 
                 <!-- NODE ITEM -->
                 <div v-if="item.type === 'node'" class="flex flex-col gap-1">
                   <div class="flex items-center justify-between">
-                    <span class="inline-flex items-center gap-1.5 font-bold text-blue-400">
-                      <span class="w-1.5 h-1.5 rounded-full bg-blue-400"></span>
+                    <span class="inline-flex items-center gap-1.5 font-bold text-accent-400">
+                      <span class="w-1.5 h-1.5 rounded-full bg-accent-400"></span>
                       NODE #{{ item.id }}
                     </span>
-                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-blue-950 text-blue-300 border border-blue-800/60 font-sans font-bold">{{ item.side }}</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-accent-950 text-accent-300 border border-accent-800/60 font-sans font-bold">{{ item.side }}</span>
                   </div>
-                  <div class="text-gray-100 font-semibold pl-3">{{ item.name }}</div>
-                  <div class="text-[10px] text-gray-400 pl-3 flex gap-3 mt-0.5">
-                    <span>nextSegId: <b class="text-amber-400">{{ item.nextSegId ?? 'null' }}</b></span>
-                    <span v-if="item.altSegId">altSegId: <b class="text-purple-400">{{ item.altSegId }}</b></span>
+                  <div class="text-ink-100 font-semibold pl-3">{{ item.name }}</div>
+                  <div class="text-[10px] text-text-subtle pl-3 flex gap-3 mt-0.5">
+                    <span>nextSegId: <b class="text-warning-400">{{ item.nextSegId ?? 'null' }}</b></span>
+                    <span v-if="item.altSegId">altSegId: <b class="text-cat-purple-400">{{ item.altSegId }}</b></span>
                   </div>
 
                   <!-- BRANCH DETAILS UNDER NODE IF ALTSEGID EXISTS -->
-                  <div v-if="item.branchInfo" class="mt-2 p-2 rounded-lg bg-purple-950/60 border border-purple-800/80 space-y-1.5">
-                    <div class="flex items-center justify-between text-purple-300 font-bold text-[10px]">
+                  <div v-if="item.branchInfo" class="mt-2 p-2 rounded-lg bg-cat-purple-950/60 border border-cat-purple-800/80 space-y-1.5">
+                    <div class="flex items-center justify-between text-cat-purple-300 font-bold text-[10px]">
                       <span>🌿 Розгалуження (altSegId: #{{ item.branchInfo.altSegId }})</span>
-                      <span class="text-[9px] bg-purple-900 px-1.5 py-0.5 rounded text-purple-200">targetType: {{ item.branchInfo.targetType }}</span>
+                      <span class="text-[9px] bg-cat-purple-900 px-1.5 py-0.5 rounded text-cat-purple-200">targetType: {{ item.branchInfo.targetType }}</span>
                     </div>
 
                     <!-- Branch Sections & Stops -->
-                    <div v-for="sec in item.branchInfo.sections" :key="'br-sec-' + sec.id" class="pl-2 border-l border-purple-700 space-y-1 text-[10px]">
-                      <div class="text-purple-200 font-semibold">Секція розгалуження #{{ sec.id }} (nextNode: #{{ sec.nextNodeId }})</div>
-                      <div class="pl-2 text-gray-300 space-y-0.5">
-                        <div v-if="sec.stops.length === 0" class="text-gray-500 italic text-[9px]">Порожньо (0 зупинок)</div>
-                        <div v-for="bSt in sec.stops" :key="'bst-' + bSt.id" class="text-[9px] bg-gray-900/90 p-1 rounded border border-gray-800 flex justify-between">
+                    <div v-for="sec in item.branchInfo.sections" :key="'br-sec-' + sec.id" class="pl-2 border-l border-cat-purple-700 space-y-1 text-[10px]">
+                      <div class="text-cat-purple-200 font-semibold">Секція розгалуження #{{ sec.id }} (nextNode: #{{ sec.nextNodeId }})</div>
+                      <div class="pl-2 text-text-disabled space-y-0.5">
+                        <div v-if="sec.stops.length === 0" class="text-text-muted italic text-[9px]">Порожньо (0 зупинок)</div>
+                        <div v-for="bSt in sec.stops" :key="'bst-' + bSt.id" class="text-[9px] bg-ink-900/90 p-1 rounded border border-ink-800 flex justify-between">
                           <span><b>{{ bSt.name }}</b> (ID: {{ bSt.id }})</span>
-                          <span class="text-cyan-400">➔ nextStopId: {{ bSt.nextStopId ?? 'null' }}</span>
+                          <span class="text-cat-cyan-400">➔ nextStopId: {{ bSt.nextStopId ?? 'null' }}</span>
                         </div>
                       </div>
                     </div>
 
                     <!-- Merge Target Completion Description -->
-                    <div class="text-[10px] text-amber-300 font-bold bg-amber-950/40 p-1.5 rounded border border-amber-800/50 mt-1">
+                    <div class="text-[10px] text-warning-300 font-bold bg-warning-950/40 p-1.5 rounded border border-warning-800/50 mt-1">
                       {{ item.branchInfo.finishDescription }}
                     </div>
                   </div>
@@ -4274,28 +4278,28 @@ const hierarchicalBranches = computed(() => {
 
                 <!-- SEGMENT ITEM -->
                 <div v-else class="flex flex-col gap-1.5 pl-2">
-                  <div class="flex items-center justify-between text-emerald-400 font-bold">
+                  <div class="flex items-center justify-between text-cat-emerald-400 font-bold">
                     <span class="inline-flex items-center gap-1.5">
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                      <span class="w-1.5 h-1.5 rounded-full bg-cat-emerald-400"></span>
                       SEGMENT #{{ item.id }}
                     </span>
-                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800/60 font-sans font-bold">nextNode: {{ item.nextNodeId }}</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-cat-emerald-950 text-cat-emerald-300 border border-cat-emerald-800/60 font-sans font-bold">nextNode: {{ item.nextNodeId }}</span>
                   </div>
                   
-                  <div class="text-[10px] text-gray-300 pl-3 flex gap-3">
+                  <div class="text-[10px] text-text-disabled pl-3 flex gap-3">
                     <span>Час: <b>{{ item.travelTime }}хв</b></span>
                     <span>Інтервал: <b>{{ item.interval }}-{{ item.intervalMax }}хв</b></span>
-                    <span>firstStopId: <b class="text-cyan-400">{{ item.firstStopId ?? 'null' }}</b></span>
+                    <span>firstStopId: <b class="text-cat-cyan-400">{{ item.firstStopId ?? 'null' }}</b></span>
                   </div>
 
                   <!-- STOPS LINKED LIST IN SEGMENT -->
-                  <div class="ml-3 pl-2 border-l-2 border-dashed border-gray-700 space-y-1 mt-1">
-                    <div class="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Зупинки ({{ item.stops.length }}):</div>
-                    <div v-if="item.stops.length === 0" class="text-[10px] text-gray-500 italic">Порожньо (0 зупинок)</div>
+                  <div class="ml-3 pl-2 border-l-2 border-dashed border-ink-700 space-y-1 mt-1">
+                    <div class="text-[9px] text-text-subtle font-bold uppercase tracking-wider">Зупинки ({{ item.stops.length }}):</div>
+                    <div v-if="item.stops.length === 0" class="text-[10px] text-text-muted italic">Порожньо (0 зупинок)</div>
                     <div v-for="(st, stIdx) in item.stops" :key="'st-' + st.id"
-                         class="text-[10px] bg-gray-950 p-1.5 rounded border border-gray-800 flex items-center justify-between">
-                      <span class="text-gray-200"><b class="text-gray-500">#{{ stIdx + 1 }}</b> {{ st.name }} <span class="text-gray-500 text-[9px]">(ID: {{ st.id }})</span></span>
-                      <span class="text-[9px] text-cyan-400">➔ nextStopId: {{ st.nextStopId ?? 'null' }}</span>
+                         class="text-[10px] bg-ink-950 p-1.5 rounded border border-ink-800 flex items-center justify-between">
+                      <span class="text-ink-200"><b class="text-text-muted">#{{ stIdx + 1 }}</b> {{ st.name }} <span class="text-text-muted text-[9px]">(ID: {{ st.id }})</span></span>
+                      <span class="text-[9px] text-cat-cyan-400">➔ nextStopId: {{ st.nextStopId ?? 'null' }}</span>
                     </div>
                   </div>
                 </div>
@@ -4305,41 +4309,41 @@ const hierarchicalBranches = computed(() => {
 
             <!-- TAB: BRANCHES -->
             <div v-else-if="inspectorTab === 'branches'" class="space-y-2">
-              <div v-if="branches.length === 0" class="p-4 text-center text-gray-500 italic">
+              <div v-if="branches.length === 0" class="p-4 text-center text-text-muted italic">
                 Немає активних розгалужень у графі.
               </div>
               <div v-for="br in branches" :key="br.id"
-                   class="p-3 rounded-xl bg-purple-950/40 border border-purple-800/60 space-y-2">
-                <div class="flex items-center justify-between font-bold text-purple-300">
+                   class="p-3 rounded-xl bg-cat-purple-950/40 border border-cat-purple-800/60 space-y-2">
+                <div class="flex items-center justify-between font-bold text-cat-purple-300">
                   <span>{{ br.name }} ({{ br.id }})</span>
                   <div class="flex items-center gap-1.5">
-                    <span class="text-[9px] bg-purple-900/80 text-purple-200 px-2 py-0.5 rounded font-sans font-bold">L{{ branchLevels[br.id] || 1 }}</span>
-                    <span class="text-[9px] bg-purple-900 text-purple-200 px-2 py-0.5 rounded font-sans">targetType: {{ br.targetType }}</span>
+                    <span class="text-[9px] bg-cat-purple-900/80 text-cat-purple-200 px-2 py-0.5 rounded font-sans font-bold">L{{ branchLevels[br.id] || 1 }}</span>
+                    <span class="text-[9px] bg-cat-purple-900 text-cat-purple-200 px-2 py-0.5 rounded font-sans">targetType: {{ br.targetType }}</span>
                   </div>
                 </div>
                 
-                <div class="text-[10px] text-gray-300 space-y-1">
-                  <div>Початковий вузол (startNodeId): <b class="text-blue-400">#{{ br.startNodeId }}</b></div>
-                  <div>Початковий альт-сегмент (altSegId): <b class="text-purple-400">#{{ br.altSegId }}</b></div>
-                  <div v-if="br.targetStopId">Цільова зупинка злиття (targetStopId): <b class="text-cyan-400">#{{ br.targetStopId }}</b></div>
-                  <div v-if="br.targetNodeId">Цільовий вузол злиття (targetNodeId): <b class="text-emerald-400">#{{ br.targetNodeId }}</b></div>
+                <div class="text-[10px] text-text-disabled space-y-1">
+                  <div>Початковий вузол (startNodeId): <b class="text-accent-400">#{{ br.startNodeId }}</b></div>
+                  <div>Початковий альт-сегмент (altSegId): <b class="text-cat-purple-400">#{{ br.altSegId }}</b></div>
+                  <div v-if="br.targetStopId">Цільова зупинка злиття (targetStopId): <b class="text-cat-cyan-400">#{{ br.targetStopId }}</b></div>
+                  <div v-if="br.targetNodeId">Цільовий вузол злиття (targetNodeId): <b class="text-cat-emerald-400">#{{ br.targetNodeId }}</b></div>
                 </div>
 
                 <!-- Sections -->
                 <div class="space-y-1.5 pt-1">
-                  <div class="text-[9px] uppercase tracking-wider text-purple-400 font-bold">Секції розгалуження ({{ br.sections.length }}):</div>
+                  <div class="text-[9px] uppercase tracking-wider text-cat-purple-400 font-bold">Секції розгалуження ({{ br.sections.length }}):</div>
                   <div v-for="(sec, sIdx) in br.sections" :key="'bsec-' + sIdx"
-                       class="p-2 rounded bg-gray-900 border border-gray-800 space-y-1">
-                    <div class="flex justify-between text-gray-200 font-bold">
+                       class="p-2 rounded bg-ink-900 border border-ink-800 space-y-1">
+                    <div class="flex justify-between text-ink-200 font-bold">
                       <span>Секція #{{ sec.id }}</span>
-                      <span class="text-cyan-400 text-[9px]">firstStopId: {{ sec.firstStopId ?? 'null' }}</span>
+                      <span class="text-cat-cyan-400 text-[9px]">firstStopId: {{ sec.firstStopId ?? 'null' }}</span>
                     </div>
-                    <div class="text-[9px] text-gray-400">
+                    <div class="text-[9px] text-text-subtle">
                       Зупинок: {{ sec.stops?.length || 0 }}
                     </div>
-                    <div v-for="st in sec.stops" :key="'bst-' + st.id" class="text-[9px] bg-gray-950 p-1 rounded flex justify-between border border-gray-800">
+                    <div v-for="st in sec.stops" :key="'bst-' + st.id" class="text-[9px] bg-ink-950 p-1 rounded flex justify-between border border-ink-800">
                       <span>{{ st.name }} (ID: {{ st.id }})</span>
-                      <span class="text-cyan-400">➔ nextStopId: {{ st.nextStopId ?? 'null' }}</span>
+                      <span class="text-cat-cyan-400">➔ nextStopId: {{ st.nextStopId ?? 'null' }}</span>
                     </div>
                   </div>
                 </div>
@@ -4349,15 +4353,15 @@ const hierarchicalBranches = computed(() => {
             <!-- TAB 2: RAW NODES -->
             <div v-else-if="inspectorTab === 'nodes'" class="space-y-1.5">
               <div v-for="(node, nId) in routeGraph.nodes" :key="'raw-n-' + nId"
-                   class="p-2 rounded-lg bg-gray-900 border border-gray-800 flex flex-col gap-1">
-                <div class="flex justify-between items-center text-blue-400 font-bold">
+                   class="p-2 rounded-lg bg-ink-900 border border-ink-800 flex flex-col gap-1">
+                <div class="flex justify-between items-center text-accent-400 font-bold">
                   <span>Node #{{ nId }} ({{ node.name }})</span>
-                  <span class="text-[9px] text-gray-400 bg-gray-800 px-1.5 py-0.5 rounded">{{ node.side || 'terminus' }}</span>
+                  <span class="text-[9px] text-text-subtle bg-ink-800 px-1.5 py-0.5 rounded">{{ node.side || 'terminus' }}</span>
                 </div>
-                <div class="text-[10px] text-gray-400 flex flex-wrap gap-x-3 gap-y-0.5">
+                <div class="text-[10px] text-text-subtle flex flex-wrap gap-x-3 gap-y-0.5">
                   <span>isTerminus: <b>{{ !!node.isTerminus }}</b></span>
-                  <span>nextSegId: <b class="text-amber-400">{{ node.nextSegId ?? 'null' }}</b></span>
-                  <span>altSegId: <b class="text-purple-400">{{ node.altSegId ?? 'null' }}</b></span>
+                  <span>nextSegId: <b class="text-warning-400">{{ node.nextSegId ?? 'null' }}</b></span>
+                  <span>altSegId: <b class="text-cat-purple-400">{{ node.altSegId ?? 'null' }}</b></span>
                 </div>
               </div>
             </div>
@@ -4365,14 +4369,14 @@ const hierarchicalBranches = computed(() => {
             <!-- TAB 3: RAW SEGMENTS -->
             <div v-else-if="inspectorTab === 'segs'" class="space-y-1.5">
               <div v-for="(seg, sId) in routeGraph.segments" :key="'raw-s-' + sId"
-                   class="p-2 rounded-lg bg-gray-900 border border-gray-800 flex flex-col gap-1">
-                <div class="flex justify-between items-center text-emerald-400 font-bold">
+                   class="p-2 rounded-lg bg-ink-900 border border-ink-800 flex flex-col gap-1">
+                <div class="flex justify-between items-center text-cat-emerald-400 font-bold">
                   <span>Segment #{{ sId }}</span>
-                  <span class="text-[9px] text-gray-400 bg-gray-800 px-1.5 py-0.5 rounded">side: {{ seg.side || 'main' }}</span>
+                  <span class="text-[9px] text-text-subtle bg-ink-800 px-1.5 py-0.5 rounded">side: {{ seg.side || 'main' }}</span>
                 </div>
-                <div class="text-[10px] text-gray-400 flex flex-wrap gap-x-3 gap-y-0.5">
-                  <span>nextNodeId: <b class="text-blue-400">{{ seg.nextNodeId }}</b></span>
-                  <span>firstStopId: <b class="text-cyan-400">{{ seg.firstStopId ?? 'null' }}</b></span>
+                <div class="text-[10px] text-text-subtle flex flex-wrap gap-x-3 gap-y-0.5">
+                  <span>nextNodeId: <b class="text-accent-400">{{ seg.nextNodeId }}</b></span>
+                  <span>firstStopId: <b class="text-cat-cyan-400">{{ seg.firstStopId ?? 'null' }}</b></span>
                   <span>travelTime: <b>{{ seg.travelTime }}</b></span>
                 </div>
               </div>
@@ -4380,78 +4384,79 @@ const hierarchicalBranches = computed(() => {
 
             <!-- TAB 4: RAW STOPS -->
             <div v-else-if="inspectorTab === 'stops'" class="space-y-1.5">
-              <div v-if="Object.keys(routeGraph.stops).length === 0" class="p-4 text-center text-gray-500 italic">
+              <div v-if="Object.keys(routeGraph.stops).length === 0" class="p-4 text-center text-text-muted italic">
                 Немає збережених зупинок у графі.
               </div>
               <div v-for="(stop, stId) in routeGraph.stops" :key="'raw-st-' + stId"
-                   class="p-2 rounded-lg bg-gray-900 border border-gray-800 flex items-center justify-between">
+                   class="p-2 rounded-lg bg-ink-900 border border-ink-800 flex items-center justify-between">
                 <div>
-                  <span class="text-gray-200 font-bold">Stop #{{ stId }}</span>
-                  <span class="text-gray-400 ml-2">{{ stop.name }}</span>
+                  <span class="text-ink-200 font-bold">Stop #{{ stId }}</span>
+                  <span class="text-text-subtle ml-2">{{ stop.name }}</span>
                 </div>
-                <span class="text-[10px] text-cyan-400">nextStopId: {{ stop.nextStopId ?? 'null' }}</span>
+                <span class="text-[10px] text-cat-cyan-400">nextStopId: {{ stop.nextStopId ?? 'null' }}</span>
               </div>
             </div>
 
             <!-- TAB 5: HISTORY & LOGS -->
             <div v-else-if="inspectorTab === 'history'" class="space-y-2">
-              <div class="flex items-center justify-between bg-gray-900/80 p-2.5 rounded-xl border border-gray-800 gap-2">
+              <div class="flex items-center justify-between bg-ink-900/80 p-2.5 rounded-xl border border-ink-800 gap-2">
                 <div class="flex items-center gap-1.5">
                   <button @click="performUndo" :disabled="!canUndo"
-                          class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
+                          class="px-2.5 py-1 rounded bg-warning-600 hover:bg-warning-500 disabled:opacity-40 disabled:cursor-not-allowed text-on-solid font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
                     <SvgIcon name="undo" class="w-3 h-3" />
                     <span>Undo (Ctrl+Z)</span>
                   </button>
                   <button @click="performRedo" :disabled="!canRedo"
-                          class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
+                          class="px-2.5 py-1 rounded bg-cat-emerald-600 hover:bg-cat-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-on-solid font-bold text-[10px] flex items-center gap-1 transition cursor-pointer">
                     <SvgIcon name="redo" class="w-3 h-3" />
                     <span>Redo (Ctrl+Y)</span>
                   </button>
                 </div>
                 <button @click="clearHistory"
-                        class="text-[9px] text-gray-400 hover:text-red-400 transition cursor-pointer">
+                        class="text-[9px] text-text-subtle hover:text-danger-400 transition cursor-pointer">
                   Очистити
                 </button>
               </div>
 
-              <div class="text-[10px] text-gray-400 flex items-center justify-between px-1">
-                <span>Стек скасування: <b class="text-amber-400">{{ undoStack.length }}</b></span>
-                <span>Стек повторення: <b class="text-emerald-400">{{ redoStack.length }}</b></span>
-                <span>Всього логів: <b class="text-gray-200">{{ actionLogs.length }}</b></span>
+              <div class="text-[10px] text-text-subtle flex items-center justify-between px-1">
+                <span>Стек скасування: <b class="text-warning-400">{{ undoStack.length }}</b></span>
+                <span>Стек повторення: <b class="text-cat-emerald-400">{{ redoStack.length }}</b></span>
+                <span>Всього логів: <b class="text-ink-200">{{ actionLogs.length }}</b></span>
               </div>
 
-              <div v-if="actionLogs.length === 0" class="p-6 text-center text-gray-500 italic">
+              <div v-if="actionLogs.length === 0" class="p-6 text-center text-text-muted italic">
                 Жодних дій ще не зафіксовано.<br>Виконайте будь-яку дію на схемі для появи логів.
               </div>
 
               <div v-for="log in actionLogs" :key="log.id"
                    class="p-2 rounded-lg border transition"
                    :class="{
-                     'bg-blue-950/30 border-blue-900/60': log.type === 'action',
-                     'bg-amber-950/30 border-amber-900/60': log.type === 'undo',
-                     'bg-emerald-950/30 border-emerald-900/60': log.type === 'redo'
+                     'bg-accent-950/30 border-accent-900/60': log.type === 'action',
+                     'bg-warning-950/30 border-warning-900/60': log.type === 'undo',
+                     'bg-cat-emerald-950/30 border-cat-emerald-900/60': log.type === 'redo'
                    }">
                 <div class="flex items-center justify-between mb-0.5">
                   <div class="flex items-center gap-1.5">
                     <span class="text-[8px] font-bold px-1.5 py-0.2 rounded uppercase"
                           :class="{
-                            'bg-blue-900 text-blue-200': log.type === 'action',
-                            'bg-amber-900 text-amber-200': log.type === 'undo',
-                            'bg-emerald-900 text-emerald-200': log.type === 'redo'
+                            'bg-accent-900 text-accent-200': log.type === 'action',
+                            'bg-warning-900 text-warning-200': log.type === 'undo',
+                            'bg-cat-emerald-900 text-cat-emerald-200': log.type === 'redo'
                           }">
                       {{ log.type }}
                     </span>
-                    <span class="text-gray-200 font-bold">{{ log.action }}</span>
+                    <span class="text-ink-200 font-bold">{{ log.action }}</span>
                   </div>
-                  <span class="text-[9px] text-gray-500">{{ log.time }}</span>
+                  <span class="text-[9px] text-text-muted">{{ log.time }}</span>
                 </div>
-                <div v-if="log.details" class="text-[9px] text-gray-400 font-mono mt-1 bg-black/40 p-1 rounded overflow-x-auto">
+                <div v-if="log.details" class="text-[9px] text-text-subtle font-mono mt-1 bg-ink-black/40 p-1 rounded overflow-x-auto">
                   {{ JSON.stringify(log.details) }}
                 </div>
               </div>
             </div>
 
           </div>
+        </div>
         </div>
       </Teleport>
 
@@ -4465,24 +4470,24 @@ const hierarchicalBranches = computed(() => {
             <!-- Prev route pill: [color circle] ← -->
             <button v-if="prevRoute"
                     @click="switchRoute(prevRoute.id)"
-                    class="h-7 px-2.5 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition flex items-center justify-between gap-2 cursor-pointer"
+                    class="h-7 px-2.5 rounded-full bg-surface border border-border shadow-sm hover:bg-surface-subtle transition flex items-center justify-between gap-2 cursor-pointer"
                     :title="`Попередній маршрут: ${prevRoute.number}`">
               <span class="w-3.5 h-3.5 rounded-full shrink-0" :style="{ backgroundColor: prevRoute.color }"></span>
-              <SvgIcon name="arrow-right" class="w-3.5 h-3 text-gray-800" />
+              <SvgIcon name="arrow-right" class="w-3.5 h-3 text-text-strong" />
             </button>
 
             <!-- Next route pill: → [color circle] -->
             <button v-if="nextRoute"
                     @click="switchRoute(nextRoute.id)"
-                    class="h-7 px-2.5 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 transition flex items-center justify-between gap-2 cursor-pointer"
+                    class="h-7 px-2.5 rounded-full bg-surface border border-border shadow-sm hover:bg-surface-subtle transition flex items-center justify-between gap-2 cursor-pointer"
                     :title="`Наступний маршрут: ${nextRoute.number}`">
-              <SvgIcon name="arrow-right" class="w-3.5 h-3 text-gray-800 rotate-180" />
+              <SvgIcon name="arrow-right" class="w-3.5 h-3 text-text-strong rotate-180" />
               <span class="w-3.5 h-3.5 rounded-full shrink-0" :style="{ backgroundColor: nextRoute.color }"></span>
             </button>
           </div>
 
           <!-- Center: Large Rounded-Square Route Badge -->
-          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-white font-bold shadow-md select-none tracking-tight"
+          <div class="w-16 h-16 rounded-2xl flex items-center justify-center text-on-solid font-bold shadow-md select-none tracking-tight"
                :class="{
                  'text-3xl': ((routeNumber || '1').toString() + (routeLetter || '')).length <= 2,
                  'text-2xl': ((routeNumber || '1').toString() + (routeLetter || '')).length >= 3
@@ -4495,14 +4500,14 @@ const hierarchicalBranches = computed(() => {
           <div class="flex flex-col gap-1.5">
             <!-- Top circular button: Back arrow to routes list -->
             <button @click="router.push('/base/route')"
-                    class="w-7 h-7 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 flex items-center justify-center text-gray-700 transition cursor-pointer"
+                    class="w-7 h-7 rounded-full bg-surface border border-border shadow-sm hover:bg-surface-subtle flex items-center justify-center text-text-body transition cursor-pointer"
                     title="Назад до списку маршрутів">
-              <SvgIcon name="arrow-right" class="w-3.5 h-3 text-gray-700" />
+              <SvgIcon name="arrow-right" class="w-3.5 h-3 text-text-body" />
             </button>
 
             <!-- Bottom circular button: Inward arrows (Fit whole route to view) -->
             <button @click="canvasRef?.resetView(true)"
-                    class="w-7 h-7 rounded-full bg-white border border-gray-200 shadow-sm hover:bg-gray-50 flex items-center justify-center text-gray-700 transition cursor-pointer"
+                    class="w-7 h-7 rounded-full bg-surface border border-border shadow-sm hover:bg-surface-subtle flex items-center justify-center text-text-body transition cursor-pointer"
                     title="Масштаб на перегляд всього маршруту">
               <SvgIcon name="fit-to-screen" class="w-3.5 h-3.5" stroke-width="2.2" />
             </button>
@@ -4511,18 +4516,18 @@ const hierarchicalBranches = computed(() => {
 
         <!-- Time Period Slider & Switcher (View Mode Top-Left) -->
         <div v-if="routePeriods.length > 0"
-             class="bg-white/95 backdrop-blur-xs border border-gray-200 rounded-2xl px-3.5 py-2 shadow-sm flex flex-col gap-1.5 min-w-[210px]">
-          <div class="flex items-center justify-between gap-2 text-xs font-bold text-gray-800">
+             class="bg-surface/95 backdrop-blur-xs border border-border rounded-2xl px-3.5 py-2 shadow-sm flex flex-col gap-1.5 min-w-[210px]">
+          <div class="flex items-center justify-between gap-2 text-xs font-bold text-text-strong">
             <button @click="stepPeriod(-1)"
-                    class="w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 transition cursor-pointer"
+                    class="w-5 h-5 rounded-full hover:bg-surface-hover flex items-center justify-center text-text-muted hover:text-text transition cursor-pointer"
                     title="Попередній часовий проміжок">
               <SvgIcon name="chevron-left" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
-            <span class="tabular-nums tracking-tight font-extrabold text-gray-900">
+            <span class="tabular-nums tracking-tight font-extrabold text-text">
               {{ routePeriods[selectedPeriodIdx]?.period || `${fmtTime(timeStart)} - ${fmtTime(timeEnd)}` }}
             </span>
             <button @click="stepPeriod(1)"
-                    class="w-5 h-5 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-500 hover:text-gray-900 transition cursor-pointer"
+                    class="w-5 h-5 rounded-full hover:bg-surface-hover flex items-center justify-center text-text-muted hover:text-text transition cursor-pointer"
                     title="Наступний часовий проміжок">
               <SvgIcon name="chevron-right" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
@@ -4534,12 +4539,12 @@ const hierarchicalBranches = computed(() => {
                  :step="1"
                  :value="selectedPeriodIdx"
                  @input="e => selectPeriodByIndex(+e.target.value)"
-                 class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-blue-600"
+                 class="w-full h-1.5 bg-surface-pressed rounded-lg appearance-none cursor-pointer accent-blue-600"
                  :style="{ accentColor: routeColor }"
                  title="Перемикання часового проміжку доби" />
-          <div class="flex items-center justify-between text-[10px] font-semibold text-gray-500">
+          <div class="flex items-center justify-between text-[10px] font-semibold text-text-muted">
             <span>Проміжок {{ selectedPeriodIdx + 1 }} з {{ routePeriods.length }}</span>
-            <span class="font-bold text-gray-700">Оборот: {{ currentRouteTravelTime }} хв</span>
+            <span class="font-bold text-text-body">Оборот: {{ currentRouteTravelTime }} хв</span>
           </div>
         </div>
       </div>
@@ -4551,7 +4556,7 @@ const hierarchicalBranches = computed(() => {
         
         <div class="flex items-start gap-3">
           <!-- Large Route Number on Blueprint Background -->
-          <div class="w-[82px] h-[82px] shrink-0 border-2 flex items-center justify-center relative overflow-hidden bg-white"
+          <div class="w-[82px] h-[82px] shrink-0 border-2 flex items-center justify-center relative overflow-hidden bg-surface"
                :style="{
                  borderColor: routeColor,
                  backgroundImage: `linear-gradient(${routeColor}1A 1px, transparent 1px), linear-gradient(90deg, ${routeColor}1A 1px, transparent 1px)`,
@@ -4573,29 +4578,29 @@ const hierarchicalBranches = computed(() => {
             <!-- Row 1: History Pill + Tools Pill -->
             <div class="flex items-center gap-1.5">
               <!-- Pill 1: Undo / Redo -->
-              <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1.5">
+              <div class="inline-flex items-center bg-surface border border-border/90 rounded-full p-1 shadow-sm gap-1.5">
                 <!-- Undo (Ctrl+Z) -->
                 <button @click="performUndo" :disabled="!canUndo"
-                        class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
-                        :class="canUndo ? 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs' : 'border-gray-200/60 text-gray-300 cursor-not-allowed'"
+                        class="w-7 h-7 rounded-full bg-surface border flex items-center justify-center transition-all cursor-pointer"
+                        :class="canUndo ? 'border-border text-text-body hover:bg-surface-subtle shadow-xs' : 'border-border/60 text-text-disabled cursor-not-allowed'"
                         title="Скасувати дію (Ctrl+Z)">
                   <SvgIcon name="undo" class="w-3.5 h-3.5" />
                 </button>
                 <!-- Redo (Ctrl+Y / Ctrl+Shift+Z) -->
                 <button @click="performRedo" :disabled="!canRedo"
-                        class="w-7 h-7 rounded-full bg-white border flex items-center justify-center transition-all cursor-pointer"
-                        :class="canRedo ? 'border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs' : 'border-gray-200/60 text-gray-300 cursor-not-allowed'"
+                        class="w-7 h-7 rounded-full bg-surface border flex items-center justify-center transition-all cursor-pointer"
+                        :class="canRedo ? 'border-border text-text-body hover:bg-surface-subtle shadow-xs' : 'border-border/60 text-text-disabled cursor-not-allowed'"
                         title="Повторити дію (Ctrl+Y / Ctrl+Shift+Z)">
                   <SvgIcon name="redo" class="w-3.5 h-3.5" />
                 </button>
               </div>
 
               <!-- Pill 2: Rotate 180° / Table View / Show-Hide Route Tree -->
-              <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm overflow-hidden">
+              <div class="inline-flex items-center bg-surface border border-border/90 rounded-full p-1 shadow-sm overflow-hidden">
                 <!-- Rotate 180° -->
                 <button @click="handleRotate180"
                         class="w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs shrink-0"
-                        :class="isRotated180 ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
+                        :class="isRotated180 ? 'text-on-solid border-transparent' : 'bg-surface border border-border text-text-body hover:bg-surface-subtle'"
                         :style="isRotated180 ? { backgroundColor: routeColor } : {}"
                         title="Перевернути схему на 180°">
                   <SvgIcon name="rotate-180" class="w-3.5 h-3.5 transition-transform duration-300" :class="{ 'rotate-180': isRotated180 }" />
@@ -4603,7 +4608,7 @@ const hierarchicalBranches = computed(() => {
                 <!-- Table View Toggle Button -->
                 <button @click="isTableViewOpen = !isTableViewOpen"
                         class="w-7 h-7 ml-1.5 rounded-full flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0"
-                        :class="isTableViewOpen ? 'text-white border-transparent' : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'"
+                        :class="isTableViewOpen ? 'text-on-solid border-transparent' : 'bg-surface border border-border text-text-body hover:bg-surface-subtle'"
                         :style="isTableViewOpen ? { backgroundColor: routeColor } : {}"
                         :title="isTableViewOpen ? 'Перейти на схему' : 'Табличний вигляд'">
                   <SvgIcon name="table-view" class="w-3.5 h-3.5" />
@@ -4616,8 +4621,8 @@ const hierarchicalBranches = computed(() => {
                         class="relative h-7 rounded-full flex items-center justify-center overflow-hidden shrink-0 transition-[width,margin,opacity,transform,background-color,border-color,color] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="isTableViewOpen
                           ? (!showTableTree
-                              ? 'w-7 ml-1.5 border text-white border-transparent shadow-xs cursor-pointer opacity-100 scale-100'
-                              : 'w-7 ml-1.5 border bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer opacity-100 scale-100')
+                              ? 'w-7 ml-1.5 border text-on-solid border-transparent shadow-xs cursor-pointer opacity-100 scale-100'
+                              : 'w-7 ml-1.5 border bg-surface border-border text-text-body hover:bg-surface-subtle shadow-xs cursor-pointer opacity-100 scale-100')
                           : 'w-0 ml-0 border-0 opacity-0 scale-50 pointer-events-none'"
                         :style="(isTableViewOpen && !showTableTree) ? { backgroundColor: routeColor } : undefined"
                         :title="showTableTree ? 'Сховати схемку' : 'Показати схемку'">
@@ -4635,7 +4640,7 @@ const hierarchicalBranches = computed(() => {
 
             <!-- Row 2: Persistent Pill Morphing Between Schema Modes and Table Scale -->
             <div class="flex items-center">
-              <div class="inline-flex items-center bg-white border border-gray-200/90 rounded-full p-1 shadow-sm gap-1.5">
+              <div class="inline-flex items-center bg-surface border border-border/90 rounded-full p-1 shadow-sm gap-1.5">
                 <!-- Slot 1: Branch Mode (Diagram) <-> Scale Up `+` (Table View) -->
                 <button type="button"
                         @click="handleModeOrScaleSlot(1)"
@@ -4643,11 +4648,11 @@ const hierarchicalBranches = computed(() => {
                         class="relative w-7 h-7 rounded-full border flex items-center justify-center transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="isTableViewOpen
                           ? (tableScale >= TABLE_SCALE_MAX - 0.001
-                              ? 'bg-white border-gray-200/60 text-gray-300 cursor-not-allowed'
-                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')
+                              ? 'bg-surface border-border/60 text-text-disabled cursor-not-allowed'
+                              : 'bg-surface border-border text-text-body hover:bg-surface-subtle shadow-xs cursor-pointer')
                           : (isBranchMode
-                              ? 'text-white border-transparent shadow-xs cursor-pointer'
-                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')"
+                              ? 'text-on-solid border-transparent shadow-xs cursor-pointer'
+                              : 'bg-surface border-border text-text-body hover:bg-surface-subtle shadow-xs cursor-pointer')"
                         :style="(!isTableViewOpen && isBranchMode) ? { backgroundColor: routeColor } : undefined"
                         :title="isTableViewOpen ? 'Збільшити масштаб таблиці' : 'Режим альтернатив'">
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -4667,11 +4672,11 @@ const hierarchicalBranches = computed(() => {
                         class="relative w-7 h-7 rounded-full border flex items-center justify-center transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                         :class="isTableViewOpen
                           ? (tableScale <= TABLE_SCALE_MIN + 0.001
-                              ? 'bg-white border-gray-200/60 text-gray-300 cursor-not-allowed'
-                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')
+                              ? 'bg-surface border-border/60 text-text-disabled cursor-not-allowed'
+                              : 'bg-surface border-border text-text-body hover:bg-surface-subtle shadow-xs cursor-pointer')
                           : (isChainToggleMode
-                              ? 'text-white border-transparent shadow-xs cursor-pointer'
-                              : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs cursor-pointer')"
+                              ? 'text-on-solid border-transparent shadow-xs cursor-pointer'
+                              : 'bg-surface border-border text-text-body hover:bg-surface-subtle shadow-xs cursor-pointer')"
                         :style="(!isTableViewOpen && isChainToggleMode) ? { backgroundColor: routeColor } : undefined"
                         :title="isTableViewOpen ? 'Зменшити масштаб таблиці' : 'Режим перемикання ділянок (Увімк / Вимк)'">
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -4690,11 +4695,11 @@ const hierarchicalBranches = computed(() => {
                         class="relative h-7 rounded-full border flex items-center justify-center overflow-hidden transition-all duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer"
                         :class="isTableViewOpen
                           ? (tableScalePct !== 100
-                              ? 'w-[50px] border-gray-300 bg-gray-100/90 text-gray-900 hover:bg-gray-200/80 shadow-xs'
-                              : 'w-[50px] border-transparent bg-transparent text-gray-600 hover:bg-gray-50')
+                              ? 'w-[50px] border-border-strong bg-surface-hover/90 text-text hover:bg-surface-pressed/80 shadow-xs'
+                              : 'w-[50px] border-transparent bg-transparent text-text-secondary hover:bg-surface-subtle')
                           : (!isEditable
-                              ? 'w-7 text-white border-transparent shadow-xs'
-                              : 'w-7 bg-white border-gray-200 text-gray-700 hover:bg-gray-50 shadow-xs')"
+                              ? 'w-7 text-on-solid border-transparent shadow-xs'
+                              : 'w-7 bg-surface border-border text-text-body hover:bg-surface-subtle shadow-xs')"
                         :style="(!isTableViewOpen && !isEditable) ? { backgroundColor: routeColor } : undefined"
                         :title="isTableViewOpen ? 'Скинути масштаб на 100%' : 'Приховати/Показати елементи додавання'">
                   <span class="absolute inset-0 flex items-center justify-center transition-all duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -4714,13 +4719,13 @@ const hierarchicalBranches = computed(() => {
 
         <!-- Time Period Scrubber + Slider (smoothly fades out in Table View) -->
         <Transition name="scrubber-fade">
-        <div v-if="!isTableViewOpen" class="bg-white border border-gray-200 rounded-2xl px-3.5 py-2 text-xs font-semibold text-gray-700 shadow-sm min-w-[200px] flex flex-col gap-1.5">
+        <div v-if="!isTableViewOpen" class="bg-surface border border-border rounded-2xl px-3.5 py-2 text-xs font-semibold text-text-body shadow-sm min-w-[200px] flex flex-col gap-1.5">
           <div class="flex items-center justify-between gap-3">
-            <button @click="stepPeriod(-1)" class="text-gray-400 hover:text-blue-600 transition-colors cursor-pointer" title="Попередній часовий проміжок">
+            <button @click="stepPeriod(-1)" class="text-text-subtle hover:text-accent-600 transition-colors cursor-pointer" title="Попередній часовий проміжок">
               <SvgIcon name="chevron-left" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
-            <span class="tabular-nums font-bold tracking-tight text-gray-900">{{ fmtTime(timeStart) }} - {{ fmtTime(timeEnd) }}</span>
-            <button @click="stepPeriod(1)" class="text-gray-400 hover:text-blue-600 transition-colors cursor-pointer" title="Наступний часовий проміжок">
+            <span class="tabular-nums font-bold tracking-tight text-text">{{ fmtTime(timeStart) }} - {{ fmtTime(timeEnd) }}</span>
+            <button @click="stepPeriod(1)" class="text-text-subtle hover:text-accent-600 transition-colors cursor-pointer" title="Наступний часовий проміжок">
               <SvgIcon name="chevron-right" class="w-3.5 h-3.5" stroke-width="2.5" />
             </button>
           </div>
@@ -4731,12 +4736,12 @@ const hierarchicalBranches = computed(() => {
                  :step="1"
                  :value="selectedPeriodIdx"
                  @input="e => selectPeriodByIndex(+e.target.value)"
-                 class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                 class="w-full h-1.5 bg-surface-pressed rounded-lg appearance-none cursor-pointer"
                  :style="{ accentColor: routeColor }"
                  title="Перемикання часового проміжку доби" />
-          <div class="flex items-center justify-between text-[10px] text-gray-400">
+          <div class="flex items-center justify-between text-[10px] text-text-subtle">
             <span>Проміжок {{ selectedPeriodIdx + 1 }}/{{ routePeriods.length }}</span>
-            <span class="font-bold text-gray-700">{{ totalTime }} хв</span>
+            <span class="font-bold text-text-body">{{ totalTime }} хв</span>
           </div>
         </div>
         </Transition>
@@ -4746,14 +4751,14 @@ const hierarchicalBranches = computed(() => {
       <button v-if="!isViewMode"
               @click="isSidebarOpen = !isSidebarOpen"
               :aria-label="isSidebarOpen ? 'Сховати меню' : 'Показати меню'"
-              class="group absolute top-5 right-5 z-[65] h-9 bg-white border border-gray-200 shadow-md rounded-full text-xs font-bold text-gray-700 hover:bg-gray-50 transition-colors duration-200 inline-flex items-center justify-end overflow-hidden select-none cursor-pointer pointer-events-auto">
+              class="group absolute top-5 right-5 z-[65] h-9 bg-surface border border-border shadow-md rounded-full text-xs font-bold text-text-body hover:bg-surface-subtle transition-colors duration-200 inline-flex items-center justify-end overflow-hidden select-none cursor-pointer pointer-events-auto">
         <span class="flex items-center max-w-0 opacity-0 group-hover:max-w-[140px] group-hover:opacity-100 group-focus-visible:max-w-[140px] group-focus-visible:opacity-100 overflow-hidden whitespace-nowrap transition-all duration-300 ease-out">
           <span class="pl-3.5 pr-0.5 leading-none translate-x-2 group-hover:translate-x-0 group-focus-visible:translate-x-0 transition-transform duration-300 ease-out">
             {{ isSidebarOpen ? 'Сховати меню' : 'Показати меню' }}
           </span>
         </span>
         <span class="w-[34px] h-[34px] shrink-0 flex items-center justify-center">
-          <SvgIcon :name="isSidebarOpen ? 'sidebar-toggle' : 'chevron-double-left'" class="w-4 h-4 text-gray-500 group-hover:text-gray-700 transition-colors" />
+          <SvgIcon :name="isSidebarOpen ? 'sidebar-toggle' : 'chevron-double-left'" class="w-4 h-4 text-text-muted group-hover:text-text-body transition-colors" />
         </span>
       </button>
 
@@ -4767,58 +4772,58 @@ const hierarchicalBranches = computed(() => {
                     leave-from-class="transform scale-100 opacity-100 translate-y-0"
                     leave-to-class="transform scale-95 opacity-0 translate-y-2">
           <div v-if="isErrorDetailsOpen"
-               class="w-80 max-h-96 bg-white/95 backdrop-blur-md rounded-2xl shadow-2xl border border-gray-200/90 p-3.5 flex flex-col gap-2.5 overflow-hidden text-xs">
+               class="w-80 max-h-96 bg-surface/95 backdrop-blur-md rounded-2xl shadow-2xl border border-border/90 p-3.5 flex flex-col gap-2.5 overflow-hidden text-xs">
             
-            <div class="flex items-center justify-between pb-2 border-b border-gray-100">
-              <div class="flex items-center gap-2 font-bold text-gray-800">
+            <div class="flex items-center justify-between pb-2 border-b border-border-subtle">
+              <div class="flex items-center gap-2 font-bold text-text-strong">
                 <span>Зауваження та помилки</span>
-                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-hover text-text-secondary">
                   {{ validationIssues.totalCount }}
                 </span>
                 <button @click="showIssuesOnCanvas = !showIssuesOnCanvas"
                         class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer ml-1"
-                        :class="showIssuesOnCanvas ? 'bg-gray-100 text-gray-800 border-gray-300 hover:bg-gray-200' : 'bg-white text-gray-400 border-gray-200 hover:bg-gray-50'"
+                        :class="showIssuesOnCanvas ? 'bg-surface-hover text-text-strong border-border-strong hover:bg-surface-pressed' : 'bg-surface text-text-subtle border-border hover:bg-surface-subtle'"
                         :title="showIssuesOnCanvas ? 'Сховати помилки на схемі' : 'Показати помилки на схемі'">
                   <SvgIcon name="eye" v-if="showIssuesOnCanvas" class="w-3.5 h-3.5" />
                   <SvgIcon name="eye-slash" v-else class="w-3.5 h-3.5" />
                 </button>
               </div>
-              <button @click="isErrorDetailsOpen = false" class="text-gray-400 hover:text-gray-600 p-0.5 rounded cursor-pointer">✕</button>
+              <button @click="isErrorDetailsOpen = false" class="text-text-subtle hover:text-text-secondary p-0.5 rounded cursor-pointer">✕</button>
             </div>
 
             <div v-if="validationIssues.totalCount > 0" class="overflow-y-auto max-h-72 flex flex-col gap-1.5 pr-1">
               <div v-for="err in validationIssues.redErrors" :key="err.id"
-                   class="p-2.5 rounded-xl border bg-red-50/60 border-red-200/70 flex items-start gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-red-500 shrink-0 mt-0.5"></span>
+                   class="p-2.5 rounded-xl border bg-danger-50/60 border-danger-200/70 flex items-start gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-danger-500 shrink-0 mt-0.5"></span>
                 <div class="flex-1 min-w-0">
-                  <div class="font-bold text-gray-800 leading-tight text-xs">{{ err.title }}</div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">{{ err.description }}</div>
+                  <div class="font-bold text-text-strong leading-tight text-xs">{{ err.title }}</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">{{ err.description }}</div>
                 </div>
               </div>
 
               <div v-for="warn in validationIssues.yellowWarnings" :key="warn.id"
-                   class="p-2.5 rounded-xl border bg-amber-50/60 border-amber-200/70 flex items-start gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 mt-0.5"></span>
+                   class="p-2.5 rounded-xl border bg-warning-50/60 border-warning-200/70 flex items-start gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-warning-400 shrink-0 mt-0.5"></span>
                 <div class="flex-1 min-w-0">
-                  <div class="font-bold text-gray-800 leading-tight text-xs">{{ warn.title }}</div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">{{ warn.description }}</div>
+                  <div class="font-bold text-text-strong leading-tight text-xs">{{ warn.title }}</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">{{ warn.description }}</div>
                 </div>
               </div>
 
               <div v-for="conf in validationIssues.conflictWarnings" :key="conf.id"
-                   class="p-2.5 rounded-xl border bg-violet-50/70 border-violet-200/80 flex items-start gap-2.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0 mt-0.5"></span>
+                   class="p-2.5 rounded-xl border bg-cat-violet-50/70 border-cat-violet-200/80 flex items-start gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-cat-violet-500 shrink-0 mt-0.5"></span>
                 <div class="flex-1 min-w-0">
-                  <div class="font-bold text-gray-800 leading-tight text-xs">{{ conf.title }}</div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">{{ conf.description }}</div>
+                  <div class="font-bold text-text-strong leading-tight text-xs">{{ conf.title }}</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">{{ conf.description }}</div>
                 </div>
               </div>
             </div>
 
-            <div v-else class="py-4 px-2 text-center flex flex-col items-center gap-1.5 text-gray-500">
-              <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-xs">✓</div>
-              <p class="font-bold text-gray-800 text-xs">Усі точки та зупинки призначено</p>
-              <p class="text-[11px] text-gray-400">Маршрут має кінцеву та всі зупинки прив'язані до бази.</p>
+            <div v-else class="py-4 px-2 text-center flex flex-col items-center gap-1.5 text-text-muted">
+              <div class="w-7 h-7 rounded-full bg-cat-emerald-100 text-cat-emerald-600 flex items-center justify-center font-bold text-xs">✓</div>
+              <p class="font-bold text-text-strong text-xs">Усі точки та зупинки призначено</p>
+              <p class="text-[11px] text-text-subtle">Маршрут має кінцеву та всі зупинки прив'язані до бази.</p>
             </div>
 
           </div>
@@ -4826,95 +4831,96 @@ const hierarchicalBranches = computed(() => {
 
         <button ref="validationTriggerRef"
                 @click="isErrorDetailsOpen = !isErrorDetailsOpen"
-                class="h-[34px] flex items-center gap-3 px-3.5 rounded-full bg-white/75 hover:bg-white/95 backdrop-blur-md border border-gray-300/60 shadow-[0_4px_16px_color-mix(in_srgb,var(--color-slate-900)_8%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--color-white)_75%,transparent)] transition-all hover:scale-105 active:scale-95 cursor-pointer text-gray-800">
+                class="h-[34px] flex items-center gap-3 px-3.5 rounded-full bg-surface/75 hover:bg-surface/95 backdrop-blur-md border border-border-strong/60 shadow-[0_4px_16px_color-mix(in_srgb,var(--color-ink-cool-900)_8%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--color-surface)_75%,transparent)] transition-all hover:scale-105 active:scale-95 cursor-pointer text-text-strong">
           <div v-if="validationIssues.redErrors.length > 0" class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
-            <span class="text-xs font-bold text-red-600 font-mono leading-none">{{ validationIssues.redErrors.length }}</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-danger-500 animate-pulse shrink-0"></span>
+            <span class="text-xs font-bold text-danger-600 font-mono leading-none">{{ validationIssues.redErrors.length }}</span>
           </div>
-          <span v-if="validationIssues.redErrors.length > 0 && (validationIssues.yellowWarnings.length > 0 || validationIssues.conflictWarnings.length > 0)" class="w-px h-3.5 bg-gray-200"></span>
+          <span v-if="validationIssues.redErrors.length > 0 && (validationIssues.yellowWarnings.length > 0 || validationIssues.conflictWarnings.length > 0)" class="w-px h-3.5 bg-surface-pressed"></span>
           <div v-if="validationIssues.yellowWarnings.length > 0" class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
-            <span class="text-xs font-bold text-amber-600 font-mono leading-none">{{ validationIssues.yellowWarnings.length }}</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-warning-400 shrink-0"></span>
+            <span class="text-xs font-bold text-warning-600 font-mono leading-none">{{ validationIssues.yellowWarnings.length }}</span>
           </div>
-          <span v-if="validationIssues.yellowWarnings.length > 0 && validationIssues.conflictWarnings.length > 0" class="w-px h-3.5 bg-gray-200"></span>
+          <span v-if="validationIssues.yellowWarnings.length > 0 && validationIssues.conflictWarnings.length > 0" class="w-px h-3.5 bg-surface-pressed"></span>
           <div v-if="validationIssues.conflictWarnings.length > 0" class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-violet-500 shrink-0"></span>
-            <span class="text-xs font-bold text-violet-600 font-mono leading-none">{{ validationIssues.conflictWarnings.length }}</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-cat-violet-500 shrink-0"></span>
+            <span class="text-xs font-bold text-cat-violet-600 font-mono leading-none">{{ validationIssues.conflictWarnings.length }}</span>
           </div>
           <div v-if="validationIssues.totalCount === 0" class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0"></span>
-            <span class="text-xs font-bold text-emerald-600 font-mono leading-none">0</span>
+            <span class="w-2.5 h-2.5 rounded-full bg-cat-emerald-500 shrink-0"></span>
+            <span class="text-xs font-bold text-cat-emerald-600 font-mono leading-none">0</span>
           </div>
         </button>
       </div>
 
       <!-- ── Edit segment modal ── -->
       <Teleport to="body">
+        <div data-section="editor" class="contents">
         <div v-if="editSeg"
-             class="fixed inset-0 z-[200] flex items-center justify-center bg-black/20 backdrop-blur-[2px]"
+             class="fixed inset-0 z-[200] flex items-center justify-center bg-ink-black/20 backdrop-blur-[2px]"
              @click.self="editSeg = null; saveActivePeriodSegments()">
-          <div class="bg-white rounded-2xl shadow-2xl p-6 w-72 border border-gray-100">
-            <h3 class="text-base font-bold text-gray-900 mb-4">Параметри ділянки</h3>
-            <label class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Час проходження (хв)</label>
+          <div class="bg-surface rounded-2xl shadow-2xl p-6 w-72 border border-border-subtle">
+            <h3 class="text-base font-bold text-text mb-4">Параметри ділянки</h3>
+            <label class="block text-[10px] font-semibold text-text-subtle uppercase tracking-wider mb-1">Час проходження (хв)</label>
             <input v-model.number="editSeg.travelTime" type="number" min="1"
-              class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold mb-3 bg-gray-50 focus:outline-none focus:border-blue-400"/>
+              class="w-full border border-border rounded-xl px-3 py-2 text-sm font-bold mb-3 bg-surface-subtle focus:outline-none focus:border-accent-400"/>
             <div class="grid grid-cols-2 gap-2 mb-4">
               <div>
-                <label class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Інтервал від</label>
+                <label class="block text-[10px] font-semibold text-text-subtle uppercase tracking-wider mb-1">Інтервал від</label>
                 <input v-model="editSeg.interval" type="text"
-                  class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold bg-gray-50 focus:outline-none focus:border-blue-400"/>
+                  class="w-full border border-border rounded-xl px-3 py-2 text-sm font-bold bg-surface-subtle focus:outline-none focus:border-accent-400"/>
               </div>
               <div>
-                <label class="block text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Інтервал до</label>
+                <label class="block text-[10px] font-semibold text-text-subtle uppercase tracking-wider mb-1">Інтервал до</label>
                 <input v-model="editSeg.intervalMax" type="text"
-                  class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm font-bold bg-gray-50 focus:outline-none focus:border-blue-400"/>
+                  class="w-full border border-border rounded-xl px-3 py-2 text-sm font-bold bg-surface-subtle focus:outline-none focus:border-accent-400"/>
               </div>
             </div>
             <button @click="editSeg = null; saveActivePeriodSegments()"
-              class="w-full py-2.5 rounded-xl font-bold text-white text-sm shadow-sm hover:opacity-90 transition-opacity"
+              class="w-full py-2.5 rounded-xl font-bold text-on-solid text-sm shadow-sm hover:opacity-90 transition-opacity"
               :style="{ backgroundColor: routeColor }">Готово</button>
           </div>
         </div>
 
         <!-- ── Finish Branch Selection Modal ── -->
         <div v-if="finishBranchTarget"
-             class="fixed inset-0 z-[200] flex items-center justify-center bg-black/30 backdrop-blur-[2px]"
+             class="fixed inset-0 z-[200] flex items-center justify-center bg-ink-black/30 backdrop-blur-[2px]"
              @click.self="finishBranchTarget = null">
-          <div class="bg-white rounded-2xl shadow-2xl p-6 w-96 border border-gray-100 flex flex-col gap-4">
+          <div class="bg-surface rounded-2xl shadow-2xl p-6 w-96 border border-border-subtle flex flex-col gap-4">
             <div>
-              <h3 class="text-base font-bold text-gray-900">
+              <h3 class="text-base font-bold text-text">
                 {{ isFinishingSubBranch ? 'Завершення субальтернативи' : 'Завершення альтернативи' }}
               </h3>
-              <p class="text-xs text-gray-500 mt-1">Оберіть точку, в яку має входити ділянка:</p>
+              <p class="text-xs text-text-muted mt-1">Оберіть точку, в яку має входити ділянка:</p>
             </div>
 
             <div class="flex flex-col gap-2.5 max-h-[60vh] overflow-y-auto pr-0.5">
               <label @click="selectedFinishType = 'current'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="selectedFinishType === 'current' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="selectedFinishType === 'current' ? 'border-accent-500 bg-accent-50/40' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="current" v-model="selectedFinishType" class="mt-0.5"/>
                 <div>
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     {{ isFinishingSubBranch ? 'Поточна ділянка батьківської альтернативи' : 'Поточна ділянка (перед зупинками)' }}
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">Вхід прямо перед зупинками цієї ділянки</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">Вхід прямо перед зупинками цієї ділянки</div>
                 </div>
               </label>
 
               <label v-if="!isFinishingSubBranch || finishingNodeOptions.length > 0"
                      @click="selectedFinishType = 'node'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="selectedFinishType === 'node' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="selectedFinishType === 'node' ? 'border-accent-500 bg-accent-50/40' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="node" v-model="selectedFinishType" class="mt-0.5"/>
                 <div class="flex-1">
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     {{ isFinishingSubBranch ? 'До контрольної точки батьківської альтернативи' : 'До контрольної точки цієї сторони' }}
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">Вхід у вибрану контрольну точку</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">Вхід у вибрану контрольну точку</div>
                   <select v-if="selectedFinishType === 'node'"
                           v-model="selectedFinishNodeId"
                           @click.stop
-                          class="w-full mt-2 text-xs font-bold bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                          class="w-full mt-2 text-xs font-bold bg-surface border border-border rounded-lg p-2 focus:outline-none focus:border-accent-500">
                     <option :value="null">Оберіть контрольну точку...</option>
                     <option v-for="node in finishingNodeOptions" :key="node.id" :value="node.id">
                       {{ node.name }}
@@ -4926,13 +4932,13 @@ const hierarchicalBranches = computed(() => {
               <label v-if="isFinishingSubBranch"
                      @click="selectedFinishType = 'parent_end'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="selectedFinishType === 'parent_end' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="selectedFinishType === 'parent_end' ? 'border-accent-500 bg-accent-50/40' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="parent_end" v-model="selectedFinishType" class="mt-0.5"/>
                 <div>
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     До закінчення батьківської альтернативи
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">
+                  <div class="text-[11px] text-text-muted mt-0.5">
                     Плавне злиття перед виходом батьківської альтернативи
                   </div>
                 </div>
@@ -4941,17 +4947,17 @@ const hierarchicalBranches = computed(() => {
               <label v-if="isFinishingSubBranch && finishingMainNodeOptions.length > 0"
                      @click="selectedFinishType = 'main_node'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="selectedFinishType === 'main_node' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="selectedFinishType === 'main_node' ? 'border-accent-500 bg-accent-50/40' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="main_node" v-model="selectedFinishType" class="mt-0.5"/>
                 <div class="flex-1">
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     До контрольної точки основної лінії
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">Повернення напряму на основну гілку маршруту</div>
+                  <div class="text-[11px] text-text-muted mt-0.5">Повернення напряму на основну гілку маршруту</div>
                   <select v-if="selectedFinishType === 'main_node'"
                           v-model="selectedFinishMainNodeId"
                           @click.stop
-                          class="w-full mt-2 text-xs font-bold bg-white border border-gray-200 rounded-lg p-2 focus:outline-none focus:border-blue-500">
+                          class="w-full mt-2 text-xs font-bold bg-surface border border-border rounded-lg p-2 focus:outline-none focus:border-accent-500">
                     <option :value="null">Оберіть контрольну точку...</option>
                     <option v-for="node in finishingMainNodeOptions" :key="node.id" :value="node.id">
                       {{ node.name }}
@@ -4962,13 +4968,13 @@ const hierarchicalBranches = computed(() => {
 
               <label @click="selectedFinishType = 'bottom_arc'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="selectedFinishType === 'bottom_arc' ? 'border-blue-500 bg-blue-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="selectedFinishType === 'bottom_arc' ? 'border-accent-500 bg-accent-50/40' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="bottom_arc" v-model="selectedFinishType" class="mt-0.5"/>
                 <div>
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     {{ isFinishingSubBranch ? 'До оборотного кола (основної лінії)' : 'Нижнє оборотне коло (закруглення)' }}
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">
+                  <div class="text-[11px] text-text-muted mt-0.5">
                     Плавне злиття із дугою оборотного кола маршруту
                   </div>
                 </div>
@@ -4977,60 +4983,62 @@ const hierarchicalBranches = computed(() => {
 
             <div class="flex gap-2 mt-2">
               <button @click="finishBranchTarget = null"
-                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors">
+                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-text-secondary bg-surface-hover hover:bg-surface-pressed transition-colors">
                 Скасувати
               </button>
               <button @click="confirmFinishBranch"
-                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-white shadow-sm hover:opacity-90 transition-opacity"
+                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-on-solid shadow-sm hover:opacity-90 transition-opacity"
                       :style="{ backgroundColor: routeColor }">
                 Підтвердити
               </button>
             </div>
           </div>
         </div>
+        </div>
       </Teleport>
 
       <!-- ── Delete Segment / Control Node Modal ── -->
       <Teleport to="body">
+        <div data-section="editor" class="contents">
         <div v-if="deleteSegmentDialog"
-             class="fixed inset-0 z-[220] flex items-center justify-center bg-black/35 backdrop-blur-[2px] p-4"
+             class="fixed inset-0 z-[220] flex items-center justify-center bg-ink-black/35 backdrop-blur-[2px] p-4"
              @click.self="deleteSegmentDialog = null">
-          <div class="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-md border border-gray-100 flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
+          <div class="bg-surface rounded-2xl shadow-2xl p-6 w-full max-w-md border border-border-subtle flex flex-col gap-4 max-h-[90vh] overflow-y-auto">
             <!-- Header -->
             <div class="flex items-start justify-between gap-3">
               <div class="flex items-start gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-danger-50 text-danger-600 flex items-center justify-center shrink-0">
                   <SvgIcon name="trash" class="w-5 h-5" />
                 </div>
                 <div class="min-w-0">
-                  <h3 class="text-base font-bold text-gray-900">
+                  <h3 class="text-base font-bold text-text">
                     {{ deleteSegmentDialog.isBranch ? 'Видалення ділянки альтернативи' : 'Видалення ділянки маршруту' }}
                   </h3>
-                  <p class="text-xs text-gray-500 mt-0.5 truncate" :title="deleteSegmentDialog.segName">
+                  <p class="text-xs text-text-muted mt-0.5 truncate" :title="deleteSegmentDialog.segName">
                     {{ deleteSegmentDialog.segName }}
-                    <span v-if="deleteSegmentDialog.stopsCount > 0" class="text-gray-400"> · зупинок: {{ deleteSegmentDialog.stopsCount }}</span>
+                    <span v-if="deleteSegmentDialog.stopsCount > 0" class="text-text-subtle"> · зупинок: {{ deleteSegmentDialog.stopsCount }}</span>
                   </p>
                 </div>
               </div>
               <button @click="deleteSegmentDialog = null"
-                      class="text-gray-400 hover:text-gray-600 p-1 rounded-lg hover:bg-gray-100 transition cursor-pointer shrink-0">✕</button>
+                      class="text-text-subtle hover:text-text-secondary p-1 rounded-lg hover:bg-surface-hover transition cursor-pointer shrink-0">✕</button>
             </div>
 
             <!-- Action Mode Choices -->
             <div class="flex flex-col gap-2">
-              <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Що саме видалити?</p>
+              <p class="text-[10px] font-bold text-text-subtle uppercase tracking-wider">Що саме видалити?</p>
 
               <!-- Option: Delete start control point only -->
               <label v-if="deleteSegmentDialog.canDeleteFromNode"
                      @click="deleteSegmentDialog.mode = 'node_from'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="deleteSegmentDialog.mode === 'node_from' ? 'border-red-400 bg-red-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="deleteSegmentDialog.mode === 'node_from' ? 'border-danger-400 bg-danger-50/40' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="node_from" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     Лише контрольну «{{ deleteSegmentDialog.fromNode?.name }}»
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">
+                  <div class="text-[11px] text-text-muted mt-0.5">
                     Об'єднає дві сусідні ділянки в одну — усі зупинки збережуться
                   </div>
                 </div>
@@ -5040,13 +5048,13 @@ const hierarchicalBranches = computed(() => {
               <label v-if="deleteSegmentDialog.canDeleteToNode"
                      @click="deleteSegmentDialog.mode = 'node_to'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="deleteSegmentDialog.mode === 'node_to' ? 'border-red-400 bg-red-50/40' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="deleteSegmentDialog.mode === 'node_to' ? 'border-danger-400 bg-danger-50/40' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="node_to" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     Лише контрольну «{{ deleteSegmentDialog.toNode?.name }}»
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">
+                  <div class="text-[11px] text-text-muted mt-0.5">
                     Об'єднає дві сусідні ділянки в одну — усі зупинки збережуться
                   </div>
                 </div>
@@ -5056,31 +5064,31 @@ const hierarchicalBranches = computed(() => {
               <label v-if="deleteSegmentDialog.canDeleteFromNode || deleteSegmentDialog.canDeleteToNode"
                      @click="deleteSegmentDialog.mode = 'whole_segment'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="deleteSegmentDialog.mode === 'whole_segment' ? 'border-red-500 bg-red-50/50' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="deleteSegmentDialog.mode === 'whole_segment' ? 'border-danger-500 bg-danger-50/50' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="whole_segment" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
                 <div class="flex-1 min-w-0">
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     Весь сегмент (разом із зупинками)
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">
+                  <div class="text-[11px] text-text-muted mt-0.5">
                     Видалить ділянку, {{ deleteSegmentDialog.stopsCount > 0 ? `усі ${deleteSegmentDialog.stopsCount} зуп.` : 'її дані' }} та згорне межову контрольну точку
                   </div>
 
                   <!-- When both endpoints are deletable, allow choosing which one to keep -->
                   <div v-if="deleteSegmentDialog.mode === 'whole_segment' && deleteSegmentDialog.canDeleteFromNode && deleteSegmentDialog.canDeleteToNode"
-                       class="mt-2.5 pt-2 border-t border-red-200/60" @click.stop>
-                    <span class="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1.5">Яку контрольну залишити?</span>
+                       class="mt-2.5 pt-2 border-t border-danger-200/60" @click.stop>
+                    <span class="block text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1.5">Яку контрольну залишити?</span>
                     <div class="grid grid-cols-2 gap-1.5">
                       <button type="button"
                               @click="deleteSegmentDialog.wholeKeepEndpoint = 'from'"
                               class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition truncate cursor-pointer"
-                              :class="deleteSegmentDialog.wholeKeepEndpoint === 'from' ? 'bg-white border-red-400 text-red-700 shadow-xs' : 'bg-white/60 border-gray-200 text-gray-600 hover:bg-white'">
+                              :class="deleteSegmentDialog.wholeKeepEndpoint === 'from' ? 'bg-surface border-danger-400 text-danger-700 shadow-xs' : 'bg-surface/60 border-border text-text-secondary hover:bg-surface'">
                         {{ deleteSegmentDialog.fromNode?.name }}
                       </button>
                       <button type="button"
                               @click="deleteSegmentDialog.wholeKeepEndpoint = 'to'"
                               class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition truncate cursor-pointer"
-                              :class="deleteSegmentDialog.wholeKeepEndpoint === 'to' ? 'bg-white border-red-400 text-red-700 shadow-xs' : 'bg-white/60 border-gray-200 text-gray-600 hover:bg-white'">
+                              :class="deleteSegmentDialog.wholeKeepEndpoint === 'to' ? 'bg-surface border-danger-400 text-danger-700 shadow-xs' : 'bg-surface/60 border-border text-text-secondary hover:bg-surface'">
                         {{ deleteSegmentDialog.toNode?.name }}
                       </button>
                     </div>
@@ -5092,14 +5100,14 @@ const hierarchicalBranches = computed(() => {
               <label v-if="deleteSegmentDialog.isBranch"
                      @click="deleteSegmentDialog.mode = 'whole_branch'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="deleteSegmentDialog.mode === 'whole_branch' ? 'border-red-500 bg-red-50/50' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="deleteSegmentDialog.mode === 'whole_branch' ? 'border-danger-500 bg-danger-50/50' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="whole_branch" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-red-600" />
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-red-700">
+                  <div class="text-xs font-bold text-danger-700">
                     Видалити всю альтернативу «{{ deleteSegmentDialog.branchName }}»
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">
-                    Повністю прибере гілку, усі її секції, контрольні точки та зупинки<span v-if="deleteSegmentDialog.descendantSubBranchesCount > 0" class="text-red-600 font-semibold"> (та вкладені підгілки: {{ deleteSegmentDialog.descendantSubBranchesCount }})</span>
+                  <div class="text-[11px] text-text-muted mt-0.5">
+                    Повністю прибере гілку, усі її секції, контрольні точки та зупинки<span v-if="deleteSegmentDialog.descendantSubBranchesCount > 0" class="text-danger-600 font-semibold"> (та вкладені підгілки: {{ deleteSegmentDialog.descendantSubBranchesCount }})</span>
                   </div>
                 </div>
               </label>
@@ -5108,13 +5116,13 @@ const hierarchicalBranches = computed(() => {
               <label v-if="(!deleteSegmentDialog.canDeleteFromNode && !deleteSegmentDialog.canDeleteToNode) || (deleteSegmentDialog.isBranch && deleteSegmentDialog.branchSectionsCount <= 1 && deleteSegmentDialog.stopsCount > 0)"
                      @click="deleteSegmentDialog.mode = 'clear_stops'"
                      class="flex items-start gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all"
-                     :class="deleteSegmentDialog.mode === 'clear_stops' ? 'border-amber-400 bg-amber-50/50' : 'border-gray-100 hover:border-gray-200 bg-gray-50/50'">
+                     :class="deleteSegmentDialog.mode === 'clear_stops' ? 'border-warning-400 bg-warning-50/50' : 'border-border-subtle hover:border-border bg-surface-subtle/50'">
                 <input type="radio" value="clear_stops" v-model="deleteSegmentDialog.mode" class="mt-0.5 accent-amber-600" />
                 <div class="min-w-0">
-                  <div class="text-xs font-bold text-gray-800">
+                  <div class="text-xs font-bold text-text-strong">
                     Очистити лише зупинки ділянки
                   </div>
-                  <div class="text-[11px] text-gray-500 mt-0.5">
+                  <div class="text-[11px] text-text-muted mt-0.5">
                     {{ (!deleteSegmentDialog.isBranch && !deleteSegmentDialog.canDeleteFromNode && !deleteSegmentDialog.canDeleteToNode)
                       ? 'Це єдина ділянка між кінцевими — її не можна видалити, але можна прибрати всі зупинки'
                       : 'Видалить усі зупинки цієї ділянки, залишивши саму лінію' }}
@@ -5125,10 +5133,10 @@ const hierarchicalBranches = computed(() => {
 
             <!-- Branch Attachment Resolution (when the node being removed owns an alternative!) -->
             <div v-if="deleteDialogAttachedBranch"
-                 class="p-3.5 rounded-xl bg-purple-50/70 border border-purple-200 flex flex-col gap-2.5">
+                 class="p-3.5 rounded-xl bg-cat-purple-50/70 border border-cat-purple-200 flex flex-col gap-2.5">
               <div class="flex items-start gap-2">
-                <span class="px-1.5 py-0.5 rounded bg-purple-600 text-white text-[9px] font-bold uppercase shrink-0 mt-0.5">Альтернатива</span>
-                <p class="text-xs font-bold text-purple-950 leading-snug">
+                <span class="px-1.5 py-0.5 rounded bg-cat-purple-600 text-on-solid text-[9px] font-bold uppercase shrink-0 mt-0.5">Альтернатива</span>
+                <p class="text-xs font-bold text-cat-purple-950 leading-snug">
                   На точці «{{ deleteDialogAttachedBranch.nodeName }}» прив'язана «{{ deleteDialogAttachedBranch.branchName }}». Що зробити з нею?
                 </p>
               </div>
@@ -5137,39 +5145,39 @@ const hierarchicalBranches = computed(() => {
               <label v-if="deleteDialogReattachCandidates.length > 0"
                      @click="deleteSegmentDialog.branchAction = 'reattach'"
                      class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition"
-                     :class="deleteSegmentDialog.branchAction === 'reattach' ? 'bg-white border-purple-400 shadow-xs' : 'bg-white/60 border-purple-100 hover:bg-white'">
+                     :class="deleteSegmentDialog.branchAction === 'reattach' ? 'bg-surface border-cat-purple-400 shadow-xs' : 'bg-surface/60 border-cat-purple-100 hover:bg-surface'">
                 <input type="radio" value="reattach" v-model="deleteSegmentDialog.branchAction" class="mt-0.5 accent-purple-600" />
                 <div class="flex-1 min-w-0">
-                  <div class="text-xs font-bold text-gray-800">Переприв'язати до іншої контрольної точки</div>
+                  <div class="text-xs font-bold text-text-strong">Переприв'язати до іншої контрольної точки</div>
                   <select v-if="deleteSegmentDialog.branchAction === 'reattach'"
                           v-model="deleteSegmentDialog.reattachNodeId"
                           @click.stop
-                          class="w-full mt-2 text-xs font-bold bg-gray-50 border border-purple-200 rounded-lg px-2.5 py-1.5 text-gray-800 focus:outline-none focus:border-purple-500">
+                          class="w-full mt-2 text-xs font-bold bg-surface-subtle border border-cat-purple-200 rounded-lg px-2.5 py-1.5 text-text-strong focus:outline-none focus:border-cat-purple-500">
                     <option v-for="cand in deleteDialogReattachCandidates" :key="cand.id" :value="cand.id">
                       {{ cand.name }}{{ cand.hint ? ` (${cand.hint})` : '' }}
                     </option>
                   </select>
                 </div>
               </label>
-              <div v-else class="text-[11px] text-purple-800/80 bg-white/60 px-2.5 py-2 rounded-lg border border-purple-100">
+              <div v-else class="text-[11px] text-cat-purple-800/80 bg-surface/60 px-2.5 py-2 rounded-lg border border-cat-purple-100">
                 Немає вільних контрольних точок на цій стороні без альтернативи — доступне лише видалення разом із точкою.
               </div>
 
               <!-- Delete branch option -->
               <label @click="deleteSegmentDialog.branchAction = 'delete'"
                      class="flex items-start gap-2.5 p-2.5 rounded-xl border cursor-pointer transition"
-                     :class="deleteSegmentDialog.branchAction === 'delete' ? 'bg-white border-red-400 shadow-xs' : 'bg-white/60 border-purple-100 hover:bg-white'">
+                     :class="deleteSegmentDialog.branchAction === 'delete' ? 'bg-surface border-danger-400 shadow-xs' : 'bg-surface/60 border-cat-purple-100 hover:bg-surface'">
                 <input type="radio" value="delete" v-model="deleteSegmentDialog.branchAction" class="mt-0.5 accent-red-600" />
                 <div>
-                  <div class="text-xs font-bold text-red-700">Видалити альтернативу разом із точкою</div>
-                  <div class="text-[11px] text-gray-500">Усі секції та зупинки «{{ deleteDialogAttachedBranch.branchName }}» буде видалено</div>
+                  <div class="text-xs font-bold text-danger-700">Видалити альтернативу разом із точкою</div>
+                  <div class="text-[11px] text-text-muted">Усі секції та зупинки «{{ deleteDialogAttachedBranch.branchName }}» буде видалено</div>
                 </div>
               </label>
             </div>
 
             <!-- Info notice for incoming branches that merge into the removed node / stops -->
             <div v-if="deleteDialogIncomingBranches.length > 0"
-                 class="p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/80 text-[11px] text-blue-800 leading-snug">
+                 class="p-2.5 rounded-xl bg-accent-50/70 border border-accent-200/80 text-[11px] text-accent-800 leading-snug">
               <b>Автоматичне оновлення злиття:</b>
               {{ deleteDialogIncomingBranches.map(b => `«${b.name}»`).join(', ') }}
               буде перенаправлено на сусідню діючу точку маршруту.
@@ -5178,26 +5186,28 @@ const hierarchicalBranches = computed(() => {
             <!-- Actions -->
             <div class="flex gap-2 mt-1">
               <button @click="deleteSegmentDialog = null"
-                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors cursor-pointer">
+                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-text-secondary bg-surface-hover hover:bg-surface-pressed transition-colors cursor-pointer">
                 Скасувати
               </button>
               <button @click="confirmDeleteSegmentModal"
                       :disabled="deleteSegmentDialog.mode === 'clear_stops' && deleteSegmentDialog.stopsCount === 0"
-                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-white bg-red-600 hover:bg-red-700 transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                      class="flex-1 py-2.5 rounded-xl font-bold text-xs text-on-solid bg-danger-600 hover:bg-danger-700 transition-colors shadow-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                 {{ deleteSegmentDialog.mode === 'clear_stops' ? 'Очистити зупинки' : 'Видалити' }}
               </button>
             </div>
           </div>
         </div>
+        </div>
       </Teleport>
 
       <!-- ── Table View Modal in Read-Only View Mode ("Табличний вигляд") ── -->
       <Teleport to="body">
+        <div data-section="editor" class="contents">
         <Transition name="modal-fade">
         <div v-if="isViewMode && isTableViewOpen"
-             class="fixed inset-0 z-[210] flex items-center justify-center bg-black/40 backdrop-blur-xs p-4 md:p-6"
+             class="fixed inset-0 z-[210] flex items-center justify-center bg-ink-black/40 backdrop-blur-xs p-4 md:p-6"
              @click.self="isTableViewOpen = false">
-          <div class="modal-card bg-white rounded-3xl shadow-2xl w-full max-w-[95vw] h-[90vh] border border-gray-200 overflow-hidden flex flex-col">
+          <div class="modal-card bg-surface rounded-3xl shadow-2xl w-full max-w-[95vw] h-[90vh] border border-border overflow-hidden flex flex-col">
             <RouteTableView
               :route-graph="routeGraph"
               :nodes="nodes"
@@ -5234,6 +5244,7 @@ const hierarchicalBranches = computed(() => {
           </div>
         </div>
         </Transition>
+        </div>
       </Teleport>
 
     </div>
@@ -5242,72 +5253,72 @@ const hierarchicalBranches = computed(() => {
          RIGHT PANEL: VIEW MODE (Frame 4 Exact Layout)
     ════════════════════════════════════════ -->
     <div v-if="isViewMode"
-         class="w-[500px] bg-white flex flex-col justify-center px-8 py-8 shrink-0 select-none z-20">
+         class="w-[500px] bg-surface flex flex-col justify-center px-8 py-8 shrink-0 select-none z-20">
       <div class="flex flex-col gap-4 max-w-[440px]">
         
         <!-- Title & Square Route Badge -->
         <div class="flex flex-col gap-1.5">
           <div class="flex items-center gap-3">
-            <h1 class="text-[26px] font-extrabold italic text-gray-900 tracking-tight leading-none">
+            <h1 class="text-[26px] font-extrabold italic text-text tracking-tight leading-none">
               {{ routeTransportType === 'bus' ? 'Автобусний маршрут' : 'Тролейбусний маршрут' }}
             </h1>
-            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-base shadow-sm shrink-0"
+            <div class="w-9 h-9 rounded-xl flex items-center justify-center text-on-solid font-bold text-base shadow-sm shrink-0"
                  :style="{ backgroundColor: routeColor }">
               {{ routeNumber }}{{ routeLetter }}
             </div>
           </div>
 
           <!-- Subtitle: Кінцева 1 ⇄ Кінцева 2 -->
-          <div class="flex items-center gap-2 text-sm font-bold text-gray-900 mt-1">
+          <div class="flex items-center gap-2 text-sm font-bold text-text mt-1">
             <span>{{ terminus1DisplayName }}</span>
             <div class="inline-flex flex-col items-center justify-center -space-y-1 mx-0.5">
-              <SvgIcon name="arrow-right" class="w-3 h-2.5 text-gray-800" />
-              <SvgIcon name="arrow-right" class="w-3 h-2.5 text-gray-800 rotate-180" />
+              <SvgIcon name="arrow-right" class="w-3 h-2.5 text-text-strong" />
+              <SvgIcon name="arrow-right" class="w-3 h-2.5 text-text-strong rotate-180" />
             </div>
             <span>{{ terminus2DisplayName }}</span>
           </div>
         </div>
 
         <!-- Stats Pill -->
-        <div class="inline-flex items-center justify-between gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-full">
+        <div class="inline-flex items-center justify-between gap-4 px-4 py-2 rounded-full bg-surface border border-border shadow-xs text-xs font-bold text-text w-full">
           <div class="flex items-center gap-3.5">
             <!-- Points / Stops (from SvgIcon 'stops') -->
             <span class="inline-flex items-center gap-1" title="Кількість зупинок та контрольних точок">
-              <SvgIcon name="stops" class="w-2.5 h-4 text-gray-900" />
+              <SvgIcon name="stops" class="w-2.5 h-4 text-text" />
               <span>{{ totalPoints }}</span>
             </span>
 
             <!-- Branches (from SvgIcon 'branch') -->
             <span class="inline-flex items-center gap-1" title="Кількість альтернатив">
-              <SvgIcon name="branch" class="w-3.5 h-3.5 text-gray-900" />
+              <SvgIcon name="branch" class="w-3.5 h-3.5 text-text" />
               <span>{{ branches.length }}</span>
             </span>
 
             <!-- Turnaround time (from SvgIcon 'route') -->
             <span class="inline-flex items-center gap-1" title="Час обороту">
-              <SvgIcon name="route" class="w-3 h-4 text-gray-900" />
+              <SvgIcon name="route" class="w-3 h-4 text-text" />
               <span>{{ currentRouteTravelTime }} хв</span>
             </span>
           </div>
 
           <!-- Work modes (from SvgIcon 'wmode') -->
           <div class="inline-flex items-center gap-1.5" title="Режими роботи (кількість випусків)">
-            <SvgIcon name="wmode" class="w-4 h-3.5 text-gray-900" />
+            <SvgIcon name="wmode" class="w-4 h-3.5 text-text" />
             <span class="tracking-widest tabular-nums">{{ workModes.map(m => workModeCounts[m.id] ?? 0).join(' ') }}</span>
           </div>
 
           <!-- Rest / Lunch / Depot counts (from SvgIcon 'bed', 'lunch', 'depot') -->
           <div class="flex items-center gap-3">
             <span class="inline-flex items-center gap-1" title="Пункти відпочинку">
-              <SvgIcon name="bed" class="w-4 h-3 text-gray-900" />
+              <SvgIcon name="bed" class="w-4 h-3 text-text" />
               <span>{{ restCount }}</span>
             </span>
             <span class="inline-flex items-center gap-1" title="Пункти обіду">
-              <SvgIcon name="lunch" class="w-2.5 h-4 text-gray-900" />
+              <SvgIcon name="lunch" class="w-2.5 h-4 text-text" />
               <span>{{ lunchCount }}</span>
             </span>
             <span class="inline-flex items-center gap-1" title="Депо">
-              <SvgIcon name="depot" class="w-4 h-3.5 text-gray-900" />
+              <SvgIcon name="depot" class="w-4 h-3.5 text-text" />
               <span>{{ depotCount }}</span>
             </span>
           </div>
@@ -5315,10 +5326,10 @@ const hierarchicalBranches = computed(() => {
 
         <!-- Time Period Slider for Intervals & Travel Time (Per Time Period in the Day) -->
         <div v-if="routePeriods.length > 0"
-             class="px-4 py-3 rounded-2xl bg-white border border-gray-200 shadow-xs flex flex-col gap-2">
+             class="px-4 py-3 rounded-2xl bg-surface border border-border shadow-xs flex flex-col gap-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Проміжки доби (інтервали та час)</span>
-            <span class="font-extrabold text-gray-900 tabular-nums">
+            <span class="text-[10px] font-bold text-text-subtle uppercase tracking-wider">Проміжки доби (інтервали та час)</span>
+            <span class="font-extrabold text-text tabular-nums">
               {{ routePeriods[selectedPeriodIdx]?.period }} · {{ currentRouteTravelTime }} хв
             </span>
           </div>
@@ -5330,7 +5341,7 @@ const hierarchicalBranches = computed(() => {
                  :step="1"
                  :value="selectedPeriodIdx"
                  @input="e => selectPeriodByIndex(+e.target.value)"
-                 class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                 class="w-full h-1.5 bg-surface-pressed rounded-lg appearance-none cursor-pointer"
                  :style="{ accentColor: routeColor }" />
 
           <!-- Period Chips (without labels, only time ranges) -->
@@ -5338,7 +5349,7 @@ const hierarchicalBranches = computed(() => {
             <button v-for="(pt, idx) in routePeriods" :key="idx"
                     @click="selectPeriodByIndex(idx)"
                     class="px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer border"
-                    :class="selectedPeriodIdx === idx ? 'text-white shadow-xs' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100'"
+                    :class="selectedPeriodIdx === idx ? 'text-on-solid shadow-xs' : 'bg-surface-subtle text-text-body border-border hover:bg-surface-hover'"
                     :style="selectedPeriodIdx === idx ? { backgroundColor: routeColor, borderColor: routeColor } : {}">
               {{ pt.period }}
             </button>
@@ -5348,42 +5359,42 @@ const hierarchicalBranches = computed(() => {
         <!-- Active Termini Operating Hours Pills -->
         <div v-if="activeEndNodesForView.length > 0" class="flex flex-col gap-2">
           <div v-for="tNode in activeEndNodesForView" :key="'vt-' + tNode.id"
-               class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full">
+               class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-surface border border-border shadow-xs text-xs font-bold text-text w-max max-w-full">
             <span class="truncate max-w-[180px]">{{ tNode.terminusStop || tNode.name }}</span>
-            <span class="font-semibold text-gray-800">5:50-6:00</span>
-            <span class="font-semibold text-gray-800">21:30-22:00</span>
+            <span class="font-semibold text-text-strong">5:50-6:00</span>
+            <span class="font-semibold text-text-strong">21:30-22:00</span>
           </div>
         </div>
         <template v-else>
-          <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full">
+          <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-surface border border-border shadow-xs text-xs font-bold text-text w-max max-w-full">
             <span class="truncate max-w-[180px]">{{ terminus1DisplayName }}</span>
-            <span class="font-semibold text-gray-800">5:50-6:00</span>
-            <span class="font-semibold text-gray-800">21:30-22:00</span>
+            <span class="font-semibold text-text-strong">5:50-6:00</span>
+            <span class="font-semibold text-text-strong">21:30-22:00</span>
           </div>
-          <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-xs text-xs font-bold text-gray-900 w-max max-w-full -mt-1.5">
+          <div class="inline-flex items-center gap-4 px-4 py-2 rounded-full bg-surface border border-border shadow-xs text-xs font-bold text-text w-max max-w-full -mt-1.5">
             <span class="truncate max-w-[180px]">{{ terminus2DisplayName }}</span>
-            <span class="font-semibold text-gray-800">5:50-6:00</span>
-            <span class="font-semibold text-gray-800">21:30-22:00</span>
+            <span class="font-semibold text-text-strong">5:50-6:00</span>
+            <span class="font-semibold text-text-strong">21:30-22:00</span>
           </div>
         </template>
 
         <!-- Mini-Map Card -->
-        <div class="w-full h-48 rounded-3xl overflow-hidden border border-gray-200 shadow-xs relative bg-gray-50">
+        <div class="w-full h-48 rounded-3xl overflow-hidden border border-border shadow-xs relative bg-surface-subtle">
           <div ref="miniMapContainer" class="w-full h-full"></div>
         </div>
 
         <!-- Bottom 3 Pill Action Buttons (Frame 4 Exact Colors) -->
         <div class="flex items-center gap-3.5 pt-1">
           <button @click="isTableViewOpen = true"
-                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-action-view hover:bg-action-view-hover shadow-xs transition cursor-pointer border-none">
+                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-text bg-action-view hover:bg-action-view-hover shadow-xs transition cursor-pointer border-none">
             Табличний вигляд
           </button>
           <button @click="enterEditMode"
-                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-action-edit hover:bg-action-edit-hover shadow-xs transition cursor-pointer border-none">
+                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-text bg-action-edit hover:bg-action-edit-hover shadow-xs transition cursor-pointer border-none">
             Редагувати
           </button>
           <button @click="deleteCurrentRoute"
-                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-action-delete hover:bg-action-delete-hover shadow-xs transition cursor-pointer border-none">
+                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-text bg-action-delete hover:bg-action-delete-hover shadow-xs transition cursor-pointer border-none">
             Видалити
           </button>
         </div>
@@ -5397,11 +5408,11 @@ const hierarchicalBranches = computed(() => {
     <div v-else
          v-show="isSidebarOpen"
          :style="{ width: sidebarWidth + 'px' }"
-         class="relative border-l border-gray-200 bg-white flex flex-col shrink-0 shadow-xl transition-all"
+         class="relative border-l border-border bg-surface flex flex-col shrink-0 shadow-xl transition-all"
          :class="{ 'duration-300': !isResizing }">
       
       <!-- Drag handle -->
-      <div class="absolute top-0 left-0 bottom-0 w-1.5 cursor-col-resize hover:bg-blue-400/30 z-[100] transition-colors"
+      <div class="absolute top-0 left-0 bottom-0 w-1.5 cursor-col-resize hover:bg-accent-400/30 z-[100] transition-colors"
            @mousedown="startResize"></div>
            
       <!-- Scrollable content wrapper -->
@@ -5411,28 +5422,28 @@ const hierarchicalBranches = computed(() => {
       <Transition name="sidebar-swap" mode="out-in">
       <div v-if="!activeSegment || isTableViewOpen" key="main-panel" class="flex-1 flex flex-col">
         <div class="p-6 flex-1 flex flex-col gap-3">
-          <h1 class="text-2xl font-bold italic text-gray-900">
+          <h1 class="text-2xl font-bold italic text-text">
             {{ routeTransportType === 'bus' ? 'Автобусний маршрут' : 'Тролейбусний маршрут' }}
           </h1>
 
           <!-- Route ID + Work modes Bento row -->
           <div :class="isDashboardSidebar ? 'grid grid-cols-12 gap-3 items-stretch' : 'flex flex-col gap-3'">
           <!-- Route ID -->
-          <div class="border border-gray-200 rounded-2xl flex flex-col justify-between"
+          <div class="border border-border rounded-2xl flex flex-col justify-between"
                :class="isDashboardSidebar ? 'col-span-5 p-3.5' : 'p-4'">
             <!-- Transport Type Toggle -->
             <div class="flex items-center gap-1.5 mb-3">
               <button type="button"
                       @click="routeTransportType = 'trolleybus'"
                       class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
-                      :class="routeTransportType === 'trolleybus' ? 'text-white shadow-xs' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'"
+                      :class="routeTransportType === 'trolleybus' ? 'text-on-solid shadow-xs' : 'bg-surface-subtle text-text-secondary hover:bg-surface-hover border border-border'"
                       :style="routeTransportType === 'trolleybus' ? { backgroundColor: routeColor } : {}">
                 <span>Тролейбус</span>
               </button>
               <button type="button"
                       @click="routeTransportType = 'bus'"
                       class="flex-1 py-1.5 px-1.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer"
-                      :class="routeTransportType === 'bus' ? 'text-white shadow-xs' : 'bg-gray-50 text-gray-600 hover:bg-gray-100 border border-gray-200'"
+                      :class="routeTransportType === 'bus' ? 'text-on-solid shadow-xs' : 'bg-surface-subtle text-text-secondary hover:bg-surface-hover border border-border'"
                       :style="routeTransportType === 'bus' ? { backgroundColor: routeColor } : {}">
                 <span>Автобус</span>
               </button>
@@ -5440,34 +5451,34 @@ const hierarchicalBranches = computed(() => {
 
             <div class="grid grid-cols-3 items-end" :class="isDashboardSidebar ? 'gap-2' : 'gap-3'">
               <div class="flex flex-col justify-between h-full">
-                <p class="font-semibold text-gray-400 uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
+                <p class="font-semibold text-text-subtle uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
                    :class="(isDashboardSidebar && sidebarWidth < 680) ? 'text-[9px] tracking-normal' : 'text-[10px] tracking-wider'">Номер маршруту</p>
                 <input v-model="routeNumber" type="text" maxlength="3"
-                  class="w-full h-10 text-center text-lg font-bold bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-blue-400"/>
+                  class="w-full h-10 text-center text-lg font-bold bg-surface-subtle border border-border rounded-xl text-text focus:outline-none focus:border-accent-400"/>
               </div>
               <div class="flex flex-col justify-between h-full">
-                <p class="font-semibold text-gray-400 uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
+                <p class="font-semibold text-text-subtle uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
                    :class="(isDashboardSidebar && sidebarWidth < 680) ? 'text-[9px] tracking-normal' : 'text-[10px] tracking-wider'">Буква маршруту</p>
                 <input v-model="routeLetter" type="text" maxlength="1"
-                  class="w-full h-10 text-center text-lg font-bold bg-gray-50 border border-gray-200 rounded-xl text-gray-900 focus:outline-none focus:border-blue-400"/>
+                  class="w-full h-10 text-center text-lg font-bold bg-surface-subtle border border-border rounded-xl text-text focus:outline-none focus:border-accent-400"/>
               </div>
               <div class="flex flex-col justify-between h-full">
                 <p class="font-semibold uppercase mb-1.5 min-h-[26px] flex items-end leading-tight"
                    :class="[
                      (isDashboardSidebar && sidebarWidth < 680) ? 'text-[9px] tracking-normal' : 'text-[10px] tracking-wider',
                      validationIssues.colorIssue === 'yellow'
-                       ? 'text-amber-700 underline decoration-amber-400 decoration-2 underline-offset-4'
-                       : 'text-gray-400'
+                       ? 'text-warning-700 underline decoration-warning-400 decoration-2 underline-offset-4'
+                       : 'text-text-subtle'
                    ]">
                   Колір маршруту
                 </p>
                 <label class="relative h-10 rounded-xl overflow-hidden border cursor-pointer shadow-sm flex items-center justify-center transition-all"
                        :class="validationIssues.colorIssue === 'yellow'
-                         ? 'border-amber-400 ring-2 ring-amber-400/70'
-                         : 'border-gray-200'"
+                         ? 'border-warning-400 ring-2 ring-warning-400/70'
+                         : 'border-border'"
                        :title="validationIssues.colorIssue === 'yellow' ? 'Колір погано читається на білому фоні — оберіть темніший' : 'Змінити колір маршруту'">
                   <div class="absolute inset-0 rounded-xl" :style="{ backgroundColor: routeColor }"></div>
-                  <SvgIcon name="pipette" width="16" height="18" class="relative z-10 drop-shadow-xs" :class="validationIssues.colorIssue === 'yellow' ? 'text-gray-700' : 'text-white'" />
+                  <SvgIcon name="pipette" width="16" height="18" class="relative z-10 drop-shadow-xs" :class="validationIssues.colorIssue === 'yellow' ? 'text-text-body' : 'text-on-solid'" />
                   <input type="color" v-model="routeColor" class="absolute inset-0 opacity-0 w-full h-full cursor-pointer"/>
                 </label>
               </div>
@@ -5475,12 +5486,12 @@ const hierarchicalBranches = computed(() => {
           </div>
 
           <!-- Work modes (aligned 3-column grid with ≥ 0 quantity validation) -->
-          <div class="border border-gray-200 rounded-2xl flex flex-col justify-between gap-3"
+          <div class="border border-border rounded-2xl flex flex-col justify-between gap-3"
                :class="isDashboardSidebar ? 'col-span-7 p-3.5' : 'p-4'">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Режими роботи</p>
-              <span class="text-[10px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full tabular-nums">
-                Всього: <b class="text-gray-800">{{ totalWorkModeReleases }}</b>
+              <p class="text-[10px] font-semibold text-text-subtle uppercase tracking-wider">Режими роботи</p>
+              <span class="text-[10px] font-semibold text-text-muted bg-surface-hover px-2 py-0.5 rounded-full tabular-nums">
+                Всього: <b class="text-text-strong">{{ totalWorkModeReleases }}</b>
               </span>
             </div>
 
@@ -5490,28 +5501,28 @@ const hierarchicalBranches = computed(() => {
                    :class="[
                      (isDashboardSidebar && sidebarWidth < 680) ? 'p-2' : 'p-2.5',
                      getWorkModeIssue(mode.id)
-                       ? 'border-red-300 bg-red-50/40'
+                       ? 'border-danger-300 bg-danger-50/40'
                        : (Number(workModeCounts[mode.id]) > 0
-                           ? 'border-gray-300 bg-white'
-                           : 'border-gray-200 bg-white')
+                           ? 'border-border-strong bg-surface'
+                           : 'border-border bg-surface')
                    ]">
                 <div class="min-h-[28px] flex items-center justify-center text-center">
                   <span class="text-[11px] font-semibold leading-tight"
                         :class="getWorkModeIssue(mode.id)
-                          ? 'text-red-700'
-                          : (Number(workModeCounts[mode.id]) > 0 ? 'text-gray-800' : 'text-gray-500')">
+                          ? 'text-danger-700'
+                          : (Number(workModeCounts[mode.id]) > 0 ? 'text-text-strong' : 'text-text-muted')">
                     {{ mode.name }}
                   </span>
                 </div>
 
-                <div class="flex items-center h-8 rounded-lg border bg-white overflow-hidden transition-colors"
+                <div class="flex items-center h-8 rounded-lg border bg-surface overflow-hidden transition-colors"
                      :class="getWorkModeIssue(mode.id)
-                       ? 'border-red-400 ring-1 ring-red-400/50'
-                       : (Number(workModeCounts[mode.id]) > 0 ? 'border-gray-300' : 'border-gray-200')">
+                       ? 'border-danger-400 ring-1 ring-danger-400/50'
+                       : (Number(workModeCounts[mode.id]) > 0 ? 'border-border-strong' : 'border-border')">
                   <button type="button"
                           @click="stepWorkModeCount(mode.id, -1)"
                           :disabled="!getWorkModeIssue(mode.id) && (Number(workModeCounts[mode.id]) || 0) <= 0"
-                          class="h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-900 disabled:text-gray-300 disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer text-xs font-bold shrink-0"
+                          class="h-full flex items-center justify-center text-text-muted hover:bg-surface-hover hover:text-text disabled:text-text-disabled disabled:hover:bg-transparent disabled:cursor-not-allowed transition-colors cursor-pointer text-xs font-bold shrink-0"
                           :class="(isDashboardSidebar && sidebarWidth < 680) ? 'w-5' : 'w-6'"
                           title="Зменшити кількість">−</button>
                   <input type="number"
@@ -5522,12 +5533,12 @@ const hierarchicalBranches = computed(() => {
                          @blur="() => onWorkModeCountBlur(mode.id)"
                          class="w-full min-w-0 h-full text-center text-xs font-bold tabular-nums bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                          :class="getWorkModeIssue(mode.id)
-                           ? 'text-red-700'
-                           : (Number(workModeCounts[mode.id]) > 0 ? 'text-gray-900' : 'text-gray-400')"
+                           ? 'text-danger-700'
+                           : (Number(workModeCounts[mode.id]) > 0 ? 'text-text' : 'text-text-subtle')"
                          :title="`Кількість випусків для режиму «${mode.name}» (≥ 0)`" />
                   <button type="button"
                           @click="stepWorkModeCount(mode.id, 1)"
-                          class="h-full flex items-center justify-center text-gray-500 hover:bg-gray-100 hover:text-gray-900 transition-colors cursor-pointer text-xs font-bold shrink-0"
+                          class="h-full flex items-center justify-center text-text-muted hover:bg-surface-hover hover:text-text transition-colors cursor-pointer text-xs font-bold shrink-0"
                           :class="(isDashboardSidebar && sidebarWidth < 680) ? 'w-5' : 'w-6'"
                           title="Збільшити кількість">+</button>
                 </div>
@@ -5535,20 +5546,20 @@ const hierarchicalBranches = computed(() => {
             </div>
 
             <p v-if="workModes.some(m => getWorkModeIssue(m.id))"
-               class="text-[11px] font-semibold text-red-600 flex items-center gap-1.5">
-              <span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0"></span>
+               class="text-[11px] font-semibold text-danger-600 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-danger-500 shrink-0"></span>
               <span>Кількість випусків у кожному режимі має бути цілим числом ≥ 0</span>
             </p>
           </div>
           </div>
 
           <!-- Terminal stops -->
-          <div class="border border-gray-200 rounded-2xl p-4 flex flex-col gap-3">
+          <div class="border border-border rounded-2xl p-4 flex flex-col gap-3">
             <div class="flex items-center justify-between gap-2">
-              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Кінцеві зупинки</p>
+              <p class="text-[10px] font-semibold text-text-subtle uppercase tracking-wider">Кінцеві зупинки</p>
               <div v-if="isDashboardSidebar && controllableNonTerminusNodes.length > 0" class="w-56">
                 <select @change="makeTerminus($event.target.value); $event.target.value=''"
-                        class="w-full bg-white border border-gray-200 rounded-lg px-2 py-1 text-[11px] font-semibold text-gray-700 focus:outline-none focus:border-blue-400 cursor-pointer">
+                        class="w-full bg-surface border border-border rounded-lg px-2 py-1 text-[11px] font-semibold text-text-body focus:outline-none focus:border-accent-400 cursor-pointer">
                   <option value="">+ Зробити контрольну кінцевою</option>
                   <option v-for="n in controllableNonTerminusNodes" :key="'h-' + n.id" :value="n.id">
                     {{ n._isBranchNode ? `${n.name} (${n._branchName})` : n.name }}
@@ -5561,29 +5572,29 @@ const hierarchicalBranches = computed(() => {
               <div v-for="node in endNodes" :key="'pe-' + node.id"
                    class="border rounded-xl p-3 flex flex-col gap-2.5 transition-colors"
                    :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                     ? 'border-red-300 bg-red-50/30 border-b-2 border-b-red-500'
+                     ? 'border-danger-300 bg-danger-50/30 border-b-2 border-b-danger-500'
                      : (isNodeDisabledForPeriod(node.id)
-                         ? 'border-gray-200 bg-gray-100/75 opacity-80'
-                         : 'border-gray-200 bg-gray-50/50')">
+                         ? 'border-border bg-surface-hover/75 opacity-80'
+                         : 'border-border bg-surface-subtle/50')">
                 <!-- Header: terminus marker, full name, remove + badges -->
                 <div class="flex flex-col gap-1.5">
                   <div class="flex items-start justify-between gap-2">
                     <div class="flex items-center gap-2 min-w-0 flex-1 pt-0.5">
-                      <span class="w-2.5 h-2.5 rounded-full border-[2.5px] bg-white shrink-0"
+                      <span class="w-2.5 h-2.5 rounded-full border-[2.5px] bg-surface shrink-0"
                             :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                              ? 'border-red-500'
-                              : (isNodeDisabledForPeriod(node.id) ? 'border-gray-400' : 'border-gray-900')"></span>
+                              ? 'border-danger-500'
+                              : (isNodeDisabledForPeriod(node.id) ? 'border-ink-400' : 'border-ink-900')"></span>
                       <h3 class="text-xs font-bold leading-snug break-words min-w-0"
                           :title="node.name"
                           :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                            ? 'underline decoration-red-500 decoration-2 underline-offset-4 text-red-700'
-                            : (isNodeDisabledForPeriod(node.id) ? 'text-gray-500' : 'text-gray-900')">
+                            ? 'underline decoration-danger-500 decoration-2 underline-offset-4 text-danger-700'
+                            : (isNodeDisabledForPeriod(node.id) ? 'text-text-muted' : 'text-text')">
                         {{ node.name }}
                       </h3>
                     </div>
 
                     <button @click="removeTerminus(node)"
-                            class="w-5 h-5 rounded-md flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer shrink-0"
+                            class="w-5 h-5 rounded-md flex items-center justify-center text-text-subtle hover:text-danger-600 hover:bg-danger-50 transition-colors cursor-pointer shrink-0"
                             title="Видалити кінцеву">
                       <SvgIcon name="close" class="w-3.5 h-3.5" />
                     </button>
@@ -5591,23 +5602,23 @@ const hierarchicalBranches = computed(() => {
 
                   <div class="flex items-center gap-1.5 flex-wrap pl-4">
                     <span v-if="isNodeDisabledForPeriod(node.id)"
-                          class="px-2 py-0.5 bg-gray-200 text-gray-600 font-bold rounded-full text-[9px] uppercase tracking-wide"
+                          class="px-2 py-0.5 bg-surface-pressed text-text-secondary font-bold rounded-full text-[9px] uppercase tracking-wide"
                           title="Вимкнена у вибраний проміжок часу">ВИМКНЕНА</span>
                     <span v-if="node._isBranchNode"
-                          class="px-2 py-0.5 bg-blue-50 text-blue-700 border border-blue-200/70 font-bold rounded-full text-[9px] uppercase tracking-wide"
+                          class="px-2 py-0.5 bg-accent-50 text-accent-700 border border-accent-200/70 font-bold rounded-full text-[9px] uppercase tracking-wide"
                           :title="node._branchName">{{ node._branchName }}</span>
                     <span v-if="getStopType(node.realId) === 'depo'"
-                          class="px-2 py-0.5 bg-amber-100 text-amber-800 font-bold rounded-full text-[9px] uppercase tracking-wide">ДЕПО</span>
+                          class="px-2 py-0.5 bg-warning-100 text-warning-800 font-bold rounded-full text-[9px] uppercase tracking-wide">ДЕПО</span>
                     <span v-else-if="getStopType(node.realId) === 'end'"
-                          class="px-2 py-0.5 bg-purple-100 text-purple-700 font-bold rounded-full text-[9px] uppercase tracking-wide">КІНЦЕВА</span>
+                          class="px-2 py-0.5 bg-cat-purple-100 text-cat-purple-700 font-bold rounded-full text-[9px] uppercase tracking-wide">КІНЦЕВА</span>
                     <span v-else
-                          class="px-2 py-0.5 bg-gray-200/70 text-gray-600 font-bold rounded-full text-[9px] uppercase tracking-wide">ЗВИЧАЙНА</span>
+                          class="px-2 py-0.5 bg-surface-pressed/70 text-text-secondary font-bold rounded-full text-[9px] uppercase tracking-wide">ЗВИЧАЙНА</span>
                   </div>
                 </div>
 
                 <!-- Full-width stop binding selector -->
                 <div>
-                  <label class="text-[9px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Прив'язка до бази</label>
+                  <label class="text-[9px] font-bold text-text-subtle uppercase tracking-wider block mb-1">Прив'язка до бази</label>
                   <div class="flex items-center gap-1.5">
                     <div class="flex-1 min-w-0">
                       <StopSelector
@@ -5620,7 +5631,7 @@ const hierarchicalBranches = computed(() => {
                     <button v-if="routeGraph.nodes[node.id]?.realId"
                             type="button"
                             @click.stop="openStopEditModal(routeGraph.nodes[node.id].realId)"
-                            class="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-500 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 transition-colors cursor-pointer"
+                            class="shrink-0 p-1.5 rounded-lg border border-border bg-surface text-text-muted hover:text-cat-teal-700 hover:border-cat-teal-300 hover:bg-cat-teal-50 transition-colors cursor-pointer"
                             title="Редагувати зупинку в конструкторі (координати, напрямок)">
                       <SvgIcon name="pencil" class="w-3.5 h-3.5" />
                     </button>
@@ -5630,25 +5641,25 @@ const hierarchicalBranches = computed(() => {
                 <!-- Rest time + Lunch toggle -->
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 min-w-0">
-                    <SvgIcon name="bed" class="w-3.5 h-3 text-gray-400 shrink-0" />
-                    <span class="text-[11px] font-semibold text-gray-500">Відстій</span>
+                    <SvgIcon name="bed" class="w-3.5 h-3 text-text-subtle shrink-0" />
+                    <span class="text-[11px] font-semibold text-text-muted">Відстій</span>
                     <input v-model.number="routeGraph.nodes[node.id].waitMin" type="number" min="0"
-                      class="w-10 text-center border border-gray-200 rounded-lg py-1 text-xs font-bold text-gray-800 bg-white focus:outline-none focus:border-blue-400"
+                      class="w-10 text-center border border-border rounded-lg py-1 text-xs font-bold text-text-strong bg-surface focus:outline-none focus:border-accent-400"
                       title="Мінімальний час відпочинку (хв)"/>
-                    <span class="text-gray-300 font-bold text-xs">–</span>
+                    <span class="text-text-disabled font-bold text-xs">–</span>
                     <input v-model.number="routeGraph.nodes[node.id].waitMax" type="number" min="0"
-                      class="w-10 text-center border border-gray-200 rounded-lg py-1 text-xs font-bold text-gray-800 bg-white focus:outline-none focus:border-blue-400"
+                      class="w-10 text-center border border-border rounded-lg py-1 text-xs font-bold text-text-strong bg-surface focus:outline-none focus:border-accent-400"
                       title="Максимальний час відпочинку (хв)"/>
-                    <span class="text-[10px] font-semibold text-gray-400">хв</span>
+                    <span class="text-[10px] font-semibold text-text-subtle">хв</span>
                   </div>
 
                   <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold cursor-pointer transition-colors shrink-0 select-none"
                          :class="routeGraph.nodes[node.id].canLunch
-                           ? 'bg-blue-50/70 border-blue-200 text-blue-700'
-                           : 'bg-white border-gray-200 text-gray-600 hover:bg-gray-50'"
+                           ? 'bg-accent-50/70 border-accent-200 text-accent-700'
+                           : 'bg-surface border-border text-text-secondary hover:bg-surface-subtle'"
                          title="Чи дозволено обід на цій кінцевій">
                     <input type="checkbox" v-model="routeGraph.nodes[node.id].canLunch"
-                           class="w-3.5 h-3.5 rounded border-gray-300 cursor-pointer"
+                           class="w-3.5 h-3.5 rounded border-border-strong cursor-pointer"
                            :style="{ accentColor: routeColor }"/>
                     <SvgIcon name="lunch" class="w-2.5 h-3 shrink-0 opacity-85" />
                     <span>Обід</span>
@@ -5656,7 +5667,7 @@ const hierarchicalBranches = computed(() => {
                 </div>
 
                 <!-- Per-period depot release / zero-run checkbox -->
-                <label class="pt-2 border-t border-gray-200/80 flex items-center justify-between gap-2 select-none group"
+                <label class="pt-2 border-t border-border/80 flex items-center justify-between gap-2 select-none group"
                        :class="isNodeDisabledForPeriod(node.id) ? 'cursor-not-allowed opacity-60' : 'cursor-pointer'"
                        :title="isNodeDisabledForPeriod(node.id)
                          ? 'Кінцева вимкнена у цей проміжок часу — нульовий рейс неможливий'
@@ -5666,22 +5677,22 @@ const hierarchicalBranches = computed(() => {
                            :disabled="isNodeDisabledForPeriod(node.id)"
                            :checked="isDepotAllowedForPeriod(node.id)"
                            @change="toggleDepotForPeriod(node.id)"
-                           class="w-3.5 h-3.5 rounded border-gray-300 shrink-0 disabled:cursor-not-allowed"
+                           class="w-3.5 h-3.5 rounded border-border-strong shrink-0 disabled:cursor-not-allowed"
                            :style="{ accentColor: routeColor }"/>
                     <SvgIcon name="depot" class="w-3.5 h-3 shrink-0 transition-colors"
-                             :class="isDepotAllowedForPeriod(node.id) ? 'text-emerald-600' : 'text-gray-400'" />
+                             :class="isDepotAllowedForPeriod(node.id) ? 'text-cat-emerald-600' : 'text-text-subtle'" />
                     <span class="text-[11px] font-semibold truncate transition-colors"
-                          :class="isDepotAllowedForPeriod(node.id) ? 'text-gray-900' : 'text-gray-500'">
+                          :class="isDepotAllowedForPeriod(node.id) ? 'text-text' : 'text-text-muted'">
                       Випуск (нульовий рейс)
                     </span>
                   </span>
 
                   <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold tabular-nums shrink-0 transition-colors"
                         :class="isNodeDisabledForPeriod(node.id)
-                          ? 'bg-gray-200/80 border-gray-300 text-gray-500 line-through'
+                          ? 'bg-surface-pressed/80 border-border-strong text-text-muted line-through'
                           : (isDepotAllowedForPeriod(node.id)
-                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
-                              : 'bg-white border-gray-200 text-gray-400')">
+                              ? 'bg-cat-emerald-50 border-cat-emerald-200 text-cat-emerald-700'
+                              : 'bg-surface border-border text-text-subtle')">
                     {{ routePeriods[selectedPeriodIdx]?.period }}
                   </span>
                 </label>
@@ -5690,7 +5701,7 @@ const hierarchicalBranches = computed(() => {
 
             <div v-if="!isDashboardSidebar && controllableNonTerminusNodes.length > 0">
               <select @change="makeTerminus($event.target.value); $event.target.value=''"
-                      class="w-full bg-white border border-gray-200 rounded-xl px-2.5 py-2 text-xs font-semibold text-gray-700 focus:outline-none focus:border-blue-400 cursor-pointer">
+                      class="w-full bg-surface border border-border rounded-xl px-2.5 py-2 text-xs font-semibold text-text-body focus:outline-none focus:border-accent-400 cursor-pointer">
                 <option value="">+ Зробити контрольну кінцевою</option>
                 <option v-for="n in controllableNonTerminusNodes" :key="n.id" :value="n.id">
                   {{ n._isBranchNode ? `${n.name} (${n._branchName})` : n.name }}
@@ -5701,11 +5712,11 @@ const hierarchicalBranches = computed(() => {
 
           <!-- Time range & Period Switcher Slider -->
           <Transition name="pill-swap">
-          <div v-if="!isTableViewOpen" class="border border-gray-200 rounded-2xl p-4 flex flex-col gap-2.5">
+          <div v-if="!isTableViewOpen" class="border border-border rounded-2xl p-4 flex flex-col gap-2.5">
             <div class="flex items-center justify-between gap-1.5 flex-wrap">
-              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Часові проміжки доби</p>
+              <p class="text-[10px] font-semibold text-text-subtle uppercase tracking-wider">Часові проміжки доби</p>
               <button @click="addTimePeriod"
-                      class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-blue-200 text-blue-600 hover:bg-blue-50 transition cursor-pointer"
+                      class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-accent-200 text-accent-600 hover:bg-accent-50 transition cursor-pointer"
                       title="Додати новий проміжок у кінець">
                 + Додати проміжок
               </button>
@@ -5719,11 +5730,11 @@ const hierarchicalBranches = computed(() => {
                      :step="1"
                      :value="selectedPeriodIdx"
                      @input="e => selectPeriodByIndex(+e.target.value)"
-                     class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                     class="w-full h-1.5 bg-surface-pressed rounded-lg appearance-none cursor-pointer"
                      :style="{ accentColor: routeColor }" />
-              <div class="flex justify-between text-[10px] text-gray-400 font-semibold">
+              <div class="flex justify-between text-[10px] text-text-subtle font-semibold">
                 <span>Проміжок {{ selectedPeriodIdx + 1 }} з {{ routePeriods.length }}</span>
-                <span class="text-gray-700 font-bold">Оборот: {{ totalTime }} хв</span>
+                <span class="text-text-body font-bold">Оборот: {{ totalTime }} хв</span>
               </div>
             </div>
 
@@ -5732,12 +5743,12 @@ const hierarchicalBranches = computed(() => {
               <div v-for="(pt, idx) in routePeriods" :key="idx"
                    class="inline-flex items-center rounded-full border text-[11px] font-bold transition overflow-hidden"
                    :class="[
-                     selectedPeriodIdx === idx ? 'text-white shadow-xs' : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-gray-100',
-                     validationIssues.redErrors.some(e => e.periodIdx === idx) ? 'ring-2 ring-red-500 ring-offset-1' : ''
+                     selectedPeriodIdx === idx ? 'text-on-solid shadow-xs' : 'bg-surface-subtle text-text-body border-border hover:bg-surface-hover',
+                     validationIssues.redErrors.some(e => e.periodIdx === idx) ? 'ring-2 ring-danger-500 ring-offset-1' : ''
                    ]"
                    :style="selectedPeriodIdx === idx ? { backgroundColor: routeColor, borderColor: routeColor } : {}">
                 <button @click="selectPeriodByIndex(idx)" class="px-2.5 py-1 cursor-pointer flex items-center gap-1">
-                  <span v-if="validationIssues.redErrors.some(e => e.periodIdx === idx)" class="w-1.5 h-1.5 rounded-full bg-red-400 shrink-0"></span>
+                  <span v-if="validationIssues.redErrors.some(e => e.periodIdx === idx)" class="w-1.5 h-1.5 rounded-full bg-danger-400 shrink-0"></span>
                   <span>{{ pt.period }}</span>
                 </button>
                 <button v-if="routePeriods.length > 1"
@@ -5752,34 +5763,34 @@ const hierarchicalBranches = computed(() => {
             <div :class="isWideSidebar ? 'grid grid-cols-12 gap-3 items-end mt-1' : 'flex flex-col gap-2.5'">
               <div class="flex items-center gap-2" :class="isWideSidebar ? 'col-span-6' : 'mt-1'">
                 <div class="flex-1">
-                  <label class="text-[10px] text-gray-400 mb-0.5 block">Від</label>
+                  <label class="text-[10px] text-text-subtle mb-0.5 block">Від</label>
                   <input type="time"
                     :value="fmtTime(timeStart)"
                     @change="e => onTimeStartChange(e.target.value, e.target)"
                     @blur="e => onTimeStartChange(e.target.value, e.target)"
-                    class="w-full border border-gray-200 rounded-xl px-2 py-1.5 text-sm font-bold text-gray-800 bg-gray-50 focus:outline-none focus:border-blue-400"/>
+                    class="w-full border border-border rounded-xl px-2 py-1.5 text-sm font-bold text-text-strong bg-surface-subtle focus:outline-none focus:border-accent-400"/>
                 </div>
-                <span class="text-gray-300 mt-4">—</span>
+                <span class="text-text-disabled mt-4">—</span>
                 <div class="flex-1">
-                  <label class="text-[10px] text-gray-400 mb-0.5 block">До</label>
+                  <label class="text-[10px] text-text-subtle mb-0.5 block">До</label>
                   <input type="time"
                     :value="fmtTime(timeEnd)"
                     @change="e => onTimeEndChange(e.target.value, e.target)"
                     @blur="e => onTimeEndChange(e.target.value, e.target)"
-                    class="w-full border border-gray-200 rounded-xl px-2 py-1.5 text-sm font-bold text-gray-800 bg-gray-50 focus:outline-none focus:border-blue-400"/>
+                    class="w-full border border-border rounded-xl px-2 py-1.5 text-sm font-bold text-text-strong bg-surface-subtle focus:outline-none focus:border-accent-400"/>
                 </div>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap" :class="isWideSidebar ? 'col-span-6 justify-end pb-1' : 'justify-between gap-1'">
                 <div class="flex gap-1 flex-wrap">
                   <button v-for="d in [-60,-15,15,60]" :key="d"
                     @click="shiftTime(d)"
-                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-gray-200 text-gray-500 hover:bg-gray-100 transition-colors cursor-pointer"
+                    class="text-[10px] font-semibold px-2 py-0.5 rounded-full border border-border text-text-muted hover:bg-surface-hover transition-colors cursor-pointer"
                     :title="`${d > 0 ? 'Додати' : 'Відняти'} ${Math.abs(d)} хв до кінця проміжку`">
                     {{ d > 0 ? '+' : '' }}{{ d }}хв
                   </button>
                 </div>
                 <button @click="openSplitTimePrompt"
-                  class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-gray-300 text-gray-700 hover:bg-gray-100 transition-colors cursor-pointer"
+                  class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-border-strong text-text-body hover:bg-surface-hover transition-colors cursor-pointer"
                   title="Поділити проміжок">
                   <SvgIcon name="split" class="w-3.5 h-3" />
                   <span>Поділити проміжок</span>
@@ -5788,27 +5799,27 @@ const hierarchicalBranches = computed(() => {
             </div>
 
             <!-- Inline prompt asking for exact split time -->
-            <div v-if="isSplitPeriodOpen" class="mt-1 p-3 rounded-xl bg-gray-50 border border-gray-200 flex flex-col gap-2">
+            <div v-if="isSplitPeriodOpen" class="mt-1 p-3 rounded-xl bg-surface-subtle border border-border flex flex-col gap-2">
               <div class="flex items-center justify-between">
-                <span class="text-[10px] font-bold text-gray-600 uppercase tracking-wider">Оберіть час поділу ({{ fmtTime(timeStart) }} – {{ fmtTime(timeEnd) }})</span>
-                <button @click="isSplitPeriodOpen = false" class="text-gray-400 hover:text-gray-600 text-xs cursor-pointer">✕</button>
+                <span class="text-[10px] font-bold text-text-secondary uppercase tracking-wider">Оберіть час поділу ({{ fmtTime(timeStart) }} – {{ fmtTime(timeEnd) }})</span>
+                <button @click="isSplitPeriodOpen = false" class="text-text-subtle hover:text-text-secondary text-xs cursor-pointer">✕</button>
               </div>
               <div class="flex items-center gap-2">
                 <input type="time"
                        :value="fmtTime(splitTimeMinutes)"
                        @change="e => { const parsed = parseTimeStrToMinutes(e.target.value, splitTimeMinutes); splitTimeMinutes = Math.max(timeStart + 1, Math.min(timeEnd - 1, parsed)); e.target.value = fmtTime(splitTimeMinutes); }"
                        @blur="e => { const parsed = parseTimeStrToMinutes(e.target.value, splitTimeMinutes); splitTimeMinutes = Math.max(timeStart + 1, Math.min(timeEnd - 1, parsed)); e.target.value = fmtTime(splitTimeMinutes); }"
-                       class="flex-1 border border-gray-200 rounded-xl px-2.5 py-1.5 text-sm font-bold text-gray-800 bg-white focus:outline-none focus:border-blue-400" />
+                       class="flex-1 border border-border rounded-xl px-2.5 py-1.5 text-sm font-bold text-text-strong bg-surface focus:outline-none focus:border-accent-400" />
                 <button @click="splitTimePeriod"
                         :disabled="splitTimeMinutes <= timeStart || splitTimeMinutes >= timeEnd"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold text-white transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                        class="px-3 py-1.5 rounded-xl text-xs font-bold text-on-solid transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         :style="{ backgroundColor: routeColor }">
                   Поділити
                 </button>
               </div>
-              <div class="text-[10px] text-gray-500 font-medium flex items-center justify-between">
-                <span>1: <b class="text-gray-800">{{ fmtTime(timeStart) }} - {{ fmtTime(splitTimeMinutes) }}</b></span>
-                <span>2: <b class="text-gray-800">{{ fmtTime(splitTimeMinutes) }} - {{ fmtTime(timeEnd) }}</b></span>
+              <div class="text-[10px] text-text-muted font-medium flex items-center justify-between">
+                <span>1: <b class="text-text-strong">{{ fmtTime(timeStart) }} - {{ fmtTime(splitTimeMinutes) }}</b></span>
+                <span>2: <b class="text-text-strong">{{ fmtTime(splitTimeMinutes) }} - {{ fmtTime(timeEnd) }}</b></span>
               </div>
             </div>
           </div>
@@ -5816,11 +5827,11 @@ const hierarchicalBranches = computed(() => {
 
           <!-- Segments -->
           <Transition name="pill-swap">
-          <div v-if="!isTableViewOpen" class="border border-gray-200 rounded-2xl p-4">
+          <div v-if="!isTableViewOpen" class="border border-border rounded-2xl p-4">
             <div class="flex items-center justify-between mb-3">
-              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Ділянки маршруту</p>
-              <span v-if="hasFinishedBranches" class="text-[9px] font-bold text-gray-400">
-                Проміжок: <b class="text-gray-700">{{ routePeriods[selectedPeriodIdx]?.period }}</b>
+              <p class="text-[10px] font-semibold text-text-subtle uppercase tracking-wider">Ділянки маршруту</p>
+              <span v-if="hasFinishedBranches" class="text-[9px] font-bold text-text-subtle">
+                Проміжок: <b class="text-text-body">{{ routePeriods[selectedPeriodIdx]?.period }}</b>
               </span>
             </div>
             <div :class="isWideSidebar ? 'grid grid-cols-2 gap-2.5' : ''">
@@ -5828,24 +5839,24 @@ const hierarchicalBranches = computed(() => {
                  class="transition-colors"
                  :class="[
                    isWideSidebar ? 'rounded-xl border p-2.5 flex flex-col justify-between' : 'mb-2.5 pb-2.5 border-b last:border-0 last:mb-0 last:pb-0',
-                   segItem.disabled ? 'opacity-60 bg-gray-50/80 rounded-xl px-2.5 py-2 border-gray-200' : '',
+                   segItem.disabled ? 'opacity-60 bg-surface-subtle/80 rounded-xl px-2.5 py-2 border-border' : '',
                    validationIssues.segmentIssues?.[segItem.toggleId] === 'red' || validationIssues.segmentIssues?.[segItem.id] === 'red'
-                     ? 'border-red-400 bg-red-50/30 rounded-xl px-2.5 py-2 border-b-2'
+                     ? 'border-danger-400 bg-danger-50/30 rounded-xl px-2.5 py-2 border-b-2'
                      : (validationIssues.segmentIssues?.[segItem.toggleId] === 'yellow' || validationIssues.segmentIssues?.[segItem.id] === 'yellow'
-                         ? 'border-amber-400 bg-amber-50/30 rounded-xl px-2.5 py-2 border-b-2'
-                         : (isWideSidebar ? 'border-gray-200/80 bg-gray-50/30' : 'border-gray-100'))
+                         ? 'border-warning-400 bg-warning-50/30 rounded-xl px-2.5 py-2 border-b-2'
+                         : (isWideSidebar ? 'border-border/80 bg-surface-subtle/30' : 'border-border-subtle'))
                  ]">
               <div class="flex items-center justify-between mb-1.5 gap-1.5">
                 <span class="text-xs font-bold truncate flex items-center gap-1.5 min-w-0"
                       :class="[
-                        segItem.disabled ? 'text-gray-400 line-through' : (segItem.isBranch ? 'text-purple-700' : 'text-gray-700'),
-                        validationIssues.segmentIssues?.[segItem.toggleId] === 'red' || validationIssues.segmentIssues?.[segItem.id] === 'red' ? 'underline decoration-red-500 decoration-2 underline-offset-4 text-red-700' : '',
-                        validationIssues.segmentIssues?.[segItem.toggleId] === 'yellow' || validationIssues.segmentIssues?.[segItem.id] === 'yellow' ? 'underline decoration-amber-400 decoration-2 underline-offset-4 text-amber-800' : ''
+                        segItem.disabled ? 'text-text-subtle line-through' : (segItem.isBranch ? 'text-cat-purple-700' : 'text-text-body'),
+                        validationIssues.segmentIssues?.[segItem.toggleId] === 'red' || validationIssues.segmentIssues?.[segItem.id] === 'red' ? 'underline decoration-danger-500 decoration-2 underline-offset-4 text-danger-700' : '',
+                        validationIssues.segmentIssues?.[segItem.toggleId] === 'yellow' || validationIssues.segmentIssues?.[segItem.id] === 'yellow' ? 'underline decoration-warning-400 decoration-2 underline-offset-4 text-warning-800' : ''
                       ]">
-                  <span v-if="segItem.isConnecting" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-indigo-100 text-indigo-700 shrink-0">З'єднувальна ділянка</span>
-                  <span v-else-if="segItem.isSubBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-violet-100 text-violet-700 shrink-0">Підгілка</span>
-                  <span v-else-if="segItem.isBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-purple-100 text-purple-700 shrink-0">Гілка</span>
-                  <span v-else-if="segItem.subBadge" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-amber-100 text-amber-800 shrink-0">{{ segItem.subBadge }}</span>
+                  <span v-if="segItem.isConnecting" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-cat-indigo-100 text-cat-indigo-700 shrink-0">З'єднувальна ділянка</span>
+                  <span v-else-if="segItem.isSubBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-cat-violet-100 text-cat-violet-700 shrink-0">Підгілка</span>
+                  <span v-else-if="segItem.isBranch" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-cat-purple-100 text-cat-purple-700 shrink-0">Гілка</span>
+                  <span v-else-if="segItem.subBadge" class="px-1.5 py-0.5 text-[8px] font-bold uppercase rounded bg-warning-100 text-warning-800 shrink-0">{{ segItem.subBadge }}</span>
                   <span class="truncate" :title="segItem.name">{{ segItem.name }}</span>
                 </span>
                 <div class="flex items-center gap-1 shrink-0">
@@ -5853,40 +5864,40 @@ const hierarchicalBranches = computed(() => {
                           @click.stop="handleToggleChain(segItem.toggleId)"
                           class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
                           :class="segItem.disabled
-                            ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
-                            : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
+                            ? 'bg-surface-hover text-text-muted border-border-strong hover:bg-surface-pressed'
+                            : 'bg-cat-emerald-50 text-cat-emerald-600 border-cat-emerald-200 hover:bg-cat-emerald-100'"
                           :title="segItem.disabled ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
                     <SvgIcon name="power" class="w-3.5 h-3.5" />
                   </button>
                   <button @click="router.push({ query: { ...route.query, segmentId: segItem.id } })"
-                    class="w-6 h-6 rounded-full border border-blue-200 bg-blue-50/60 text-blue-600 hover:bg-blue-100 flex items-center justify-center transition-colors cursor-pointer"
+                    class="w-6 h-6 rounded-full border border-accent-200 bg-accent-50/60 text-accent-600 hover:bg-accent-100 flex items-center justify-center transition-colors cursor-pointer"
                     title="Налаштувати ділянку">
                     <SvgIcon name="gear" class="w-3.5 h-3.5" />
                   </button>
                   <button v-if="!isViewMode"
                     @click.stop="openDeleteSegmentModal(segItem.id)"
-                    class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer"
+                    class="w-6 h-6 rounded-full border border-border text-text-subtle hover:text-danger-500 hover:border-danger-200 hover:bg-danger-50 flex items-center justify-center transition-colors cursor-pointer"
                     title="Видалити ділянку або контрольну точку">
                     <SvgIcon name="trash" class="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-1.5">
-                <div class="bg-gray-50 rounded-xl p-2 text-center border border-gray-100">
-                  <div class="text-gray-400 text-[9px] mb-0.5 uppercase tracking-wider">Час хв</div>
-                  <div class="font-bold text-sm text-gray-800">{{ segItem.travelTime }}</div>
+                <div class="bg-surface-subtle rounded-xl p-2 text-center border border-border-subtle">
+                  <div class="text-text-subtle text-[9px] mb-0.5 uppercase tracking-wider">Час хв</div>
+                  <div class="font-bold text-sm text-text-strong">{{ segItem.travelTime }}</div>
                 </div>
-                <div class="bg-gray-50 rounded-xl p-2 text-center border border-gray-100">
-                  <div class="text-gray-400 text-[9px] mb-0.5 uppercase tracking-wider">Інт. від</div>
-                  <div class="font-bold text-sm text-gray-800">{{ segItem.interval }}</div>
+                <div class="bg-surface-subtle rounded-xl p-2 text-center border border-border-subtle">
+                  <div class="text-text-subtle text-[9px] mb-0.5 uppercase tracking-wider">Інт. від</div>
+                  <div class="font-bold text-sm text-text-strong">{{ segItem.interval }}</div>
                 </div>
-                <div class="bg-gray-50 rounded-xl p-2 text-center border border-gray-100">
-                  <div class="text-gray-400 text-[9px] mb-0.5 uppercase tracking-wider">Інт. до</div>
-                  <div class="font-bold text-sm text-gray-800">{{ segItem.intervalMax }}</div>
+                <div class="bg-surface-subtle rounded-xl p-2 text-center border border-border-subtle">
+                  <div class="text-text-subtle text-[9px] mb-0.5 uppercase tracking-wider">Інт. до</div>
+                  <div class="font-bold text-sm text-text-strong">{{ segItem.intervalMax }}</div>
                 </div>
               </div>
-              <p class="text-[10px] text-gray-400 mt-1.5">
-                Зупинок: <b class="text-gray-600">{{ segItem.stops ? segItem.stops.length : 0 }}</b>
+              <p class="text-[10px] text-text-subtle mt-1.5">
+                Зупинок: <b class="text-text-secondary">{{ segItem.stops ? segItem.stops.length : 0 }}</b>
               </p>
             </div>
             </div>
@@ -5897,14 +5908,14 @@ const hierarchicalBranches = computed(() => {
           <div :class="(isDashboardSidebar && !isTableViewOpen && branches.length > 0) ? 'grid grid-cols-2 gap-3 items-start' : 'flex flex-col gap-3'">
             <!-- Branches -->
             <Transition name="pill-swap">
-            <div v-if="branches.length && !isTableViewOpen" class="border border-gray-200 rounded-2xl p-4">
-              <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-2">Альтернативи</p>
+            <div v-if="branches.length && !isTableViewOpen" class="border border-border rounded-2xl p-4">
+              <p class="text-[10px] font-semibold text-text-subtle uppercase tracking-wider mb-2">Альтернативи</p>
               <div v-for="item in hierarchicalBranches" :key="'pbr-' + item.br.id"
-                   class="flex items-center justify-between py-1.5 border-b border-gray-100 last:border-0 text-sm gap-2"
+                   class="flex items-center justify-between py-1.5 border-b border-border-subtle last:border-0 text-sm gap-2"
                    :style="item.depth > 0 ? { paddingLeft: (item.depth * 12) + 'px' } : undefined">
                 <span class="font-semibold truncate flex items-center gap-1 min-w-0"
-                      :class="item.br.sections?.[0] && isTargetDisabled(item.br.sections[0].id) ? 'text-gray-400 line-through' : 'text-gray-700'">
-                  <span v-if="item.depth > 0" class="text-purple-400 font-bold text-xs shrink-0">↳</span>
+                      :class="item.br.sections?.[0] && isTargetDisabled(item.br.sections[0].id) ? 'text-text-subtle line-through' : 'text-text-body'">
+                  <span v-if="item.depth > 0" class="text-cat-purple-400 font-bold text-xs shrink-0">↳</span>
                   <span class="truncate" :title="item.br.name">{{ item.br.name }}</span>
                 </span>
                 <div class="flex items-center gap-1 shrink-0">
@@ -5912,14 +5923,14 @@ const hierarchicalBranches = computed(() => {
                           @click.stop="handleToggleChain(item.br.sections[0].id)"
                           class="w-6 h-6 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
                           :class="isTargetDisabled(item.br.sections[0].id)
-                            ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
-                            : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
+                            ? 'bg-surface-hover text-text-muted border-border-strong hover:bg-surface-pressed'
+                            : 'bg-cat-emerald-50 text-cat-emerald-600 border-cat-emerald-200 hover:bg-cat-emerald-100'"
                           :title="isTargetDisabled(item.br.sections[0].id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
                     <SvgIcon name="power" class="w-3.5 h-3.5" />
                   </button>
                   <button v-if="!isViewMode" @click="deleteBranchDirect(item.br)"
                     title="Видалити альтернативу"
-                    class="w-6 h-6 rounded-full border border-gray-200 text-gray-400 hover:text-red-500 hover:border-red-200 hover:bg-red-50 flex items-center justify-center transition-colors cursor-pointer">
+                    class="w-6 h-6 rounded-full border border-border text-text-subtle hover:text-danger-500 hover:border-danger-200 hover:bg-danger-50 flex items-center justify-center transition-colors cursor-pointer">
                     <SvgIcon name="trash" class="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -5928,36 +5939,36 @@ const hierarchicalBranches = computed(() => {
             </Transition>
 
             <!-- Summary -->
-            <div class="border border-gray-200 rounded-2xl p-3.5 flex flex-col gap-2">
+            <div class="border border-border rounded-2xl p-3.5 flex flex-col gap-2">
               <div class="flex items-center justify-between gap-2">
-                <p class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">Оборот</p>
-                <div class="flex items-center gap-3 text-xs font-bold text-gray-700 shrink-0 tabular-nums">
+                <p class="text-[10px] font-semibold text-text-subtle uppercase tracking-wider">Оборот</p>
+                <div class="flex items-center gap-3 text-xs font-bold text-text-body shrink-0 tabular-nums">
                   <span class="inline-flex items-center gap-1" title="Кількість зупинок у колі обороту">
-                    <SvgIcon name="stops" class="w-2.5 h-3.5 text-gray-500" />
+                    <SvgIcon name="stops" class="w-2.5 h-3.5 text-text-muted" />
                     <span>{{ totalStops }}</span>
                   </span>
                   <span class="inline-flex items-center gap-1" title="Час обороту">
-                    <SvgIcon name="clock" class="w-3.5 h-3.5 text-gray-500" />
+                    <SvgIcon name="clock" class="w-3.5 h-3.5 text-text-muted" />
                     <span>{{ totalTime }} хв</span>
                   </span>
                 </div>
               </div>
               <div v-if="turnaroundLoopNames.length > 0"
-                   class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-gray-700 font-semibold leading-snug">
+                   class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-text-body font-semibold leading-snug">
                 <template v-for="(label, idx) in turnaroundLoopNames" :key="'tl-' + idx">
                   <span class="inline-flex items-center gap-1.5">
-                    <SvgIcon name="arrow-right-mini" v-if="idx > 0" class="w-3 h-3 text-gray-400 shrink-0" />
+                    <SvgIcon name="arrow-right-mini" v-if="idx > 0" class="w-3 h-3 text-text-subtle shrink-0" />
                     <span>{{ label }}</span>
                   </span>
                 </template>
               </div>
-              <p v-else class="text-xs text-gray-400 italic">Кінцеві не задано</p>
+              <p v-else class="text-xs text-text-subtle italic">Кінцеві не задано</p>
             </div>
           </div>
         </div>
 
         <!-- Footer -->
-        <div class="border-t border-gray-200 p-5 bg-white shrink-0"
+        <div class="border-t border-border p-5 bg-surface shrink-0"
              :class="isWideSidebar ? 'flex items-center justify-between gap-3 flex-wrap' : 'flex flex-col gap-2.5'">
           <button v-if="hasBlockingValidationIssues"
                   type="button"
@@ -5966,24 +5977,24 @@ const hierarchicalBranches = computed(() => {
                   :class="[
                     isWideSidebar ? 'flex-1 min-w-[200px]' : 'w-full',
                     validationIssues.totalErrors > 0
-                      ? 'bg-red-50/70 border-red-200/80 text-red-700 hover:bg-red-50'
-                      : 'bg-amber-50/70 border-amber-200/80 text-amber-800 hover:bg-amber-50'
+                      ? 'bg-danger-50/70 border-danger-200/80 text-danger-700 hover:bg-danger-50'
+                      : 'bg-warning-50/70 border-warning-200/80 text-warning-800 hover:bg-warning-50'
                   ]">
             <span class="truncate">Виправте помилки перед збереженням</span>
             <span class="flex items-center gap-2 shrink-0">
-              <span v-if="validationIssues.totalErrors > 0" class="inline-flex items-center gap-1 font-bold text-red-600 font-mono">
-                <span class="w-2 h-2 rounded-full bg-red-500"></span>
+              <span v-if="validationIssues.totalErrors > 0" class="inline-flex items-center gap-1 font-bold text-danger-600 font-mono">
+                <span class="w-2 h-2 rounded-full bg-danger-500"></span>
                 {{ validationIssues.totalErrors }}
               </span>
-              <span v-if="validationIssues.totalWarnings > 0" class="inline-flex items-center gap-1 font-bold text-amber-600 font-mono">
-                <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span v-if="validationIssues.totalWarnings > 0" class="inline-flex items-center gap-1 font-bold text-warning-600 font-mono">
+                <span class="w-2 h-2 rounded-full bg-warning-400"></span>
                 {{ validationIssues.totalWarnings }}
               </span>
             </span>
           </button>
           <div class="flex gap-3" :class="isWideSidebar ? 'ml-auto shrink-0' : ''">
             <button @click="router.push('/base/route')"
-              class="py-3 rounded-xl font-bold text-gray-600 bg-white border border-gray-200 hover:bg-gray-50 transition-colors text-sm cursor-pointer"
+              class="py-3 rounded-xl font-bold text-text-secondary bg-surface border border-border hover:bg-surface-subtle transition-colors text-sm cursor-pointer"
               :class="isWideSidebar ? 'px-5' : 'flex-1'">
               Скасувати
             </button>
@@ -5994,8 +6005,8 @@ const hierarchicalBranches = computed(() => {
               :class="[
                 isWideSidebar ? 'px-6' : 'flex-1',
                 hasBlockingValidationIssues
-                  ? 'bg-gray-200 text-gray-400 cursor-not-allowed shadow-none'
-                  : 'text-white hover:opacity-90 shadow-md cursor-pointer'
+                  ? 'bg-surface-pressed text-text-subtle cursor-not-allowed shadow-none'
+                  : 'text-on-solid hover:opacity-90 shadow-md cursor-pointer'
               ]"
               :style="hasBlockingValidationIssues ? {} : { backgroundColor: routeColor }">
               Зберегти маршрут
@@ -6006,16 +6017,16 @@ const hierarchicalBranches = computed(() => {
 
       <!-- SEGMENT EDITOR PANEL -->
       <div v-else key="segment-panel" class="flex-1 flex flex-col">
-        <div class="p-6 flex-1 flex flex-col gap-5 bg-gray-50">
+        <div class="p-6 flex-1 flex flex-col gap-5 bg-surface-subtle">
           
           <button @click="closeSegmentEditor"
-            class="self-start text-xs font-bold text-gray-500 hover:text-gray-900 flex items-center gap-1 transition-colors cursor-pointer">
+            class="self-start text-xs font-bold text-text-muted hover:text-text flex items-center gap-1 transition-colors cursor-pointer">
             <SvgIcon name="arrow-left" class="w-4 h-4" />
             Назад до маршруту
           </button>
 
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-gray-900 truncate min-w-0 flex-1" :title="getSegmentName(activeSegment)">
+            <h2 class="text-lg font-bold text-text truncate min-w-0 flex-1" :title="getSegmentName(activeSegment)">
               {{ getSegmentName(activeSegment) }}
             </h2>
             <div class="flex items-center gap-1.5 shrink-0">
@@ -6023,14 +6034,14 @@ const hierarchicalBranches = computed(() => {
                       @click.stop="handleToggleChain(activeSegment.id)"
                       class="w-8 h-8 rounded-full border flex items-center justify-center transition-colors cursor-pointer"
                       :class="isTargetDisabled(activeSegment.id)
-                        ? 'bg-gray-100 text-gray-500 border-gray-300 hover:bg-gray-200'
-                        : 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'"
+                        ? 'bg-surface-hover text-text-muted border-border-strong hover:bg-surface-pressed'
+                        : 'bg-cat-emerald-50 text-cat-emerald-600 border-cat-emerald-200 hover:bg-cat-emerald-100'"
                       :title="isTargetDisabled(activeSegment.id) ? 'Вимкнено на проміжок — натисніть, щоб увімкнути' : 'Увімкнено на проміжок — натисніть, щоб вимкнути'">
                 <SvgIcon name="power" class="w-4 h-4" />
               </button>
               <button v-if="!isViewMode"
                       @click.stop="openDeleteSegmentModal(activeSegment.id)"
-                      class="w-8 h-8 rounded-full border border-red-200 bg-red-50/70 text-red-600 hover:bg-red-100 flex items-center justify-center transition-colors cursor-pointer"
+                      class="w-8 h-8 rounded-full border border-danger-200 bg-danger-50/70 text-danger-600 hover:bg-danger-100 flex items-center justify-center transition-colors cursor-pointer"
                       title="Видалити ділянку або контрольну точку">
                 <SvgIcon name="trash" class="w-4 h-4" />
               </button>
@@ -6038,44 +6049,44 @@ const hierarchicalBranches = computed(() => {
           </div>
 
           <!-- Time & Intervals -->
-          <div class="bg-white border border-gray-200 rounded-2xl p-4 shadow-sm">
-            <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3">Параметри ділянки</h3>
+          <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm">
+            <h3 class="text-[10px] font-bold text-text-subtle uppercase tracking-wider mb-3">Параметри ділянки</h3>
             
             <div :class="(isDashboardSidebar && activeSegmentNodes.length > 0) ? 'grid grid-cols-12 gap-4 items-start' : ''">
               <div class="grid grid-cols-3 gap-3"
                    :class="(isDashboardSidebar && activeSegmentNodes.length > 0) ? 'col-span-5' : 'mb-3'">
                 <div>
-                  <label class="text-[10px] font-semibold text-gray-500 block mb-1">Час в дорозі</label>
+                  <label class="text-[10px] font-semibold text-text-muted block mb-1">Час в дорозі</label>
                   <div class="relative">
                     <input v-model.number="routeGraph.segments[activeSegment.id].travelTime" type="number" min="1"
-                      class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400 pr-6"/>
-                    <span class="absolute right-2 top-1.5 text-xs font-bold text-gray-400">хв</span>
+                      class="w-full bg-surface-subtle border border-border rounded-lg px-2 py-1.5 text-sm font-bold text-text-strong focus:outline-none focus:border-accent-400 pr-6"/>
+                    <span class="absolute right-2 top-1.5 text-xs font-bold text-text-subtle">хв</span>
                   </div>
                 </div>
                 <div>
-                  <label class="text-[10px] font-semibold text-gray-500 block mb-1">Інтервал від</label>
+                  <label class="text-[10px] font-semibold text-text-muted block mb-1">Інтервал від</label>
                   <input v-model="routeGraph.segments[activeSegment.id].interval" type="text"
-                    class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400"/>
+                    class="w-full bg-surface-subtle border border-border rounded-lg px-2 py-1.5 text-sm font-bold text-text-strong focus:outline-none focus:border-accent-400"/>
                 </div>
                 <div>
-                  <label class="text-[10px] font-semibold text-gray-500 block mb-1">Інтервал до</label>
+                  <label class="text-[10px] font-semibold text-text-muted block mb-1">Інтервал до</label>
                   <input v-model="routeGraph.segments[activeSegment.id].intervalMax" type="text"
-                    class="w-full bg-gray-50 border border-gray-200 rounded-lg px-2 py-1.5 text-sm font-bold text-gray-800 focus:outline-none focus:border-blue-400"/>
+                    class="w-full bg-surface-subtle border border-border rounded-lg px-2 py-1.5 text-sm font-bold text-text-strong focus:outline-none focus:border-accent-400"/>
                 </div>
               </div>
 
               <!-- Control nodes forming this segment -->
               <div v-if="activeSegmentNodes.length > 0"
-                   :class="isDashboardSidebar ? 'col-span-7 border-l border-gray-100 pl-4' : 'mt-4 pt-4 border-t border-gray-100'">
-                 <h4 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Контрольні точки ділянки</h4>
+                   :class="isDashboardSidebar ? 'col-span-7 border-l border-border-subtle pl-4' : 'mt-4 pt-4 border-t border-border-subtle'">
+                 <h4 class="text-[10px] font-bold text-text-subtle uppercase tracking-wider mb-2">Контрольні точки ділянки</h4>
                  <div v-for="node in activeSegmentNodes" :key="'cn-' + node.id"
                       class="mt-2 flex items-center gap-1 pb-1.5 border-b-2 transition-colors"
                       :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                        ? 'border-red-500'
+                        ? 'border-danger-500'
                         : 'border-transparent'">
                    <span class="text-xs font-medium w-1/3 truncate"
                          :class="validationIssues.nodeIssues?.[node.id] === 'red'
-                           ? 'text-red-600 font-bold underline decoration-red-500 decoration-2 underline-offset-2'
+                           ? 'text-danger-600 font-bold underline decoration-danger-500 decoration-2 underline-offset-2'
                            : ''"
                          :title="node.name">{{ node.name }}</span>
                    <div class="flex-1 min-w-0">
@@ -6089,13 +6100,13 @@ const hierarchicalBranches = computed(() => {
                    <button v-if="routeGraph.nodes[node.id]?.realId"
                            type="button"
                            @click.stop="openStopEditModal(routeGraph.nodes[node.id].realId)"
-                           class="shrink-0 text-gray-400 hover:text-teal-700 hover:bg-teal-50 p-1 rounded-lg transition-colors cursor-pointer"
+                           class="shrink-0 text-text-subtle hover:text-cat-teal-700 hover:bg-cat-teal-50 p-1 rounded-lg transition-colors cursor-pointer"
                            title="Редагувати зупинку в конструкторі (координати, напрямок)">
                      <SvgIcon name="pencil" class="w-3.5 h-3.5" />
                    </button>
                    <button v-if="!isViewMode && isNodeDeletableInSegment(node)"
                            @click.stop="openDeleteSegmentModal(activeSegment.id, node.id)"
-                           class="shrink-0 text-gray-300 hover:text-red-500 hover:bg-red-50 p-1 rounded-lg transition-colors cursor-pointer"
+                           class="shrink-0 text-text-disabled hover:text-danger-500 hover:bg-danger-50 p-1 rounded-lg transition-colors cursor-pointer"
                            :title="`Видалити контрольну точку «${node.name}»`">
                      <SvgIcon name="trash" class="w-3.5 h-3.5" />
                    </button>
@@ -6105,14 +6116,14 @@ const hierarchicalBranches = computed(() => {
           </div>
 
           <!-- Stops List -->
-          <div class="flex-1 flex flex-col min-h-0 bg-white border border-gray-200 rounded-2xl shadow-sm">
-            <div class="p-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Зупинки на ділянці</h3>
-              <span class="text-xs font-bold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{{ (activeSegment.unifiedStops || activeSegment.stops).length }}</span>
+          <div class="flex-1 flex flex-col min-h-0 bg-surface border border-border rounded-2xl shadow-sm">
+            <div class="p-4 border-b border-border-subtle flex items-center justify-between">
+              <h3 class="text-[10px] font-bold text-text-subtle uppercase tracking-wider">Зупинки на ділянці</h3>
+              <span class="text-xs font-bold bg-surface-hover text-text-secondary px-2 py-0.5 rounded-full">{{ (activeSegment.unifiedStops || activeSegment.stops).length }}</span>
             </div>
             
             <div class="p-3 overflow-y-auto flex-1">
-              <div v-if="(activeSegment.unifiedStops || activeSegment.stops).length === 0" class="p-4 text-center text-gray-400 text-sm font-medium">
+              <div v-if="(activeSegment.unifiedStops || activeSegment.stops).length === 0" class="p-4 text-center text-text-subtle text-sm font-medium">
                 Немає зупинок. Додайте їх на схемі.
               </div>
               <div v-else :class="isWideSidebar ? 'grid grid-cols-2 gap-2.5 content-start' : 'flex flex-col gap-2'">
@@ -6121,33 +6132,33 @@ const hierarchicalBranches = computed(() => {
                      class="flex justify-center my-2 relative"
                      :class="isWideSidebar ? 'col-span-2' : ''">
                   <div class="absolute inset-0 flex items-center" aria-hidden="true">
-                    <div class="w-full border-t border-blue-200/60 border-dashed"></div>
+                    <div class="w-full border-t border-accent-200/60 border-dashed"></div>
                   </div>
-                  <div class="relative bg-white border border-blue-200 rounded-md shadow-sm px-2 py-1 flex items-center gap-1.5 justify-center text-blue-600" title="Місце злиття">
-                    <SvgIcon name="finish-branch" class="w-3 h-3 text-blue-600" />
+                  <div class="relative bg-surface border border-accent-200 rounded-md shadow-sm px-2 py-1 flex items-center gap-1.5 justify-center text-accent-600" title="Місце злиття">
+                    <SvgIcon name="finish-branch" class="w-3 h-3 text-accent-600" />
                     <span class="text-[10px] font-bold uppercase tracking-wider">Злиття</span>
                   </div>
                 </div>
                 <div class="p-3 rounded-xl group relative border transition-colors"
                      :class="validationIssues.stopIssues?.[stop.id] === 'red'
-                       ? 'bg-red-50/40 border-red-200 border-b-2 border-b-red-500'
+                       ? 'bg-danger-50/40 border-danger-200 border-b-2 border-b-danger-500'
                        : (validationIssues.stopIssues?.[stop.id] === 'yellow'
-                           ? 'bg-amber-50/40 border-amber-200 border-b-2 border-b-amber-400'
-                           : 'bg-gray-50 border-gray-100')">
+                           ? 'bg-warning-50/40 border-warning-200 border-b-2 border-b-warning-400'
+                           : 'bg-surface-subtle border-border-subtle')">
                 
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <div class="text-xs font-bold text-gray-800 flex items-center gap-1.5 min-w-0 flex-1">
+                  <div class="text-xs font-bold text-text-strong flex items-center gap-1.5 min-w-0 flex-1">
                     <span class="w-4 h-4 rounded-full flex items-center justify-center text-[9px] shrink-0"
                           :class="validationIssues.stopIssues?.[stop.id] === 'red'
-                            ? 'bg-red-100 text-red-600'
+                            ? 'bg-danger-100 text-danger-600'
                             : (validationIssues.stopIssues?.[stop.id] === 'yellow'
-                                ? 'bg-amber-100 text-amber-700'
-                                : 'bg-blue-100 text-blue-600')">{{ sIdx + 1 }}</span>
+                                ? 'bg-warning-100 text-warning-700'
+                                : 'bg-accent-100 text-accent-600')">{{ sIdx + 1 }}</span>
                     <span class="leading-snug break-words"
                           :class="validationIssues.stopIssues?.[stop.id] === 'red'
-                            ? 'underline decoration-red-500 decoration-2 underline-offset-4 text-red-700'
+                            ? 'underline decoration-danger-500 decoration-2 underline-offset-4 text-danger-700'
                             : (validationIssues.stopIssues?.[stop.id] === 'yellow'
-                                ? 'underline decoration-amber-400 decoration-2 underline-offset-4 text-amber-800'
+                                ? 'underline decoration-warning-400 decoration-2 underline-offset-4 text-warning-800'
                                 : '')"
                           :title="stop.name">
                       {{ stop.name }}
@@ -6157,19 +6168,19 @@ const hierarchicalBranches = computed(() => {
                     <button v-if="canInsertControlAfterSegStop(activeSegment, sIdx)"
                             type="button"
                             @click.stop="insertControlAfterSegStop(activeSegment, sIdx)"
-                            class="text-gray-400 hover:text-blue-600 hover:bg-blue-50/70 rounded-full transition-colors p-1 cursor-pointer flex items-center justify-center"
+                            class="text-text-subtle hover:text-accent-600 hover:bg-accent-50/70 rounded-full transition-colors p-1 cursor-pointer flex items-center justify-center"
                             title="Вставити КТ після зупинки">
                       <SvgIcon name="plus" class="w-4 h-4" />
                     </button>
                     <button @click="removeStopFromSeg(activeSegment, stop)"
-                            class="text-gray-400 hover:text-red-500 transition-colors p-1 cursor-pointer" title="Видалити зупинку">
+                            class="text-text-subtle hover:text-danger-500 transition-colors p-1 cursor-pointer" title="Видалити зупинку">
                       <SvgIcon name="trash" class="w-4 h-4" />
                     </button>
                   </div>
                 </div>
 
                 <div class="mt-2">
-                  <label class="text-[9px] font-bold text-gray-400 uppercase block mb-1">Прив'язка до бази</label>
+                  <label class="text-[9px] font-bold text-text-subtle uppercase block mb-1">Прив'язка до бази</label>
                   <div class="flex items-center gap-1.5">
                     <div class="flex-1 min-w-0">
                       <StopSelector 
@@ -6182,14 +6193,14 @@ const hierarchicalBranches = computed(() => {
                     <button v-if="routeGraph.stops[stop.id]?.realId"
                             type="button"
                             @click.stop="openStopEditModal(routeGraph.stops[stop.id].realId)"
-                            class="shrink-0 p-1.5 rounded-lg border border-gray-200 bg-white text-gray-500 hover:text-teal-700 hover:border-teal-300 hover:bg-teal-50 transition-colors cursor-pointer"
+                            class="shrink-0 p-1.5 rounded-lg border border-border bg-surface text-text-muted hover:text-cat-teal-700 hover:border-cat-teal-300 hover:bg-cat-teal-50 transition-colors cursor-pointer"
                             title="Редагувати зупинку в конструкторі (координати, напрямок)">
                       <SvgIcon name="pencil" class="w-3.5 h-3.5" />
                     </button>
                   </div>
                   <div v-if="stop.realId && getStopDirection(stop.realId)" class="mt-1.5 flex items-start gap-1">
-                    <SvgIcon name="chevron-right" class="w-3 h-3 text-gray-400 shrink-0 mt-0.5" />
-                    <span class="text-[9px] text-gray-500 font-semibold uppercase leading-tight">{{ getStopDirection(stop.realId) }}</span>
+                    <SvgIcon name="chevron-right" class="w-3 h-3 text-text-subtle shrink-0 mt-0.5" />
+                    <span class="text-[9px] text-text-muted font-semibold uppercase leading-tight">{{ getStopDirection(stop.realId) }}</span>
                   </div>
                 </div>
               </div>
@@ -6221,7 +6232,7 @@ const hierarchicalBranches = computed(() => {
 <style scoped>
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--color-gray-200); border-radius: 9px; }
+::-webkit-scrollbar-thumb { background: var(--color-ink-200); border-radius: 9px; }
 
 @keyframes diamondRotateOnce180 {
   0%, 38% {
