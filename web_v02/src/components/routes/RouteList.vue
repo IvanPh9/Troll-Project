@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { DEFAULT_ROUTE_COLOR } from '@/theme/routeColors'
 import { computed, onMounted, ref } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { storeToRefs } from 'pinia';
@@ -277,7 +278,7 @@ const deleteRoute = (id: number) => {
           <div class="flex justify-between items-start mb-4">
             <div 
               class="text-on-solid font-bold text-lg h-14 w-14 rounded-xl flex items-center justify-center text-center shadow-xs select-none"
-              :style="{ backgroundColor: route.color || 'var(--color-route-default)' }"
+              :style="{ backgroundColor: route.color || DEFAULT_ROUTE_COLOR }"
             >
               {{ route.number }}
             </div>

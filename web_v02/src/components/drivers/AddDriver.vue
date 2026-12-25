@@ -104,7 +104,7 @@ const submitForm = () => {
                 type="text"
                 required
                 placeholder="Наприклад: John"
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                 :class="validationErrors.name ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
             >
             <p v-if="validationErrors.name" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.name }}</p>
@@ -116,7 +116,7 @@ const submitForm = () => {
                 type="text"
                 required
                 placeholder="Наприклад: Doe"
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                 :class="validationErrors.surname ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
             >
             <p v-if="validationErrors.surname" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.surname }}</p>
@@ -131,7 +131,7 @@ const submitForm = () => {
               type="tel"
               required
               placeholder="+38 (000) 000-00-00"
-              class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+              class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
               :class="validationErrors.phone ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
           >
           <p v-if="validationErrors.phone" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.phone }}</p>
@@ -144,7 +144,7 @@ const submitForm = () => {
               v-model="email"
               type="email"
               placeholder="info@gmail.com"
-              class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+              class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
               :class="validationErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
           >
           <p v-if="validationErrors.email" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.email }}</p>
@@ -160,7 +160,7 @@ const submitForm = () => {
                 min="0"
                 required
                 placeholder="0"
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                 :class="validationErrors.working_hours ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
             >
             <span class="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-sm">год.</span>
@@ -179,7 +179,7 @@ const submitForm = () => {
           </button>
           <button
               type="submit"
-              class="px-8 py-3 rounded-2xl text-white bg-blue-600 hover:bg-blue-700 font-medium shadow-[0_8px_16px_rgba(37,99,235,0.2)] hover:shadow-[0_8px_20px_rgba(37,99,235,0.3)] hover:-translate-y-0.5 transition-all"
+              class="px-8 py-3 rounded-2xl text-white bg-blue-600 hover:bg-blue-700 font-medium shadow-[0_8px_16px_color-mix(in_srgb,var(--color-blue-600)_20%,transparent)] hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-blue-600)_30%,transparent)] hover:-translate-y-0.5 transition-all"
           >
             Зберегти водія
           </button>

@@ -46,7 +46,7 @@ const handleLogout = async () => {
     </header>
 
     <div class="grid grid-cols-1 md:grid-cols-1 gap-4 w-full max-w-3xl">
-      <router-link to="/base" class="bg-slate-200 border border-slate-400 p-6 rounded-2xl shadow-[0_4px_10px_rgba(0,0,0,0.1)] text-center transition-all transform hover:scale-105 hover:shadow-md duration-300 ease-in-out mr-8 ml-8">
+      <router-link to="/base" class="bg-slate-200 border border-slate-400 p-6 rounded-2xl shadow-[0_4px_10px_color-mix(in_srgb,var(--color-black)_10%,transparent)] text-center transition-all transform hover:scale-105 hover:shadow-md duration-300 ease-in-out mr-8 ml-8">
         <h3 class="text-2xl font-semibold">Інформаційна база системи</h3>
         <p>Керування зупинками, маршрутами та режимами</p>
       </router-link>

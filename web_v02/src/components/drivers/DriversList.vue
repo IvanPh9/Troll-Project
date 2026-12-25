@@ -295,14 +295,14 @@ const statusDotClass = computed(() => {
             <div v-show="isStatusMenuOpen" class="absolute right-0 mt-2 w-48 bg-white border border-gray-100 rounded-2xl shadow-xl py-1.5 z-50">
               <button @click="setFilter('all')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-blue-600 bg-blue-50/50': currentStatus === 'all' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_4px_#3b82f6]"></div>
+                  <div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_4px_var(--color-blue-500)]"></div>
                   Всі водії
                 </span>
                 <span v-if="currentStatus === 'all'" class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
               </button>
               <button @click="setFilter('active')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-green-600 bg-blue-50/50': currentStatus === 'active' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_4px_#22c55e]"></div>
+                  <div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_4px_var(--color-green-500)]"></div>
                   На рейсі
                 </span>
                 <span v-if="currentStatus === 'active'" class="w-1.5 h-1.5 bg-blue-600 rounded-full"></span>
@@ -344,7 +344,7 @@ const statusDotClass = computed(() => {
           :key="driver.id"
           @click="handleCardClick(driver)"
           class="bg-white border border-gray-200 rounded-2xl p-5 transition-all duration-200 ease-in-out flex items-center gap-4 group relative overflow-hidden"
-          :class="isDeleteMode ? 'cursor-pointer hover:border-red-300 shadow-[0_2px_8px_rgba(239,68,68,0.02)]' : (isAssignRouteMode ? 'cursor-pointer hover:border-blue-300 shadow-[0_2px_8px_rgba(37,99,235,0.02)]' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_8px_20px_rgba(31,38,135,0.06)]')"
+          :class="isDeleteMode ? 'cursor-pointer hover:border-red-300 shadow-[0_2px_8px_color-mix(in_srgb,var(--color-red-500)_2%,transparent)]' : (isAssignRouteMode ? 'cursor-pointer hover:border-blue-300 shadow-[0_2px_8px_color-mix(in_srgb,var(--color-blue-600)_2%,transparent)]' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-glass-ink)_6%,transparent)]')"
       >
         <div class="w-12 h-12 rounded-full bg-slate-50 text-slate-600 flex flex-shrink-0 items-center justify-center font-bold text-lg border border-slate-100 group-hover:bg-blue-50 group-hover:text-blue-600 transition-colors">
           {{ driver.name.charAt(0) }}{{ driver.surname.charAt(0) }}
@@ -354,7 +354,7 @@ const statusDotClass = computed(() => {
           <h3 class="text-lg font-semibold text-gray-800 transition-colors flex items-center gap-2"
               :class="isDeleteMode ? 'group-hover:text-red-600' : (isAssignRouteMode ? 'group-hover:text-blue-600' : 'group-hover:text-blue-700')">
             {{ driver.name }} {{ driver.surname }}
-            <div v-if="driver.isActive" class="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_4px_#22c55e]" :title="'На рейсі: ' + driver.currentRoute"></div>
+            <div v-if="driver.isActive" class="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_4px_var(--color-green-500)]" :title="'На рейсі: ' + driver.currentRoute"></div>
           </h3>
           <div class="flex items-center gap-3 text-sm mt-0.5">
              <span class="text-gray-500 flex items-center gap-1">
@@ -457,7 +457,7 @@ const statusDotClass = computed(() => {
                 v-model="inputRouteName" 
                 type="text" 
                 placeholder="Наприклад: Рейс 14"
-                class="w-full bg-[#F8FAFC] border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                class="w-full bg-slate-50 border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                 required
             >
           </div>
@@ -472,7 +472,7 @@ const statusDotClass = computed(() => {
             <button 
                 @click="saveRouteAssignment" 
                 :disabled="!inputRouteName.trim()"
-                class="px-8 py-3 rounded-2xl text-white bg-blue-600 hover:bg-blue-700 font-medium shadow-[0_8px_16px_rgba(37,99,235,0.2)] hover:shadow-[0_8px_20px_rgba(37,99,235,0.3)] hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-[0_8px_16px_rgba(37,99,235,0.2)]"
+                class="px-8 py-3 rounded-2xl text-white bg-blue-600 hover:bg-blue-700 font-medium shadow-[0_8px_16px_color-mix(in_srgb,var(--color-blue-600)_20%,transparent)] hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-blue-600)_30%,transparent)] hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-[0_8px_16px_color-mix(in_srgb,var(--color-blue-600)_20%,transparent)]"
             >
               Призначити
             </button>
@@ -516,7 +516,7 @@ const statusDotClass = computed(() => {
                     v-model="addName"
                     type="text"
                     placeholder="Наприклад: John"
-                    class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                    class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                     :class="addValidationErrors.name ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                     required
                 >
@@ -528,7 +528,7 @@ const statusDotClass = computed(() => {
                     v-model="addSurname"
                     type="text"
                     placeholder="Наприклад: Doe"
-                    class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                    class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                     :class="addValidationErrors.surname ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                     required
                 >
@@ -542,7 +542,7 @@ const statusDotClass = computed(() => {
                   v-model="addPhone"
                   type="tel"
                   placeholder="+38 (000) 000-00-00"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                   :class="addValidationErrors.phone ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                   required
               >
@@ -555,7 +555,7 @@ const statusDotClass = computed(() => {
                   v-model="addEmail"
                   type="email"
                   placeholder="info@gmail.com"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                   :class="addValidationErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
               >
               <p v-if="addValidationErrors.email" class="text-[11px] text-red-500 pl-1">{{ addValidationErrors.email }}</p>
@@ -569,7 +569,7 @@ const statusDotClass = computed(() => {
                     type="number"
                     min="0"
                     placeholder="0"
-                    class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                    class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                     :class="addValidationErrors.working_hours ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                     required
                 >
@@ -642,7 +642,7 @@ ul::-webkit-scrollbar-track {
   background: transparent;
 }
 ul::-webkit-scrollbar-thumb {
-  background-color: #e5e7eb;
+  background-color: var(--color-gray-200);
   border-radius: 10px;
 }
 

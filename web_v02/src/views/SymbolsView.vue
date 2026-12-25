@@ -691,7 +691,8 @@ const exportToPdf = async () => {
         scale: 2,
         useCORS: true,
         logging: false,
-        backgroundColor: '#ffffff',
+        // html2canvas не читає CSS-змінні — беремо обчислене значення токена друку
+        backgroundColor: getComputedStyle(document.documentElement).getPropertyValue('--color-print-bg').trim(),
         windowWidth: 1000
       })
 
@@ -953,20 +954,20 @@ const exportToPdf = async () => {
           v-for="(pageItems, pageIdx) in pdfPages" 
           :key="pageIdx" 
           class="pdf-export-page"
-          style="width: 794px; min-height: 1123px; padding: 40px; box-sizing: border-box; background-color: #ffffff; color: #0f172a; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; justify-content: space-between;"
+          style="width: 794px; min-height: 1123px; padding: 40px; box-sizing: border-box; background-color: var(--color-print-bg); color: var(--color-print-text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; display: flex; flex-direction: column; justify-content: space-between;"
         >
           <!-- Шапка сторінки -->
           <div>
-            <div style="border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end;">
+            <div style="border-bottom: 2px solid var(--color-print-text); padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-end;">
               <div>
-                <div style="font-size: 10px; font-weight: 700; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase;">
+                <div style="font-size: 10px; font-weight: 700; color: var(--color-print-text-muted); letter-spacing: 0.08em; text-transform: uppercase;">
                   КП СМР «Електроавтотранс» (м. Суми)
                 </div>
-                <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 2px 0 0 0;">
+                <h2 style="font-size: 18px; font-weight: 800; color: var(--color-print-text); margin: 2px 0 0 0;">
                   Довідник символів та іконографіки системи
                 </h2>
               </div>
-              <div style="text-align: right; font-size: 10px; color: #64748b;">
+              <div style="text-align: right; font-size: 10px; color: var(--color-print-text-muted);">
                 <div><strong>Дата:</strong> {{ currentDateFormatted }}</div>
                 <div><strong>Сторінка:</strong> {{ pageIdx + 1 }} з {{ pdfPages.length }} (Елементи: {{ selectedIcons.length }})</div>
               </div>
@@ -975,60 +976,60 @@ const exportToPdf = async () => {
             <!-- Таблиця на сторінці -->
             <table style="width: 100%; border-collapse: collapse; font-size: 11px; text-align: left;">
               <thead>
-                <tr style="background-color: #f1f5f9; border-top: 1px solid #cbd5e1; border-bottom: 1px solid #cbd5e1; font-weight: 700; color: #334155; font-size: 10px; text-transform: uppercase;">
-                  <th style="padding: 8px 6px; width: 30px; text-align: center; border: 1px solid #cbd5e1;">№</th>
-                  <th style="padding: 8px 8px; width: 64px; text-align: center; border: 1px solid #cbd5e1;">Символ</th>
-                  <th style="padding: 8px 10px; width: 120px; border: 1px solid #cbd5e1;">Код (Key)</th>
-                  <th style="padding: 8px 10px; width: 90px; border: 1px solid #cbd5e1;">Категорія</th>
-                  <th style="padding: 8px 10px; border: 1px solid #cbd5e1;">Опис та призначення</th>
-                  <th style="padding: 8px 10px; width: 160px; border: 1px solid #cbd5e1;">Місця використання</th>
+                <tr style="background-color: var(--color-print-header-bg); border-top: 1px solid var(--color-print-border); border-bottom: 1px solid var(--color-print-border); font-weight: 700; color: var(--color-print-text-body); font-size: 10px; text-transform: uppercase;">
+                  <th style="padding: 8px 6px; width: 30px; text-align: center; border: 1px solid var(--color-print-border);">№</th>
+                  <th style="padding: 8px 8px; width: 64px; text-align: center; border: 1px solid var(--color-print-border);">Символ</th>
+                  <th style="padding: 8px 10px; width: 120px; border: 1px solid var(--color-print-border);">Код (Key)</th>
+                  <th style="padding: 8px 10px; width: 90px; border: 1px solid var(--color-print-border);">Категорія</th>
+                  <th style="padding: 8px 10px; border: 1px solid var(--color-print-border);">Опис та призначення</th>
+                  <th style="padding: 8px 10px; width: 160px; border: 1px solid var(--color-print-border);">Місця використання</th>
                 </tr>
               </thead>
               <tbody>
                 <tr 
                   v-for="(item, itemIdx) in pageItems" 
                   :key="item.name"
-                  style="border-bottom: 1px solid #e2e8f0; vertical-align: middle; background-color: #ffffff;"
+                  style="border-bottom: 1px solid var(--color-print-border-subtle); vertical-align: middle; background-color: var(--color-print-bg);"
                 >
                   <!-- Номер загальний -->
-                  <td style="padding: 8px 6px; text-align: center; font-family: monospace; font-size: 10px; color: #64748b; border: 1px solid #cbd5e1;">
+                  <td style="padding: 8px 6px; text-align: center; font-family: monospace; font-size: 10px; color: var(--color-print-text-muted); border: 1px solid var(--color-print-border);">
                     {{ (pageIdx * 7) + itemIdx + 1 }}
                   </td>
 
                   <!-- SVG іконка -->
-                  <td style="padding: 6px; text-align: center; border: 1px solid #cbd5e1;">
-                    <div style="width: 32px; height: 32px; margin: 0 auto; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; display: flex; align-items: center; justify-content: center; color: #0f172a;">
+                  <td style="padding: 6px; text-align: center; border: 1px solid var(--color-print-border);">
+                    <div style="width: 32px; height: 32px; margin: 0 auto; background-color: var(--color-print-cell-bg); border: 1px solid var(--color-print-border); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--color-print-text);">
                       <SvgIcon :name="item.name" class="w-5 h-5" />
                     </div>
                   </td>
 
                   <!-- Назва та тип -->
-                  <td style="padding: 8px 10px; border: 1px solid #cbd5e1;">
-                    <div style="font-family: monospace; font-weight: 700; font-size: 11px; color: #0f172a;">
+                  <td style="padding: 8px 10px; border: 1px solid var(--color-print-border);">
+                    <div style="font-family: monospace; font-weight: 700; font-size: 11px; color: var(--color-print-text);">
                       {{ item.name }}
                     </div>
-                    <div style="font-size: 9px; color: #64748b; margin-top: 2px;">
+                    <div style="font-size: 9px; color: var(--color-print-text-muted); margin-top: 2px;">
                       Тип: <strong>{{ item.type === 'stroke' ? 'Stroke' : 'Fill' }}</strong>
                     </div>
                   </td>
 
                   <!-- Категорія -->
-                  <td style="padding: 8px 10px; font-size: 10px; color: #334155; border: 1px solid #cbd5e1;">
+                  <td style="padding: 8px 10px; font-size: 10px; color: var(--color-print-text-body); border: 1px solid var(--color-print-border);">
                     {{ item.category }}
                   </td>
 
                   <!-- Опис -->
-                  <td style="padding: 8px 10px; color: #1e293b; border: 1px solid #cbd5e1;">
-                    <div style="font-weight: 700; font-size: 11px; color: #0f172a; margin-bottom: 2px;">
+                  <td style="padding: 8px 10px; color: var(--color-print-text-strong); border: 1px solid var(--color-print-border);">
+                    <div style="font-weight: 700; font-size: 11px; color: var(--color-print-text); margin-bottom: 2px;">
                       {{ item.title }}
                     </div>
-                    <div style="font-size: 10px; line-height: 1.35; color: #475569;">
+                    <div style="font-size: 10px; line-height: 1.35; color: var(--color-print-text-secondary);">
                       {{ item.description }}
                     </div>
                   </td>
 
                   <!-- Місця використання -->
-                  <td style="padding: 8px 10px; font-size: 10px; color: #475569; border: 1px solid #cbd5e1; line-height: 1.3;">
+                  <td style="padding: 8px 10px; font-size: 10px; color: var(--color-print-text-secondary); border: 1px solid var(--color-print-border); line-height: 1.3;">
                     {{ item.usageContext }}
                   </td>
                 </tr>
@@ -1037,7 +1038,7 @@ const exportToPdf = async () => {
           </div>
 
           <!-- Підвал сторінки -->
-          <div style="border-top: 1px solid #cbd5e1; padding-top: 8px; margin-top: 16px; display: flex; justify-content: space-between; font-size: 9px; color: #94a3b8;">
+          <div style="border-top: 1px solid var(--color-print-border); padding-top: 8px; margin-top: 16px; display: flex; justify-content: space-between; font-size: 9px; color: var(--color-print-text-faint);">
             <div>КП СМР «Електроавтотранс» — Система диспетчеризації та візуалізації топології маршрутів</div>
             <div>Сторінка {{ pageIdx + 1 }} з {{ pdfPages.length }}</div>
           </div>

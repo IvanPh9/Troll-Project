@@ -52,7 +52,7 @@ const handleSubmit = async () => {
 
 <template>
   <div class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-100 via-gray-50 to-teal-50/40">
-    <div class="w-full max-w-md bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-[0_10px_35px_rgba(0,0,0,0.07)] rounded-3xl p-8 sm:p-10 transition-all">
+    <div class="w-full max-w-md bg-white/90 backdrop-blur-xl border border-slate-200/80 shadow-[0_10px_35px_color-mix(in_srgb,var(--color-black)_7%,transparent)] rounded-3xl p-8 sm:p-10 transition-all">
       
       <!-- Логотип та заголовок -->
       <div class="text-center mb-8">

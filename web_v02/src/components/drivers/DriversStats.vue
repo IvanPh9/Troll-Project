@@ -16,10 +16,10 @@ const pieSlices = computed(() => {
 
   // Підраховуємо скільки водіїв у кожному діапазоні
   const buckets = [
-    { label: '0–40 год.', min: 0, max: 40, color: '#bfdbfe', drivers: [] as any[], totalHours: 0 },
-    { label: '41–80 год.', min: 41, max: 80, color: '#93c5fd', drivers: [] as any[], totalHours: 0 },
-    { label: '81–120 год.', min: 81, max: 120, color: '#60a5fa', drivers: [] as any[], totalHours: 0 },
-    { label: '121+ год.', min: 121, max: Infinity, color: '#2563eb', drivers: [] as any[], totalHours: 0 }
+    { label: '0–40 год.', min: 0, max: 40, color: 'var(--color-blue-200)', drivers: [] as any[], totalHours: 0 },
+    { label: '41–80 год.', min: 41, max: 80, color: 'var(--color-blue-300)', drivers: [] as any[], totalHours: 0 },
+    { label: '81–120 год.', min: 81, max: 120, color: 'var(--color-blue-400)', drivers: [] as any[], totalHours: 0 },
+    { label: '121+ год.', min: 121, max: Infinity, color: 'var(--color-blue-600)', drivers: [] as any[], totalHours: 0 }
   ]
 
   let totalHours = 0
@@ -118,7 +118,7 @@ const pieSlices = computed(() => {
             class="absolute z-50 pointer-events-none flex flex-col items-center transform transition-all duration-150 ease-out bottom-full left-1/2 -translate-x-1/2 mb-2"
             :class="hoveredSlice ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'"
         >
-          <div class="relative z-10 w-max max-w-[220px] bg-white/80 backdrop-blur-md border border-white/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+          <div class="relative z-10 w-max max-w-[220px] bg-white/80 backdrop-blur-md border border-white/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_color-mix(in_srgb,var(--color-black)_8%,transparent)]">
             <div class="font-semibold text-blue-700 mb-1">
               {{ hoveredSlice?.hours }} <span class="text-gray-500 font-normal">({{ hoveredSlice?.count }} {{ hoveredSlice?.driverWord }})</span>
             </div>
@@ -159,7 +159,7 @@ const pieSlices = computed(() => {
       <ul class="text-sm text-gray-600 space-y-1.5 overflow-y-auto max-h-20 pr-1">
         <li v-for="active in activeDrivers" :key="'active-' + active.id" class="flex justify-between items-center">
           <span class="flex items-center gap-1.5">
-            <div class="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_4px_#22c55e]"></div>
+            <div class="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_4px_var(--color-green-500)]"></div>
             {{ active.name }} {{ active.surname.charAt(0) }}.
           </span>
           <span class="text-xs text-gray-400">{{ active.currentRoute }}</span>

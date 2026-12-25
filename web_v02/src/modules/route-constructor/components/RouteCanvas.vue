@@ -17,50 +17,50 @@
         </filter>
         <!-- Grid pattern (Strict 32px Grid for perfect layout alignment) -->
         <pattern id="canvas-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(0,0,0,0.06)" stroke-width="1"/>
+          <path d="M 32 0 L 0 0 0 32" fill="none" stroke="color-mix(in srgb, var(--color-black) 6%, transparent)" stroke-width="1"/>
         </pattern>
         <!-- Curved Arrow Marker -->
         <marker id="curved-arrow-grey" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
-          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#9ca3af" />
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="var(--color-gray-400)" />
         </marker>
         <!-- Transparent white gradient for projected segment extensions towards add button -->
         <linearGradient v-if="layout" id="rail-grey-down" gradientUnits="userSpaceOnUse"
                         :x1="layout.rightX" :y1="(layout.rightNodeY[layout.rightNodeY.length - 1] || 0)"
                         :x2="layout.rightX" :y2="rightAddNodeY">
           <stop offset="0%" :stop-color="color" stop-opacity="1.0" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0" />
         </linearGradient>
         <linearGradient v-if="layout" id="rail-grey-up" gradientUnits="userSpaceOnUse"
                         :x1="layout.leftX" :y1="(layout.leftNodeY[0] || 0)"
                         :x2="layout.leftX" :y2="leftAddNodeY">
           <stop offset="0%" :stop-color="color" stop-opacity="1.0" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0" />
         </linearGradient>
 
         <linearGradient id="arrow-fade" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.5" />
+          <stop offset="0%" stop-color="var(--color-white)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0.5" />
         </linearGradient>
 
         <!-- Disabled-to-active spur gradients (grey at disabled node/corner -> route color at (+) button) -->
         <linearGradient id="spur-fade-br" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="32" y2="32">
-          <stop offset="0%" stop-color="#cbd5e1" />
-          <stop offset="30%" stop-color="#cbd5e1" />
+          <stop offset="0%" stop-color="var(--color-slate-300)" />
+          <stop offset="30%" stop-color="var(--color-slate-300)" />
           <stop offset="100%" :stop-color="color" />
         </linearGradient>
         <linearGradient id="spur-fade-tl" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="-32" y2="-32">
-          <stop offset="0%" stop-color="#cbd5e1" />
-          <stop offset="30%" stop-color="#cbd5e1" />
+          <stop offset="0%" stop-color="var(--color-slate-300)" />
+          <stop offset="30%" stop-color="var(--color-slate-300)" />
           <stop offset="100%" :stop-color="color" />
         </linearGradient>
         <linearGradient id="spur-fade-r" gradientUnits="userSpaceOnUse" x1="-16" y1="0" x2="32" y2="0">
-          <stop offset="0%" stop-color="#cbd5e1" />
-          <stop offset="38%" stop-color="#cbd5e1" />
+          <stop offset="0%" stop-color="var(--color-slate-300)" />
+          <stop offset="38%" stop-color="var(--color-slate-300)" />
           <stop offset="100%" :stop-color="color" />
         </linearGradient>
         <linearGradient id="spur-fade-l" gradientUnits="userSpaceOnUse" x1="16" y1="0" x2="-32" y2="0">
-          <stop offset="0%" stop-color="#cbd5e1" />
-          <stop offset="38%" stop-color="#cbd5e1" />
+          <stop offset="0%" stop-color="var(--color-slate-300)" />
+          <stop offset="38%" stop-color="var(--color-slate-300)" />
           <stop offset="100%" :stop-color="color" />
         </linearGradient>
 
@@ -75,9 +75,9 @@
 
         <!-- Masks for diffused termination strictly where rails meet the circular caps -->
         <linearGradient id="vfade-top-arc" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-          <stop offset="25%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="0%" stop-color="var(--color-white)" stop-opacity="0" />
+          <stop offset="25%" stop-color="var(--color-white)" stop-opacity="1" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="1" />
         </linearGradient>
 
         <mask id="interval-top-arc-mask" maskContentUnits="objectBoundingBox">
@@ -85,9 +85,9 @@
         </mask>
 
         <linearGradient id="vfade-bot-arc" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="75%" stop-color="#ffffff" stop-opacity="1" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="0%" stop-color="var(--color-white)" stop-opacity="1" />
+          <stop offset="75%" stop-color="var(--color-white)" stop-opacity="1" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0" />
         </linearGradient>
 
         <mask id="interval-bot-arc-mask" maskContentUnits="objectBoundingBox">
@@ -109,20 +109,20 @@
         </radialGradient>
 
         <linearGradient v-if="arcArrows" id="arc-fade-topRight" gradientUnits="userSpaceOnUse" :x1="arcArrows.topRight.startX" :y1="arcArrows.topRight.startY" :x2="arcArrows.topRight.endX" :y2="arcArrows.topRight.endY">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.4" />
+          <stop offset="0%" stop-color="var(--color-white)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0.4" />
         </linearGradient>
         <linearGradient v-if="arcArrows" id="arc-fade-topLeft" gradientUnits="userSpaceOnUse" :x1="arcArrows.topLeft.startX" :y1="arcArrows.topLeft.startY" :x2="arcArrows.topLeft.endX" :y2="arcArrows.topLeft.endY">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.4" />
+          <stop offset="0%" stop-color="var(--color-white)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0.4" />
         </linearGradient>
         <linearGradient v-if="arcArrows" id="arc-fade-botRight" gradientUnits="userSpaceOnUse" :x1="arcArrows.botRight.startX" :y1="arcArrows.botRight.startY - (layout ? layout.botY : 0)" :x2="arcArrows.botRight.endX" :y2="arcArrows.botRight.endY - (layout ? layout.botY : 0)">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.4" />
+          <stop offset="0%" stop-color="var(--color-white)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0.4" />
         </linearGradient>
         <linearGradient v-if="arcArrows" id="arc-fade-botLeft" gradientUnits="userSpaceOnUse" :x1="arcArrows.botLeft.startX" :y1="arcArrows.botLeft.startY - (layout ? layout.botY : 0)" :x2="arcArrows.botLeft.endX" :y2="arcArrows.botLeft.endY - (layout ? layout.botY : 0)">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0" />
-          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.4" />
+          <stop offset="0%" stop-color="var(--color-white)" stop-opacity="0" />
+          <stop offset="100%" stop-color="var(--color-white)" stop-opacity="0.4" />
         </linearGradient>
       </defs>
 
@@ -155,7 +155,7 @@
                     class="anim-line"
                     :x1="layout.rightX" :y1="part.y1"
                     :x2="layout.rightX" :y2="part.y2"
-                    stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linecap="butt"
+                    stroke="var(--color-slate-300)" :stroke-width="layout.RAIL_W" stroke-linecap="butt"
                     style="pointer-events:none;" />
             </template>
           </template>
@@ -167,7 +167,7 @@
                     class="anim-line"
                     :x1="layout.leftX" :y1="part.y1"
                     :x2="layout.leftX" :y2="part.y2"
-                    stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linecap="butt"
+                    stroke="var(--color-slate-300)" :stroke-width="layout.RAIL_W" stroke-linecap="butt"
                     style="pointer-events:none;" />
             </template>
           </template>
@@ -178,7 +178,7 @@
               <path v-if="secPart.disabled"
                     :d="secPart.d"
                     fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, secPart.secIdx0, 0, true)"
-                    stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
+                    stroke="var(--color-slate-300)" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
 
@@ -188,7 +188,7 @@
               <path v-if="secPart.disabled"
                     :d="secPart.d"
                     fill="none" style="cursor:pointer;" @click.stop="selectBranchSection(br, secPart.secIdx0, 0, false)"
-                    stroke="#cbd5e1" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
+                    stroke="var(--color-slate-300)" :stroke-width="layout.RAIL_W" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
 
@@ -198,14 +198,14 @@
               <template v-for="part in getMainSegVisualParts(seg, i, true)" :key="'rbus-dis-' + part.id">
                 <line v-if="part.disabled"
                       :x1="layout.rightX" :y1="part.y1" :x2="layout.rightX" :y2="part.y2"
-                      stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="butt" />
+                      stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linecap="butt" />
               </template>
             </template>
             <template v-for="br in allRightBranches" :key="'rbr-bus-dis-' + br.id">
               <template v-for="secPart in getBranchVisualSectionPaths(br, true)" :key="'rbr-bus-dis-p-' + secPart.key">
                 <path v-if="secPart.disabled"
                       :d="secPart.d"
-                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
+                      fill="none" stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
               </template>
             </template>
 
@@ -213,14 +213,14 @@
               <template v-for="part in getMainSegVisualParts(seg, i, false)" :key="'lbus-dis-' + part.id">
                 <line v-if="part.disabled"
                       :x1="layout.leftX" :y1="part.y1" :x2="layout.leftX" :y2="part.y2"
-                      stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="butt" />
+                      stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linecap="butt" />
               </template>
             </template>
             <template v-for="br in allLeftBranches" :key="'lbr-bus-dis-' + br.id">
               <template v-for="secPart in getBranchVisualSectionPaths(br, false)" :key="'lbr-bus-dis-p-' + secPart.key">
                 <path v-if="secPart.disabled"
                       :d="secPart.d"
-                      fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
+                      fill="none" stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
               </template>
             </template>
 
@@ -229,18 +229,18 @@
               <g v-if="isBusArrowDisabled(seg, i, true) && ((editable && !localBranchMode) || (layout.rightNodeY[i+1] - layout.rightNodeY[i] >= 36))"
                  class="anim-row"
                  :style="{ transform: 'translate(' + layout.rightX + 'px, ' + getBusArrowY(seg, i, true) + 'px) rotate(90deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
               </g>
             </template>
             <template v-for="br in allRightBranches" :key="'rbr-bus-dis-arr-' + br.id">
               <g v-if="isBranchTopArmDisabled(br)"
                  class="anim-row"
                  :style="{ transform: 'translate(' + getBranchArrowX(br, true) + 'px, ' + (getBranchStartY(br, 0, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
               </g>
             </template>
 
@@ -248,18 +248,18 @@
               <g v-if="isBusArrowDisabled(seg, i, false) && ((editable && !localBranchMode) || (layout.leftNodeY[i+1] - layout.leftNodeY[i] >= 36))"
                  class="anim-row"
                  :style="{ transform: 'translate(' + layout.leftX + 'px, ' + getBusArrowY(seg, i, false) + 'px) rotate(-90deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
               </g>
             </template>
             <template v-for="br in allLeftBranches" :key="'lbr-bus-dis-arr-' + br.id">
               <g v-if="isBranchTopArmDisabled(br)"
                  class="anim-row"
                  :style="{ transform: 'translate(' + getBranchArrowX(br, false) + 'px, ' + (getBranchStartY(br, 0, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+                <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
               </g>
             </template>
           </g>
@@ -343,7 +343,7 @@
                style="cursor: pointer;"
                @click="zoomToSegment('right', i)">
               <text :x="layout.rightX - 25" :y="hasMainSegToggle(seg, i, true) ? -2 : 4"
-                    font-size="13" font-weight="800" :fill="isMainSegFullyDisabled(seg) ? '#9ca3af' : color" font-style="italic" text-anchor="end">
+                    font-size="13" font-weight="800" :fill="isMainSegFullyDisabled(seg) ? 'var(--color-gray-400)' : color" font-style="italic" text-anchor="end">
                 {{ (seg.interval && seg.interval !== '0' && seg.interval !== 0 ? seg.interval : '20') + '-' + (seg.intervalMax || '25') + 'хв' }}
               </text>
             </g>
@@ -359,11 +359,11 @@
                  :title="part.disabled ? 'Увімкнути ділянку (від з\'єднання до з\'єднання)' : 'Вимкнути ділянку (від з\'єднання до з\'єднання)'"
                  @click.stop="$emit('toggle-chain', part.id)">
                 <rect x="-13" y="-7" width="26" height="14" rx="7"
-                      :fill="part.disabled ? '#f1f5f9' : '#ecfdf5'"
-                      :stroke="part.disabled ? '#94a3b8' : '#10b981'"
+                      :fill="part.disabled ? 'var(--color-slate-100)' : 'var(--color-emerald-50)'"
+                      :stroke="part.disabled ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'"
                       stroke-width="1.2" />
                 <circle :cx="part.disabled ? -6 : 6" cy="0" r="4.2"
-                        :fill="part.disabled ? '#94a3b8' : '#10b981'" />
+                        :fill="part.disabled ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'" />
               </g>
             </template>
           </template>
@@ -396,9 +396,9 @@
              @click.stop="zoomToSegment('right', i)">
             <line :x1="layout.rightX + (isBus ? 2.5 : 0)" y1="0"
                   :x2="layout.rightX + 12" y2="0"
-                  :stroke="isStopDisabled(stop.id) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
+                  :stroke="isStopDisabled(stop.id) ? 'var(--color-slate-300)' : color" stroke-width="4.5" stroke-linecap="square"/>
             <text :x="layout.rightX + 18" y="4"
-                  font-size="12" font-weight="500" :fill="isStopDisabled(stop.id) ? '#9ca3af' : '#111827'">
+                  font-size="12" font-weight="500" :fill="isStopDisabled(stop.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'">
               <template v-if="splitStopName(stop.name).length > 1">
                 <tspan :x="layout.rightX + 18" dy="0">{{ splitStopName(stop.name)[0] }}</tspan>
                 <tspan :x="layout.rightX + 18" dy="16">{{ splitStopName(stop.name)[1] }}</tspan>
@@ -423,24 +423,24 @@
             <template v-for="pill in layout.getSegmentPills(seg, i, true)" :key="'rpill-' + pill.id">
               <g class="anim-row" :style="{ transform: 'translate(0px, ' + pill.y + 'px)' }">
                 <rect :x="layout.rightX + 18" y="-14" :width="(!isPillSinglePlus('right', seg, i, pill) && activeExpandedPill === ('right-' + segments.indexOf(seg) + '-' + pill.id)) ? 78 : 64" height="28" rx="14"
-                      fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"
-                      style="box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
+                      fill="var(--color-white)" stroke="var(--color-gray-400)" stroke-width="1.5"
+                      style="box-shadow: 0 1px 2px color-mix(in srgb, var(--color-black) 5%, transparent); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
                 
                 <!-- Left Sub-button: Add Stop -->
                 <g style="cursor:pointer;" :title="pill.title || 'Додати зупинку'" @click.stop="$emit('add-stop', segments.indexOf(seg), 'right', pill.insertIdx, pill.isAfterMerge, pill)">
                   <rect :x="layout.rightX + 18" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                  <g :transform="'translate(' + (layout.rightX + 30.5) + ', -7)'" fill="#4b5563">
+                  <g :transform="'translate(' + (layout.rightX + 30.5) + ', -7)'" fill="var(--color-gray-600)">
                     <path transform="scale(0.5)" d="M5.78869 27.4289C6.5345 27.4289 7.07691 26.9543 7.07691 26.0616V17.3943C7.07691 17.0101 7.25772 16.7841 7.56282 16.7841C7.86793 16.7841 8.06003 17.0101 8.06003 17.3943V26.0616C8.06003 26.9543 8.60244 27.4289 9.34826 27.4289ZM10.0828 27.4289 10.6252 26.9543 10.6252 26.0616V11.4165C10.6252 11.1114 10.7721 10.9306 11.0207 10.9306C11.258 10.9306 11.4162 11.1114 11.4162 11.4165V17.4282C11.4162 18.2305 11.8908 18.6825 12.5688 18.6825C13.2468 18.6825 13.7101 18.2305 13.7101 17.4282V11.5521C13.7101 7.9699 11.6874 7.04328 7.67583 7.04328H5.93559C5.15588 7.04328 4.76037 6.93027 4.13885 6.47827L2.64723 5.42735L2.37602 1.20106C2.31952 0.387446 1.79971 -0.0419624 1.1217 0.00323846C0.432382 0.0371391 -0.0422274 0.534349 0.00297345 1.33666L0.274179 5.52905C0.33068 6.44437 0.692287 6.97548 1.2573 7.39358L3.96935 9.37112C4.36486 9.65363 4.50046 10.0039 4.50046 10.4559V26.0616C4.50046 26.9543 5.05417 27.4289 5.78869 27.4289ZM7.67583 5.91325C9.17875 5.91325 10.3879 4.67023 10.3879 3.2125C10.3879 1.70957 9.17875 0.489148 7.67583 0.489148C6.16159 0.489148 4.97507 1.70957 4.97507 3.2125C4.97507 4.69283 6.16159 5.91325 7.67583 5.91325Z"/>
                   </g>
                 </g>
 
                 <!-- Vertical Divider 1 -->
-                <line :x1="layout.rightX + 50" y1="-10" :x2="layout.rightX + 50" y2="10" stroke="#9ca3af" stroke-width="1" />
+                <line :x1="layout.rightX + 50" y1="-10" :x2="layout.rightX + 50" y2="10" stroke="var(--color-gray-400)" stroke-width="1" />
 
                 <!-- COLLAPSED / SINGLE PLUS: Plus Icon -->
                 <g v-if="isPillSinglePlus('right', seg, i, pill) || activeExpandedPill !== ('right-' + segments.indexOf(seg) + '-' + pill.id)" style="cursor:pointer;" title="Додати контрольну точку" @click.stop="isPillSinglePlus('right', seg, i, pill) ? handleAddNode('right', segments.indexOf(seg), 'before', pill) : togglePillExpand('right-' + segments.indexOf(seg) + '-' + pill.id)">
                   <rect :x="layout.rightX + 50" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                  <g :transform="'translate(' + (layout.rightX + 60.7) + ', -5.3)'" fill="#4b5563">
+                  <g :transform="'translate(' + (layout.rightX + 60.7) + ', -5.3)'" fill="var(--color-gray-600)">
                     <path transform="scale(0.7)" d="M1.00195 8.36719H6.36328V13.7285C6.36328 14.2734 6.81152 14.7305 7.36523 14.7305C7.91895 14.7305 8.36719 14.2734 8.36719 13.7285V8.36719H13.7285C14.2734 8.36719 14.7305 7.91895 14.7305 7.36523C14.7305 6.81152 14.2734 6.36328 13.7285 6.36328H8.36719V1.00195C8.36719 0.457031 7.91895 0 7.36523 0C6.81152 0 6.36328 0.457031 6.36328 1.00195V6.36328H1.00195C0.457031 6.36328 0 6.81152 0 7.36523C0 7.91895 0.457031 8.36719 1.00195 8.36719Z" />
                   </g>
                 </g>
@@ -450,7 +450,7 @@
                   <!-- Option 1: Insert Before End (Straight Arrow) -->
                   <g style="cursor:pointer;" title="Вставити перед контрольною кінця ділянки" @click.stop="handleAddNode('right', segments.indexOf(seg), 'before', pill)">
                     <rect :x="layout.rightX + 50" y="-14" width="23" height="28" fill="transparent"/>
-                    <g :transform="'translate(' + (layout.rightX + 59.1) + ', -4.1)'" fill="#4b5563">
+                    <g :transform="'translate(' + (layout.rightX + 59.1) + ', -4.1)'" fill="var(--color-gray-600)">
                       <path transform="scale(0.58)" d="M0 6.82031C0 7.08398 0.114258 7.34766 0.316406 7.54102L6.11719 13.333C6.32812 13.5352 6.55664 13.6318 6.81152 13.6318C7.36523 13.6318 7.76953 12.3363 7.76953 12.7002C7.76953 12.4189 7.66406 12.1816 7.47949 12.0059L5.50195 10.002L2.95312 7.67285L5.00098 7.7959H15.6533C16.2334 7.7959 16.6377 7.3916 16.6377 6.82031C16.6377 6.24023 16.2334 5.83594 15.6533 5.83594H5.00098L2.96191 5.95898L5.50195 3.62988L7.47949 1.62598C7.66406 1.4502 7.76953 1.21289 7.76953 0.931641C7.76953 0.395508 7.36523 0 6.81152 0C6.55664 0 6.31934 0.0966797 6.09082 0.316406L0.316406 6.09082C0.114258 6.28418 0 6.54785 0 6.82031Z" />
                     </g>
                   </g>
@@ -458,7 +458,7 @@
                   <!-- Option 2: Insert After End (Curved Arrow) -->
                   <g style="cursor:pointer;" title="Додати після цієї контрольної точки на кінці" @click.stop="handleAddNode('right', segments.indexOf(seg), 'after')">
                     <rect :x="layout.rightX + 73" y="-14" width="23" height="28" fill="transparent" rx="11.5"/>
-                    <g :transform="'translate(' + (layout.rightX + 76.5) + ', -4.7)'" fill="#4b5563">
+                    <g :transform="'translate(' + (layout.rightX + 76.5) + ', -4.7)'" fill="var(--color-gray-600)">
                       <path transform="scale(0.55)" d="M6.04688 16.5059C6.61816 16.5059 6.99609 16.1191 6.99609 15.5742C6.99609 15.293 6.88184 15.082 6.71484 14.9062L4.44727 12.7002L2.90039 11.3994L4.93945 11.4873H15.917C18.1143 11.4873 19.0459 10.4941 19.0459 8.34082V3.12891C19.0459 0.931641 18.1143 0 15.917 0H11.0391C10.4678 0 10.0635 0.430664 10.0635 0.958008C10.0635 1.48535 10.459 1.91602 11.0391 1.91602H15.873C16.7695 1.91602 17.1475 2.29395 17.1475 3.18164V8.2793C17.1475 9.18457 16.7607 9.5625 15.873 9.5625H4.93945L2.90039 9.65918L4.44727 8.34961L6.71484 6.14355C6.88184 5.97656 6.99609 5.76562 6.99609 5.47559C6.99609 4.93066 6.61816 4.54395 6.04688 4.54395C5.80957 4.54395 5.5459 4.64941 5.35254 4.84277L0.307617 9.80859C0.105469 10.002 0 10.2656 0 10.5293C0 10.7842 0.105469 11.0479 0.307617 11.2412L5.35254 16.2158C5.5459 16.4004 5.80957 16.5059 6.04688 16.5059Z" />
                     </g>
                   </g>
@@ -473,7 +473,7 @@
             <!-- Finish Branch Icon (Right) - Positioned below the control node -->
             <g v-if="!br.finished" style="cursor:pointer" @click.stop="$emit('finish-branch', br.id)"
                :transform="'translate(' + (layout.rightX + getBranchDx(br) - 5) + ',' + (getBranchEndpointY(br, 0, true) + 24) + ')'">
-              <rect x="-5" y="-5" width="20" height="28" rx="4" fill="rgba(255,255,255,0.85)" />
+              <rect x="-5" y="-5" width="20" height="28" rx="4" fill="color-mix(in srgb, var(--color-white) 85%, transparent)" />
               <path d="M2.88376 17.0266C3.43747 17.0266 3.76266 16.675 3.76266 16.0862V11.0061C4.76462 12.3948 6.39059 13.5022 8.42966 14.2053C9.00095 14.425 9.47555 14.135 9.64255 13.7307C9.80954 13.3352 9.68649 12.8342 9.09762 12.5618C5.9863 11.2698 3.76266 9.32739 3.76266 6.16333V4.35278H5.08981C5.75778 4.35278 5.95114 3.84302 5.55563 3.2981L3.44626 0.336182C3.12985 -0.112061 2.63766 -0.112061 2.32126 0.336182L0.211882 3.2981C-0.192415 3.84302 -0.00784427 4.35278 0.677703 4.35278H2.00485V16.0862C2.00485 16.675 2.33005 17.0266 2.88376 17.0266Z" :fill="color"/>
             </g>
 
@@ -513,7 +513,7 @@
                 <g class="anim-row" :style="{ transform: 'translate(0px, ' + getBranchSectionIntervalY(br, secIdx, 0, true) + 'px)' }" style="pointer-events:none;">
                   <text :x="layout.rightX + getBranchDx(br) - 25"
                         :y="(editable && !localBranchMode && br.finished && br.sections?.[secIdx - 1] && shouldShowChainToggle(br.sections[secIdx - 1].id)) ? -2 : 4"
-                        font-size="13" font-weight="800" :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#9ca3af' : color" font-style="italic" text-anchor="end">
+                        font-size="13" font-weight="800" :fill="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-gray-400)' : color" font-style="italic" text-anchor="end">
                     {{ getBranchSectionIntervalText(br, secIdx - 1) }}
                   </text>
                 </g>
@@ -527,11 +527,11 @@
                  :title="isBranchSectionDisabled(br, secIdx - 1) ? 'Увімкнути альтернативу (від з\'єднання до з\'єднання)' : 'Вимкнути альтернативу (від з\'єднання до з\'єднання)'"
                  @click.stop="$emit('toggle-chain', br.sections[secIdx - 1].id)">
                 <rect x="-13" y="-7" width="26" height="14" rx="7"
-                      :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#f1f5f9' : '#ecfdf5'"
-                      :stroke="isBranchSectionDisabled(br, secIdx - 1) ? '#94a3b8' : '#10b981'"
+                      :fill="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-slate-100)' : 'var(--color-emerald-50)'"
+                      :stroke="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'"
                       stroke-width="1.2" />
                 <circle :cx="isBranchSectionDisabled(br, secIdx - 1) ? -6 : 6" cy="0" r="4.2"
-                        :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#94a3b8' : '#10b981'" />
+                        :fill="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'" />
               </g>
 
               <g v-for="(bStop, bStIdx) in getBranchSectionStops(br, secIdx)" :key="'rbrst-' + bStop.id" style="cursor:pointer;"
@@ -540,10 +540,10 @@
                       :y1="getBranchStopY(br, secIdx, bStIdx, 0, true)"
                       :x2="layout.rightX + getBranchDx(br) + 12"
                       :y2="getBranchStopY(br, secIdx, bStIdx, 0, true)"
-                      :stroke="isStopDisabled(bStop.id) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
+                      :stroke="isStopDisabled(bStop.id) ? 'var(--color-slate-300)' : color" stroke-width="4.5" stroke-linecap="square"/>
                 <text :x="layout.rightX + getBranchDx(br) + 18"
                       :y="getBranchStopY(br, secIdx, bStIdx, 0, true) + 4"
-                      font-size="12" font-weight="500" :fill="isStopDisabled(bStop.id) ? '#9ca3af' : '#111827'">
+                      font-size="12" font-weight="500" :fill="isStopDisabled(bStop.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'">
                   <template v-if="splitStopName(bStop.name).length > 1">
                     <tspan :x="layout.rightX + getBranchDx(br) + 18" dy="0">{{ splitStopName(bStop.name)[0] }}</tspan>
                     <tspan :x="layout.rightX + getBranchDx(br) + 18" dy="16">{{ splitStopName(bStop.name)[1] }}</tspan>
@@ -565,24 +565,24 @@
                 <g class="anim-row"
                    :style="{ opacity: (editable && !localBranchMode) ? 1 : 0, pointerEvents: (editable && !localBranchMode) ? 'auto' : 'none', transition: 'opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1)', transform: 'translate(' + (layout.rightX + getBranchDx(br) + 16) + 'px, ' + pill.y + 'px)' }">
                   <rect x="0" y="-14" :width="(!isBranchSecSinglePlus(br, secIdx, pill) && activeExpandedPill === ('rbr-' + br.id + '-' + secIdx + '-' + pill.id)) ? 78 : 64" height="28" rx="14"
-                        fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"
-                        style="box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
+                        fill="var(--color-white)" stroke="var(--color-gray-400)" stroke-width="1.5"
+                        style="box-shadow: 0 1px 2px color-mix(in srgb, var(--color-black) 5%, transparent); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
                   
                   <!-- Left Sub-button: Add Stop -->
                   <g style="cursor:pointer;" :title="pill.title || 'Додати зупинку на альтернативі'" @click.stop="$emit('add-branch-stop', br.id, secIdx - 1, pill.insertIdx ?? -1)">
                     <rect x="0" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                    <g transform="translate(19.5, -7)" fill="#4b5563">
+                    <g transform="translate(19.5, -7)" fill="var(--color-gray-600)">
                       <path transform="scale(0.5)" d="M5.78869 27.4289C6.5345 27.4289 7.07691 26.9543 7.07691 26.0616V17.3943C7.07691 17.0101 7.25772 16.7841 7.56282 16.7841C7.86793 16.7841 8.06003 17.0101 8.06003 17.3943V26.0616C8.06003 26.9543 8.60244 27.4289 9.34826 27.4289ZM10.0828 27.4289 10.6252 26.9543 10.6252 26.0616V11.4165C10.6252 11.1114 10.7721 10.9306 11.0207 10.9306C11.258 10.9306 11.4162 11.1114 11.4162 11.4165V17.4282C11.4162 18.2305 11.8908 18.6825 12.5688 18.6825C13.2468 18.6825 13.7101 18.2305 13.7101 17.4282V11.5521C13.7101 7.9699 11.6874 7.04328 7.67583 7.04328H5.93559C5.15588 7.04328 4.76037 6.93027 4.13885 6.47827L2.64723 5.42735L2.37602 1.20106C2.31952 0.387446 1.79971 -0.0419624 1.1217 0.00323846C0.432382 0.0371391 -0.0422274 0.534349 0.00297345 1.33666L0.274179 5.52905C0.33068 6.44437 0.692287 6.97548 1.2573 7.39358L3.96935 9.37112C4.36486 9.65363 4.50046 10.0039 4.50046 10.4559V26.0616C4.50046 26.9543 5.05417 27.4289 5.78869 27.4289ZM7.67583 5.91325C9.17875 5.91325 10.3879 4.67023 10.3879 3.2125C10.3879 1.70957 9.17875 0.489148 7.67583 0.489148C6.16159 0.489148 4.97507 1.70957 4.97507 3.2125C4.97507 4.69283 6.16159 5.91325 7.67583 5.91325Z"/>
                     </g>
                   </g>
 
                   <!-- Vertical Divider 1 -->
-                  <line x1="32" y1="-10" x2="32" y2="10" stroke="#9ca3af" stroke-width="1" />
+                  <line x1="32" y1="-10" x2="32" y2="10" stroke="var(--color-gray-400)" stroke-width="1" />
 
                   <!-- COLLAPSED / SINGLE PLUS: Plus Icon -->
                   <g v-if="isBranchSecSinglePlus(br, secIdx, pill) || activeExpandedPill !== ('rbr-' + br.id + '-' + secIdx + '-' + pill.id)" style="cursor:pointer;" title="Додати контрольну точку" @click.stop="isBranchSecSinglePlus(br, secIdx, pill) ? handleAddBranchNode(br.id, secIdx - 1, 'before', pill) : togglePillExpand('rbr-' + br.id + '-' + secIdx + '-' + pill.id)">
                     <rect x="32" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                    <g transform="translate(42.7, -5.3)" fill="#4b5563">
+                    <g transform="translate(42.7, -5.3)" fill="var(--color-gray-600)">
                       <path transform="scale(0.7)" d="M1.00195 8.36719H6.36328V13.7285C6.36328 14.2734 6.81152 14.7305 7.36523 14.7305C7.91895 14.7305 8.36719 14.2734 8.36719 13.7285V8.36719H13.7285C14.2734 8.36719 14.7305 7.91895 14.7305 7.36523C14.7305 6.81152 14.2734 6.36328 13.7285 6.36328H8.36719V1.00195C8.36719 0.457031 7.91895 0 7.36523 0C6.81152 0 6.36328 0.457031 6.36328 1.00195V6.36328H1.00195C0.457031 6.36328 0 6.81152 0 7.36523C0 7.91895 0.457031 8.36719 1.00195 8.36719Z" />
                     </g>
                   </g>
@@ -592,7 +592,7 @@
                     <!-- Option 1: Add Control Node Before (Icon 1) -->
                     <g style="cursor:pointer;" title="Вставити перед на альтернативі" @click.stop="handleAddBranchNode(br.id, secIdx - 1, 'before', pill)">
                       <rect x="32" y="-14" width="23" height="28" fill="transparent"/>
-                      <g transform="translate(41.1, -4.1)" fill="#4b5563">
+                      <g transform="translate(41.1, -4.1)" fill="var(--color-gray-600)">
                         <path transform="scale(0.58)" d="M0 6.82031C0 7.08398 0.114258 7.34766 0.316406 7.54102L6.11719 13.333C6.32812 13.5352 6.55664 13.6318 6.81152 13.6318C7.36523 13.6318 7.76953 12.3363 7.76953 12.7002C7.76953 12.4189 7.66406 12.1816 7.47949 12.0059L5.50195 10.002L2.95312 7.67285L5.00098 7.7959H15.6533C16.2334 7.7959 16.6377 7.3916 16.6377 6.82031C16.6377 6.24023 16.2334 5.83594 15.6533 5.83594H5.00098L2.96191 5.95898L5.50195 3.62988L7.47949 1.62598C7.66406 1.4502 7.76953 1.21289 7.76953 0.931641C7.76953 0.395508 7.36523 0 6.81152 0C6.55664 0 6.31934 0.0966797 6.09082 0.316406L0.316406 6.09082C0.114258 6.28418 0 6.54785 0 6.82031Z" />
                       </g>
                     </g>
@@ -600,7 +600,7 @@
                     <!-- Option 2: Add Control Node After (Icon 2) -->
                     <g style="cursor:pointer;" title="Додати після на альтернативі" @click.stop="handleAddBranchNode(br.id, secIdx - 1, 'after', pill)">
                       <rect x="55" y="-14" width="23" height="28" fill="transparent" rx="11.5"/>
-                      <g transform="translate(58.5, -4.7)" fill="#4b5563">
+                      <g transform="translate(58.5, -4.7)" fill="var(--color-gray-600)">
                         <path transform="scale(0.55)" d="M6.04688 16.5059C6.61816 16.5059 6.99609 16.1191 6.99609 15.5742C6.99609 15.293 6.88184 15.082 6.71484 14.9062L4.44727 12.7002L2.90039 11.3994L4.93945 11.4873H15.917C18.1143 11.4873 19.0459 10.4941 19.0459 8.34082V3.12891C19.0459 0.931641 18.1143 0 15.917 0H11.0391C10.4678 0 10.0635 0.430664 10.0635 0.958008C10.0635 1.48535 10.459 1.91602 11.0391 1.91602H15.873C16.7695 1.91602 17.1475 2.29395 17.1475 3.18164V8.2793C17.1475 9.18457 16.7607 9.5625 15.873 9.5625H4.93945L2.90039 9.65918L4.44727 8.34961L6.71484 6.14355C6.88184 5.97656 6.99609 5.76562 6.99609 5.47559C6.99609 4.93066 6.61816 4.54395 6.04688 4.54395C5.80957 4.54395 5.5459 4.64941 5.35254 4.84277L0.307617 9.80859C0.105469 10.002 0 10.2656 0 10.5293C0 10.7842 0.105469 11.0479 0.307617 11.2412L5.35254 16.2158C5.5459 16.4004 5.80957 16.5059 6.04688 16.5059Z" />
                       </g>
                     </g>
@@ -614,15 +614,15 @@
               <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
                 <circle :cx="layout.rightX + getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, true)"
-                        r="9" fill="#f5f5f5"
+                        r="9" fill="var(--color-neutral-soft)"
                         :stroke="getNodeStrokeColor(bNode)"
                         :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
                         :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
                 <text :x="layout.rightX + getBranchDx(br) + 18"
                       :y="getBranchNodeY(br, bNIdx, 0, true) + 4"
-                      font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : '#111827'">
+                      font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'">
                   <tspan>{{ getNodeDisplayName(bNode) }} </tspan>
-                  <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
+                  <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? 'var(--color-gray-400)' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
                 </text>
                 <line v-if="getNodeIssueColor(bNode.id)"
                       :x1="layout.rightX + getBranchDx(br) + 18"
@@ -662,7 +662,7 @@
                style="cursor: pointer;"
                @click="zoomToSegment('left', i)">
               <text :x="layout.leftX + 25" :y="hasMainSegToggle(seg, i, false) ? -2 : 4"
-                    font-size="13" font-weight="800" :fill="isMainSegFullyDisabled(seg) ? '#9ca3af' : color" font-style="italic">
+                    font-size="13" font-weight="800" :fill="isMainSegFullyDisabled(seg) ? 'var(--color-gray-400)' : color" font-style="italic">
                 {{ (seg.interval && seg.interval !== '0' && seg.interval !== 0 ? seg.interval : '20') + '-' + (seg.intervalMax || '25') + 'хв' }}
               </text>
             </g>
@@ -678,11 +678,11 @@
                  :title="part.disabled ? 'Увімкнути ділянку (від з\'єднання до з\'єднання)' : 'Вимкнути ділянку (від з\'єднання до з\'єднання)'"
                  @click.stop="$emit('toggle-chain', part.id)">
                 <rect x="-13" y="-7" width="26" height="14" rx="7"
-                      :fill="part.disabled ? '#f1f5f9' : '#ecfdf5'"
-                      :stroke="part.disabled ? '#94a3b8' : '#10b981'"
+                      :fill="part.disabled ? 'var(--color-slate-100)' : 'var(--color-emerald-50)'"
+                      :stroke="part.disabled ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'"
                       stroke-width="1.2" />
                 <circle :cx="part.disabled ? -6 : 6" cy="0" r="4.2"
-                        :fill="part.disabled ? '#94a3b8' : '#10b981'" />
+                        :fill="part.disabled ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'" />
               </g>
             </template>
           </template>
@@ -715,9 +715,9 @@
              @click.stop="zoomToSegment('left', i)">
             <line :x1="layout.leftX - (isBus ? 2.5 : 0)" y1="0"
                   :x2="layout.leftX - 12" y2="0"
-                  :stroke="isStopDisabled(st.id) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
+                  :stroke="isStopDisabled(st.id) ? 'var(--color-slate-300)' : color" stroke-width="4.5" stroke-linecap="square"/>
             <text :x="layout.leftX - 18" y="4"
-                  font-size="12" font-weight="500" :fill="isStopDisabled(st.id) ? '#9ca3af' : '#111827'" text-anchor="end">
+                  font-size="12" font-weight="500" :fill="isStopDisabled(st.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'" text-anchor="end">
               <template v-if="splitStopName(st.name).length > 1">
                 <tspan :x="layout.leftX - 18" dy="0">{{ splitStopName(st.name)[0] }}</tspan>
                 <tspan :x="layout.leftX - 18" dy="16">{{ splitStopName(st.name)[1] }}</tspan>
@@ -739,13 +739,13 @@
             <template v-for="pill in layout.getSegmentPills(seg, i, false)" :key="'lpill-' + pill.id">
               <g class="anim-row" :style="{ transform: 'translate(0px, ' + pill.y + 'px)' }">
                 <rect :x="(!isPillSinglePlus('left', seg, i, pill) && activeExpandedPill === ('left-' + segments.indexOf(seg) + '-' + pill.id)) ? (layout.leftX - 96) : (layout.leftX - 82)" y="-14" :width="(!isPillSinglePlus('left', seg, i, pill) && activeExpandedPill === ('left-' + segments.indexOf(seg) + '-' + pill.id)) ? 78 : 64" height="28" rx="14"
-                      fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"
-                      style="box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), x 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
+                      fill="var(--color-white)" stroke="var(--color-gray-400)" stroke-width="1.5"
+                      style="box-shadow: 0 1px 2px color-mix(in srgb, var(--color-black) 5%, transparent); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), x 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
                 
                 <!-- COLLAPSED / SINGLE PLUS: Plus Icon -->
                 <g v-if="isPillSinglePlus('left', seg, i, pill) || activeExpandedPill !== ('left-' + segments.indexOf(seg) + '-' + pill.id)" style="cursor:pointer;" title="Додати контрольну точку" @click.stop="isPillSinglePlus('left', seg, i, pill) ? handleAddNode('left', segments.indexOf(seg), 'before', pill) : togglePillExpand('left-' + segments.indexOf(seg) + '-' + pill.id)">
                   <rect :x="layout.leftX - 82" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                  <g :transform="'translate(' + (layout.leftX - 71.3) + ', -5.3)'" fill="#4b5563">
+                  <g :transform="'translate(' + (layout.leftX - 71.3) + ', -5.3)'" fill="var(--color-gray-600)">
                     <path transform="scale(0.7)" d="M1.00195 8.36719H6.36328V13.7285C6.36328 14.2734 6.81152 14.7305 7.36523 14.7305C7.91895 14.7305 8.36719 14.2734 8.36719 13.7285V8.36719H13.7285C14.2734 8.36719 14.7305 7.91895 14.7305 7.36523C14.7305 6.81152 14.2734 6.36328 13.7285 6.36328H8.36719V1.00195C8.36719 0.457031 7.91895 0 7.36523 0C6.81152 0 6.36328 0.457031 6.36328 1.00195V6.36328H1.00195C0.457031 6.36328 0 6.81152 0 7.36523C0 7.91895 0.457031 8.36719 1.00195 8.36719Z" />
                   </g>
                 </g>
@@ -755,7 +755,7 @@
                   <!-- Option 2: Add Control Node After End (Icon 2) -->
                   <g style="cursor:pointer;" title="Додати після цієї контрольної точки на кінці" @click.stop="handleAddNode('left', segments.indexOf(seg), 'after', pill)">
                     <rect :x="layout.leftX - 96" y="-14" width="23" height="28" fill="transparent" rx="11.5"/>
-                    <g :transform="'translate(' + (layout.leftX - 87.5) + ', -4.7)'" fill="#4b5563">
+                    <g :transform="'translate(' + (layout.leftX - 87.5) + ', -4.7)'" fill="var(--color-gray-600)">
                       <path transform="scale(0.55)" d="M6.04688 16.5059C6.61816 16.5059 6.99609 16.1191 6.99609 15.5742C6.99609 15.293 6.88184 15.082 6.71484 14.9062L4.44727 12.7002L2.90039 11.3994L4.93945 11.4873H15.917C18.1143 11.4873 19.0459 10.4941 19.0459 8.34082V3.12891C19.0459 0.931641 18.1143 0 15.917 0H11.0391C10.4678 0 10.0635 0.430664 10.0635 0.958008C10.0635 1.48535 10.459 1.91602 11.0391 1.91602H15.873C16.7695 1.91602 17.1475 2.29395 17.1475 3.18164V8.2793C17.1475 9.18457 16.7607 9.5625 15.873 9.5625H4.93945L2.90039 9.65918L4.44727 8.34961L6.71484 6.14355C6.88184 5.97656 6.99609 5.76562 6.99609 5.47559C6.99609 4.93066 6.61816 4.54395 6.04688 4.54395C5.80957 4.54395 5.5459 4.64941 5.35254 4.84277L0.307617 9.80859C0.105469 10.002 0 10.2656 0 10.5293C0 10.7842 0.105469 11.0479 0.307617 11.2412L5.35254 16.2158C5.5459 16.4004 5.80957 16.5059 6.04688 16.5059Z" />
                     </g>
                   </g>
@@ -763,19 +763,19 @@
                   <!-- Option 1: Add Control Node Before End (Icon 1) -->
                   <g style="cursor:pointer;" title="Вставити перед контрольною кінця ділянки" @click.stop="handleAddNode('left', segments.indexOf(seg), 'before', pill)">
                     <rect :x="layout.leftX - 73" y="-14" width="23" height="28" fill="transparent"/>
-                    <g :transform="'translate(' + (layout.leftX - 59.1) + ', -4.1) scale(-1, 1)'" fill="#4b5563">
+                    <g :transform="'translate(' + (layout.leftX - 59.1) + ', -4.1) scale(-1, 1)'" fill="var(--color-gray-600)">
                       <path transform="scale(0.58)" d="M0 6.82031C0 7.08398 0.114258 7.34766 0.316406 7.54102L6.11719 13.333C6.32812 13.5352 6.55664 13.6318 6.81152 13.6318C7.36523 13.6318 7.76953 12.3363 7.76953 12.7002C7.76953 12.4189 7.66406 12.1816 7.47949 12.0059L5.50195 10.002L2.95312 7.67285L5.00098 7.7959H15.6533C16.2334 7.7959 16.6377 7.3916 16.6377 6.82031C16.6377 6.24023 16.2334 5.83594 15.6533 5.83594H5.00098L2.96191 5.95898L5.50195 3.62988L7.47949 1.62598C7.66406 1.4502 7.76953 1.21289 7.76953 0.931641C7.76953 0.395508 7.36523 0 6.81152 0C6.55664 0 6.31934 0.0966797 6.09082 0.316406L0.316406 6.09082C0.114258 6.28418 0 6.54785 0 6.82031Z" />
                     </g>
                   </g>
                 </g>
 
                 <!-- Vertical Divider to Add Stop -->
-                <line :x1="layout.leftX - 50" y1="-10" :x2="layout.leftX - 50" y2="10" stroke="#9ca3af" stroke-width="1" />
+                <line :x1="layout.leftX - 50" y1="-10" :x2="layout.leftX - 50" y2="10" stroke="var(--color-gray-400)" stroke-width="1" />
 
                 <!-- Add Stop -->
                 <g style="cursor:pointer;" :title="pill.title || 'Додати зупинку'" @click.stop="$emit('add-stop', segments.indexOf(seg), 'left', pill.insertIdx, pill.isAfterMerge, pill)">
                   <rect :x="layout.leftX - 50" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                  <g :transform="'translate(' + (layout.leftX - 30.5) + ', -7) scale(-1, 1)'" fill="#4b5563">
+                  <g :transform="'translate(' + (layout.leftX - 30.5) + ', -7) scale(-1, 1)'" fill="var(--color-gray-600)">
                     <path transform="scale(0.5)" d="M5.78869 27.4289C6.5345 27.4289 7.07691 26.9543 7.07691 26.0616V17.3943C7.07691 17.0101 7.25772 16.7841 7.56282 16.7841C7.86793 16.7841 8.06003 17.0101 8.06003 17.3943V26.0616C8.06003 26.9543 8.60244 27.4289 9.34826 27.4289ZM10.0828 27.4289 10.6252 26.9543 10.6252 26.0616V11.4165C10.6252 11.1114 10.7721 10.9306 11.0207 10.9306C11.258 10.9306 11.4162 11.1114 11.4162 11.4165V17.4282C11.4162 18.2305 11.8908 18.6825 12.5688 18.6825C13.2468 18.6825 13.7101 18.2305 13.7101 17.4282V11.5521C13.7101 7.9699 11.6874 7.04328 7.67583 7.04328H5.93559C5.15588 7.04328 4.76037 6.93027 4.13885 6.47827L2.64723 5.42735L2.37602 1.20106C2.31952 0.387446 1.79971 -0.0419624 1.1217 0.00323846C0.432382 0.0371391 -0.0422274 0.534349 0.00297345 1.33666L0.274179 5.52905C0.33068 6.44437 0.692287 6.97548 1.2573 7.39358L3.96935 9.37112C4.36486 9.65363 4.50046 10.0039 4.50046 10.4559V26.0616C4.50046 26.9543 5.05417 27.4289 5.78869 27.4289ZM7.67583 5.91325C9.17875 5.91325 10.3879 4.67023 10.3879 3.2125C10.3879 1.70957 9.17875 0.489148 7.67583 0.489148C6.16159 0.489148 4.97507 1.70957 4.97507 3.2125C4.97507 4.69283 6.16159 5.91325 7.67583 5.91325Z"/>
                   </g>
                 </g>
@@ -789,7 +789,7 @@
             <!-- Finish Branch Icon (Left) - Positioned below the control node -->
             <g v-if="!br.finished" style="cursor:pointer" @click.stop="$emit('finish-branch', br.id)"
                :transform="'translate(' + (layout.leftX - getBranchDx(br) - 5) + ',' + (getBranchEndpointY(br, 0, false) - 24) + ')'">
-              <rect x="-5" y="-5" width="20" height="28" rx="4" fill="rgba(255,255,255,0.85)" />
+              <rect x="-5" y="-5" width="20" height="28" rx="4" fill="color-mix(in srgb, var(--color-white) 85%, transparent)" />
               <path d="M2.88376 17.0266C3.43747 17.0266 3.76266 16.675 3.76266 16.0862V11.0061C4.76462 12.3948 6.39059 13.5022 8.42966 14.2053C9.00095 14.425 9.47555 14.135 9.64255 13.7307C9.80954 13.3352 9.68649 12.8342 9.09762 12.5618C5.9863 11.2698 3.76266 9.32739 3.76266 6.16333V4.35278H5.08981C5.75778 4.35278 5.95114 3.84302 5.55563 3.2981L3.44626 0.336182C3.12985 -0.112061 2.63766 -0.112061 2.32126 0.336182L0.211882 3.2981C-0.192415 3.84302 -0.00784427 4.35278 0.677703 4.35278H2.00485V16.0862C2.00485 16.675 2.33005 17.0266 2.88376 17.0266Z" :fill="color"/>
             </g>
 
@@ -829,7 +829,7 @@
                 <g class="anim-row" :style="{ transform: 'translate(0px, ' + getBranchSectionIntervalY(br, secIdx, 0, false) + 'px)' }" style="pointer-events:none;">
                   <text :x="layout.leftX - getBranchDx(br) + 25"
                         :y="(editable && !localBranchMode && br.finished && br.sections?.[secIdx - 1] && shouldShowChainToggle(br.sections[secIdx - 1].id)) ? -2 : 4"
-                        font-size="13" font-weight="800" :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#9ca3af' : color" font-style="italic" text-anchor="start">
+                        font-size="13" font-weight="800" :fill="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-gray-400)' : color" font-style="italic" text-anchor="start">
                     {{ getBranchSectionIntervalText(br, secIdx - 1) }}
                   </text>
                 </g>
@@ -843,11 +843,11 @@
                  :title="isBranchSectionDisabled(br, secIdx - 1) ? 'Увімкнути альтернативу (від з\'єднання до з\'єднання)' : 'Вимкнути альтернативу (від з\'єднання до з\'єднання)'"
                  @click.stop="$emit('toggle-chain', br.sections[secIdx - 1].id)">
                 <rect x="-13" y="-7" width="26" height="14" rx="7"
-                      :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#f1f5f9' : '#ecfdf5'"
-                      :stroke="isBranchSectionDisabled(br, secIdx - 1) ? '#94a3b8' : '#10b981'"
+                      :fill="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-slate-100)' : 'var(--color-emerald-50)'"
+                      :stroke="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'"
                       stroke-width="1.2" />
                 <circle :cx="isBranchSectionDisabled(br, secIdx - 1) ? -6 : 6" cy="0" r="4.2"
-                        :fill="isBranchSectionDisabled(br, secIdx - 1) ? '#94a3b8' : '#10b981'" />
+                        :fill="isBranchSectionDisabled(br, secIdx - 1) ? 'var(--color-slate-400)' : 'var(--color-emerald-500)'" />
               </g>
 
               <g v-for="(bStop, bStIdx) in getBranchSectionStops(br, secIdx)" :key="'lbrst-' + bStop.id" style="cursor:pointer;"
@@ -856,10 +856,10 @@
                       :y1="getBranchStopY(br, secIdx, bStIdx, 0, false)"
                       :x2="layout.leftX - getBranchDx(br) - 12"
                       :y2="getBranchStopY(br, secIdx, bStIdx, 0, false)"
-                      :stroke="isStopDisabled(bStop.id) ? '#cbd5e1' : color" stroke-width="4.5" stroke-linecap="square"/>
+                      :stroke="isStopDisabled(bStop.id) ? 'var(--color-slate-300)' : color" stroke-width="4.5" stroke-linecap="square"/>
                 <text :x="layout.leftX - getBranchDx(br) - 18"
                       :y="getBranchStopY(br, secIdx, bStIdx, 0, false) + 4"
-                      font-size="12" font-weight="500" :fill="isStopDisabled(bStop.id) ? '#9ca3af' : '#111827'" text-anchor="end">
+                      font-size="12" font-weight="500" :fill="isStopDisabled(bStop.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'" text-anchor="end">
                   <template v-if="splitStopName(bStop.name).length > 1">
                     <tspan :x="layout.leftX - getBranchDx(br) - 18" dy="0">{{ splitStopName(bStop.name)[0] }}</tspan>
                     <tspan :x="layout.leftX - getBranchDx(br) - 18" dy="16">{{ splitStopName(bStop.name)[1] }}</tspan>
@@ -880,13 +880,13 @@
                 <g class="anim-row"
                    :style="{ opacity: (editable && !localBranchMode) ? 1 : 0, pointerEvents: (editable && !localBranchMode) ? 'auto' : 'none', transition: 'opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1)', transform: 'translate(' + (layout.leftX - getBranchDx(br) - 16) + 'px, ' + pill.y + 'px)' }">
                   <rect :x="(!isBranchSecSinglePlus(br, secIdx, pill) && activeExpandedPill === ('lbr-' + br.id + '-' + secIdx + '-' + pill.id)) ? -96 : -82" y="-14" :width="(!isBranchSecSinglePlus(br, secIdx, pill) && activeExpandedPill === ('lbr-' + br.id + '-' + secIdx + '-' + pill.id)) ? 78 : 64" height="28" rx="14"
-                        fill="#ffffff" stroke="#9ca3af" stroke-width="1.5"
-                        style="box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), x 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
+                        fill="var(--color-white)" stroke="var(--color-gray-400)" stroke-width="1.5"
+                        style="box-shadow: 0 1px 2px color-mix(in srgb, var(--color-black) 5%, transparent); transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), x 0.3s cubic-bezier(0.4, 0, 0.2, 1);" />
                   
                   <!-- COLLAPSED / SINGLE PLUS: Plus Icon to Expand or Add Node directly -->
                   <g v-if="isBranchSecSinglePlus(br, secIdx, pill) || activeExpandedPill !== ('lbr-' + br.id + '-' + secIdx + '-' + pill.id)" style="cursor:pointer;" title="Додати контрольну точку" @click.stop="isBranchSecSinglePlus(br, secIdx, pill) ? handleAddBranchNode(br.id, secIdx - 1, 'before', pill) : togglePillExpand('lbr-' + br.id + '-' + secIdx + '-' + pill.id)">
                     <rect :x="-82" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                    <g transform="translate(-71.3, -5.3)" fill="#4b5563">
+                    <g transform="translate(-71.3, -5.3)" fill="var(--color-gray-600)">
                       <path transform="scale(0.7)" d="M1.00195 8.36719H6.36328V13.7285C6.36328 14.2734 6.81152 14.7305 7.36523 14.7305C7.91895 14.7305 8.36719 14.2734 8.36719 13.7285V8.36719H13.7285C14.2734 8.36719 14.7305 7.91895 14.7305 7.36523C14.7305 6.81152 14.2734 6.36328 13.7285 6.36328H8.36719V1.00195C8.36719 0.457031 7.91895 0 7.36523 0C6.81152 0 6.36328 0.457031 6.36328 1.00195V6.36328H1.00195C0.457031 6.36328 0 6.81152 0 7.36523C0 7.91895 0.457031 8.36719 1.00195 8.36719Z" />
                     </g>
                   </g>
@@ -896,7 +896,7 @@
                     <!-- Option 2: Add Control Node After (Icon 2) -->
                     <g style="cursor:pointer;" title="Додати після на альтернативі" @click.stop="handleAddBranchNode(br.id, secIdx - 1, 'after', pill)">
                       <rect :x="-96" y="-14" width="23" height="28" fill="transparent" rx="11.5"/>
-                      <g transform="translate(-87.5, -4.7)" fill="#4b5563">
+                      <g transform="translate(-87.5, -4.7)" fill="var(--color-gray-600)">
                         <path transform="scale(0.55)" d="M6.04688 16.5059C6.61816 16.5059 6.99609 16.1191 6.99609 15.5742C6.99609 15.293 6.88184 15.082 6.71484 14.9062L4.44727 12.7002L2.90039 11.3994L4.93945 11.4873H15.917C18.1143 11.4873 19.0459 10.4941 19.0459 8.34082V3.12891C19.0459 0.931641 18.1143 0 15.917 0H11.0391C10.4678 0 10.0635 0.430664 10.0635 0.958008C10.0635 1.48535 10.459 1.91602 11.0391 1.91602H15.873C16.7695 1.91602 17.1475 2.29395 17.1475 3.18164V8.2793C17.1475 9.18457 16.7607 9.5625 15.873 9.5625H4.93945L2.90039 9.65918L4.44727 8.34961L6.71484 6.14355C6.88184 5.97656 6.99609 5.76562 6.99609 5.47559C6.99609 4.93066 6.61816 4.54395 6.04688 4.54395C5.80957 4.54395 5.5459 4.64941 5.35254 4.84277L0.307617 9.80859C0.105469 10.002 0 10.2656 0 10.5293C0 10.7842 0.105469 11.0479 0.307617 11.2412L5.35254 16.2158C5.5459 16.4004 5.80957 16.5059 6.04688 16.5059Z" />
                       </g>
                     </g>
@@ -904,19 +904,19 @@
                     <!-- Option 1: Add Control Node Before (Icon 1) -->
                     <g style="cursor:pointer;" title="Вставити перед на альтернативі" @click.stop="handleAddBranchNode(br.id, secIdx - 1, 'before', pill)">
                       <rect :x="-73" y="-14" width="23" height="28" fill="transparent"/>
-                      <g transform="translate(-59.1, -4.1) scale(-1, 1)" fill="#4b5563">
+                      <g transform="translate(-59.1, -4.1) scale(-1, 1)" fill="var(--color-gray-600)">
                         <path transform="scale(0.58)" d="M0 6.82031C0 7.08398 0.114258 7.34766 0.316406 7.54102L6.11719 13.333C6.32812 13.5352 6.55664 13.6318 6.81152 13.6318C7.36523 13.6318 7.76953 12.3363 7.76953 12.7002C7.76953 12.4189 7.66406 12.1816 7.47949 12.0059L5.50195 10.002L2.95312 7.67285L5.00098 7.7959H15.6533C16.2334 7.7959 16.6377 7.3916 16.6377 6.82031C16.6377 6.24023 16.2334 5.83594 15.6533 5.83594H5.00098L2.96191 5.95898L5.50195 3.62988L7.47949 1.62598C7.66406 1.4502 7.76953 1.21289 7.76953 0.931641C7.76953 0.395508 7.36523 0 6.81152 0C6.55664 0 6.31934 0.0966797 6.09082 0.316406L0.316406 6.09082C0.114258 6.28418 0 6.54785 0 6.82031Z" />
                       </g>
                     </g>
                   </g>
 
                   <!-- Vertical Divider -->
-                  <line x1="-50" y1="-10" x2="-50" y2="10" stroke="#9ca3af" stroke-width="1" />
+                  <line x1="-50" y1="-10" x2="-50" y2="10" stroke="var(--color-gray-400)" stroke-width="1" />
 
                   <!-- Add Stop -->
                   <g style="cursor:pointer;" :title="pill.title || 'Додати зупинку'" @click.stop="$emit('add-branch-stop', br.id, secIdx - 1, pill.insertIdx ?? -1)">
                     <rect x="-50" y="-14" width="32" height="28" fill="transparent" rx="14"/>
-                    <g transform="translate(-30.5, -7) scale(-1, 1)" fill="#4b5563">
+                    <g transform="translate(-30.5, -7) scale(-1, 1)" fill="var(--color-gray-600)">
                       <path transform="scale(0.5)" d="M5.78869 27.4289C6.5345 27.4289 7.07691 26.9543 7.07691 26.0616V17.3943C7.07691 17.0101 7.25772 16.7841 7.56282 16.7841C7.86793 16.7841 8.06003 17.0101 8.06003 17.3943V26.0616C8.06003 26.9543 8.60244 27.4289 9.34826 27.4289ZM10.0828 27.4289 10.6252 26.9543 10.6252 26.0616V11.4165C10.6252 11.1114 10.7721 10.9306 11.0207 10.9306C11.258 10.9306 11.4162 11.1114 11.4162 11.4165V17.4282C11.4162 18.2305 11.8908 18.6825 12.5688 18.6825C13.2468 18.6825 13.7101 18.2305 13.7101 17.4282V11.5521C13.7101 7.9699 11.6874 7.04328 7.67583 7.04328H5.93559C5.15588 7.04328 4.76037 6.93027 4.13885 6.47827L2.64723 5.42735L2.37602 1.20106C2.31952 0.387446 1.79971 -0.0419624 1.1217 0.00323846C0.432382 0.0371391 -0.0422274 0.534349 0.00297345 1.33666L0.274179 5.52905C0.33068 6.44437 0.692287 6.97548 1.2573 7.39358L3.96935 9.37112C4.36486 9.65363 4.50046 10.0039 4.50046 10.4559V26.0616C4.50046 26.9543 5.05417 27.4289 5.78869 27.4289ZM7.67583 5.91325C9.17875 5.91325 10.3879 4.67023 10.3879 3.2125C10.3879 1.70957 9.17875 0.489148 7.67583 0.489148C6.16159 0.489148 4.97507 1.70957 4.97507 3.2125C4.97507 4.69283 6.16159 5.91325 7.67583 5.91325Z"/>
                     </g>
                   </g>
@@ -929,15 +929,15 @@
               <template v-if="bNode.name && bNode.name !== 'Контрольна (альтернатива)'">
                 <circle :cx="layout.leftX - getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, false)"
-                        r="9" fill="#f5f5f5"
+                        r="9" fill="var(--color-neutral-soft)"
                         :stroke="getNodeStrokeColor(bNode)"
                         :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
                         :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
                 <text :x="layout.leftX - getBranchDx(br) - 18"
                       :y="getBranchNodeY(br, bNIdx, 0, false) + 4"
-                      font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : '#111827'" text-anchor="end">
+                      font-size="13" font-weight="700" :fill="isNodeDisabled(bNode.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'" text-anchor="end">
                   <tspan>{{ getNodeDisplayName(bNode) }} </tspan>
-                  <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? '#9ca3af' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
+                  <tspan v-if="nodeTravelTimes[bNode.id] !== undefined" dx="6" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(bNode.id) ? 'var(--color-gray-400)' : color">{{ nodeTravelTimes[bNode.id] }} хв</tspan>
                 </text>
                 <line v-if="getNodeIssueColor(bNode.id)"
                       :x1="layout.leftX - getBranchDx(br) - 18 - getLabelUnderlineWidth(getNodeDisplayName(bNode))"
@@ -961,19 +961,19 @@
         <g v-if="isBus" class="bus-white-lines-layer" style="pointer-events: none;">
           <!-- Top Cap White Stripe -->
           <path :d="'M ' + layout.rightX + ' ' + layout.topY + ' A ' + layout.CAP_R + ' ' + layout.CAP_R + ' 0 0 0 ' + layout.leftX + ' ' + layout.topY"
-                fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
+                fill="none" stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
 
           <!-- Bottom Cap White Stripe -->
           <g class="bottom-cap-group anim-row" :style="{ transform: 'translate(0px, ' + layout.botY + 'px)' }">
             <path :d="'M ' + layout.leftX + ' 0 A ' + layout.CAP_R + ' ' + layout.CAP_R + ' 0 0 0 ' + layout.rightX + ' 0'"
-                  fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
+                  fill="none" stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
           </g>
 
           <!-- Right Rail Active White Core -->
           <line v-if="!hasAnyDisabledRightPart"
                 :x1="layout.rightX" y1="0"
                 :x2="layout.rightX" y2="5000"
-                stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="square"
+                stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linecap="square"
                 class="anim-line"
                 :style="{ strokeDasharray: '5000', strokeDashoffset: (5000 - layout.botY) }" />
           <template v-else>
@@ -981,7 +981,7 @@
               <template v-for="part in getMainSegVisualParts(seg, i, true)" :key="'rbus-act-' + part.id">
                 <line v-if="!part.disabled"
                       :x1="layout.rightX" :y1="part.y1" :x2="layout.rightX" :y2="part.y2"
-                      stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="round" />
+                      stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linecap="round" />
               </template>
             </template>
           </template>
@@ -990,7 +990,7 @@
           <line v-if="!hasAnyDisabledLeftPart"
                 :x1="layout.leftX" y1="0"
                 :x2="layout.leftX" y2="5000"
-                stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="square"
+                stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linecap="square"
                 class="anim-line"
                 :style="{ strokeDasharray: '5000', strokeDashoffset: (5000 - layout.botY) }" />
           <template v-else>
@@ -998,7 +998,7 @@
               <template v-for="part in getMainSegVisualParts(seg, i, false)" :key="'lbus-act-' + part.id">
                 <line v-if="!part.disabled"
                       :x1="layout.leftX" :y1="part.y1" :x2="layout.leftX" :y2="part.y2"
-                      stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linecap="round" />
+                      stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linecap="round" />
               </template>
             </template>
           </template>
@@ -1008,7 +1008,7 @@
             <template v-for="secPart in getBranchVisualSectionPaths(br, true)" :key="'rbr-bus-p-' + secPart.key">
               <path v-if="!secPart.disabled"
                     :d="secPart.d"
-                    fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
+                    fill="none" stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
 
@@ -1017,7 +1017,7 @@
             <template v-for="secPart in getBranchVisualSectionPaths(br, false)" :key="'lbr-bus-p-' + secPart.key">
               <path v-if="!secPart.disabled"
                     :d="secPart.d"
-                    fill="none" stroke="#ffffff" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
+                    fill="none" stroke="var(--color-white)" :stroke-width="busStripeWidth" stroke-linejoin="round" stroke-linecap="round"/>
             </template>
           </template>
         </g>
@@ -1059,7 +1059,7 @@
             <g v-for="arrow in topArcArrows" :key="arrow.key">
               <path :d="'M ' + arrow.startX + ' ' + arrow.startY + ' A ' + layout.CAP_R + ' ' + layout.CAP_R + ' 0 0 ' + arrow.sweep + ' ' + arrow.endX + ' ' + arrow.endY"
                     :stroke="'url(#arc-fade-' + arrow.key + ')'" :stroke-width="layout.RAIL_W" fill="none" />
-              <polygon points="0,-4.5 8,0 0,4.5" fill="#ffffff" opacity="0.4" :transform="'translate(' + arrow.endX + ', ' + arrow.endY + ') rotate(' + arrow.tipRot + ')'" />
+              <polygon points="0,-4.5 8,0 0,4.5" fill="var(--color-white)" opacity="0.4" :transform="'translate(' + arrow.endX + ', ' + arrow.endY + ') rotate(' + arrow.tipRot + ')'" />
               <polygon points="0,-4.5 8,0 0,4.5" :fill="color" :transform="'translate(' + arrow.startX + ', ' + arrow.startY + ') rotate(' + arrow.cutoutRot + ')'" />
             </g>
           </g>
@@ -1069,7 +1069,7 @@
             <g v-for="arrow in botArcArrows" :key="arrow.key">
               <path :d="'M ' + arrow.startX + ' ' + (arrow.startY - layout.botY) + ' A ' + layout.CAP_R + ' ' + layout.CAP_R + ' 0 0 ' + arrow.sweep + ' ' + arrow.endX + ' ' + (arrow.endY - layout.botY)"
                     :stroke="'url(#arc-fade-' + arrow.key + ')'" :stroke-width="layout.RAIL_W" fill="none" />
-              <polygon points="0,-4.5 8,0 0,4.5" fill="#ffffff" opacity="0.4" :transform="'translate(' + arrow.endX + ', ' + (arrow.endY - layout.botY) + ') rotate(' + arrow.tipRot + ')'" />
+              <polygon points="0,-4.5 8,0 0,4.5" fill="var(--color-white)" opacity="0.4" :transform="'translate(' + arrow.endX + ', ' + (arrow.endY - layout.botY) + ') rotate(' + arrow.tipRot + ')'" />
               <polygon points="0,-4.5 8,0 0,4.5" :fill="color" :transform="'translate(' + arrow.startX + ', ' + (arrow.startY - layout.botY) + ') rotate(' + arrow.cutoutRot + ')'" />
             </g>
           </g>
@@ -1082,9 +1082,9 @@
             <g v-if="!isBusArrowDisabled(seg, i, true) && ((editable && !localBranchMode) || (layout.rightNodeY[i+1] - layout.rightNodeY[i] >= 36))"
                class="anim-row"
                :style="{ transform: 'translate(' + layout.rightX + 'px, ' + getBusArrowY(seg, i, true) + 'px) rotate(90deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
             </g>
           </template>
 
@@ -1093,9 +1093,9 @@
             <g v-if="!isBranchTopArmDisabled(br)"
                class="anim-row"
                :style="{ transform: 'translate(' + getBranchArrowX(br, true) + 'px, ' + (getBranchStartY(br, 0, true) + 32) + 'px)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
             </g>
           </template>
 
@@ -1104,9 +1104,9 @@
             <g v-if="!isBusArrowDisabled(seg, i, false) && ((editable && !localBranchMode) || (layout.leftNodeY[i+1] - layout.leftNodeY[i] >= 36))"
                class="anim-row"
                :style="{ transform: 'translate(' + layout.leftX + 'px, ' + getBusArrowY(seg, i, false) + 'px) rotate(-90deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
             </g>
           </template>
 
@@ -1115,9 +1115,9 @@
             <g v-if="!isBranchTopArmDisabled(br)"
                class="anim-row"
                :style="{ transform: 'translate(' + getBranchArrowX(br, false) + 'px, ' + (getBranchStartY(br, 0, false) - 32) + 'px) rotate(180deg)', transition: 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)' }">
-              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
-              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -12 -5.2 L -6.5 0 L -12 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M -3 -5.2 L 2.5 0 L -3 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
+              <path d="M 6 -5.2 L 11.5 0 L 6 5.2" fill="none" stroke="var(--color-white)" stroke-width="2.1" stroke-linejoin="miter" />
             </g>
           </template>
         </g>
@@ -1128,10 +1128,10 @@
                 :stroke="color" :stroke-width="layout.RAIL_W" stroke-linecap="round"
                 :style="{ opacity: (localBranchMode && !nodeHasBranch(firstNode)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
           <circle :cx="0" :cy="layout.topY - layout.CAP_R" r="9"
-                  fill="#f5f5f5" :stroke="firstNode.isTerminus ? '#111827' : color" :stroke-width="firstNode.isTerminus ? 4 : 3.5"
+                  fill="var(--color-neutral-soft)" :stroke="firstNode.isTerminus ? 'var(--color-gray-900)' : color" :stroke-width="firstNode.isTerminus ? 4 : 3.5"
                   :class="{ 'terminus-added': firstNode.isTerminus }" />
           <text :x="0" :y="layout.topY - layout.CAP_R - 16"
-                font-size="13" font-weight="700" fill="#111827" text-anchor="middle"
+                font-size="13" font-weight="700" fill="var(--color-gray-900)" text-anchor="middle"
                 style="pointer-events:none;">
             <tspan>{{ firstNode.isTerminus ? (firstNode.terminusStop || firstNode.name) : firstNode.name }} </tspan><tspan dx="8" font-size="13" font-weight="700" font-style="italic" :fill="color">{{ nodeTravelTimes[firstNode.id] || 0 }} хв</tspan>
           </text>
@@ -1149,7 +1149,7 @@
           </g>
           <g :style="{ opacity: (localBranchMode && !nodeHasBranch(firstNode)) ? 1 : 0, transform: 'translate(65px, ' + (layout.topY - layout.CAP_R) + 'px) scale(' + ((localBranchMode && !nodeHasBranch(firstNode)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !nodeHasBranch(firstNode)) ? 'auto' : 'none' }"
              style="cursor:pointer;" @click.stop="$emit('add-branch', getSegIdxForNode(firstNode) !== -1 ? getSegIdxForNode(firstNode) : 0)">
-            <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+            <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
             <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
           </g>
         </g>
@@ -1160,10 +1160,10 @@
                   :stroke="color" :stroke-width="layout.RAIL_W" stroke-linecap="round"
                   :style="{ opacity: (localBranchMode && !nodeHasBranch(lastNode)) ? 1 : 0, transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }" />
             <circle :cx="0" :cy="layout.CAP_R" r="9"
-                    fill="#f5f5f5" :stroke="lastNode.isTerminus ? '#111827' : color" :stroke-width="lastNode.isTerminus ? 4 : 3.5"
+                    fill="var(--color-neutral-soft)" :stroke="lastNode.isTerminus ? 'var(--color-gray-900)' : color" :stroke-width="lastNode.isTerminus ? 4 : 3.5"
                     :class="{ 'terminus-added': lastNode.isTerminus }" />
             <text :x="0" :y="layout.CAP_R + 24"
-                  font-size="13" font-weight="700" fill="#111827" text-anchor="middle"
+                  font-size="13" font-weight="700" fill="var(--color-gray-900)" text-anchor="middle"
                   style="pointer-events:none;">
               <tspan>{{ lastNode.isTerminus ? (lastNode.terminusStop || lastNode.name) : lastNode.name }} </tspan><tspan dx="8" font-size="13" font-weight="700" font-style="italic" :fill="color">{{ nodeTravelTimes[lastNode.id] || 0 }} хв</tspan>
             </text>
@@ -1181,7 +1181,7 @@
             </g>
             <g :style="{ opacity: (localBranchMode && !nodeHasBranch(lastNode)) ? 1 : 0, transform: 'translate(-65px, ' + (layout.CAP_R) + 'px) scale(' + ((localBranchMode && !nodeHasBranch(lastNode)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !nodeHasBranch(lastNode)) ? 'auto' : 'none' }"
                style="cursor:pointer;" @click.stop="$emit('add-branch', getSegIdxForNode(lastNode) !== -1 ? getSegIdxForNode(lastNode) : segments.length - 1)">
-              <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+              <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
               <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
             </g>
           </g>
@@ -1203,7 +1203,7 @@
                style="cursor:pointer;"
                title="Створити субальтернативу від початку цієї альтернативи"
                @click.stop="$emit('add-sub-branch', br.id, null)">
-              <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+              <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
               <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
             </g>
 
@@ -1219,7 +1219,7 @@
                 </g>
                 <circle :cx="layout.rightX + getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, true)"
-                        r="9" fill="#f5f5f5"
+                        r="9" fill="var(--color-neutral-soft)"
                         :stroke="getNodeStrokeColor(bNode)"
                         :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
                         :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
@@ -1227,7 +1227,7 @@
                    style="cursor:pointer;"
                    title="Створити субальтернативу від цієї контрольної точки"
                    @click.stop="$emit('add-sub-branch', br.id, bNode.id)">
-                  <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+                  <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
                   <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
                 </g>
               </template>
@@ -1247,7 +1247,7 @@
                style="cursor:pointer;"
                title="Створити субальтернативу від початку цієї альтернативи"
                @click.stop="$emit('add-sub-branch', br.id, null)">
-              <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+              <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
               <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
             </g>
 
@@ -1262,7 +1262,7 @@
                 </g>
                 <circle :cx="layout.leftX - getBranchDx(br)"
                         :cy="getBranchNodeY(br, bNIdx, 0, false)"
-                        r="9" fill="#f5f5f5"
+                        r="9" fill="var(--color-neutral-soft)"
                         :stroke="getNodeStrokeColor(bNode)"
                         :stroke-width="(bNode.type === 'end' || bNode.isTerminus) ? 4 : 3.5"
                         :class="{ 'terminus-added': (bNode.type === 'end' || bNode.isTerminus) }"/>
@@ -1270,7 +1270,7 @@
                    style="cursor:pointer;"
                    title="Створити субальтернативу від цієї контрольної точки"
                    @click.stop="$emit('add-sub-branch', br.id, bNode.id)">
-                  <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+                  <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
                   <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
                 </g>
               </template>
@@ -1302,30 +1302,30 @@
           <line v-if="node.side === 'left'"
                 :x1="layout.leftX" y1="0"
                 :x2="layout.leftX + 25" y2="0"
-                :stroke="isNodeDisabled(node.id) ? '#cbd5e1' : color" stroke-width="3"/>
+                :stroke="isNodeDisabled(node.id) ? 'var(--color-slate-300)' : color" stroke-width="3"/>
           <line v-else
                 :x1="layout.rightX" y1="0"
                 :x2="layout.rightX - 25" y2="0"
-                :stroke="isNodeDisabled(node.id) ? '#cbd5e1' : color" stroke-width="3"/>
+                :stroke="isNodeDisabled(node.id) ? 'var(--color-slate-300)' : color" stroke-width="3"/>
 
           <!-- Circle only on the correct side (RENDERED SECOND -> OVER LINE) -->
           <circle v-if="node.side === 'left'" :cx="layout.leftX" cy="0" r="9"
-                  fill="#f5f5f5" :stroke="getNodeStrokeColor(node)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
+                  fill="var(--color-neutral-soft)" :stroke="getNodeStrokeColor(node)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
                   :class="{ 'terminus-added': (node.type === 'end' || node.isTerminus) }" />
           <circle v-else :cx="layout.rightX" cy="0" r="9"
-                  fill="#f5f5f5" :stroke="getNodeStrokeColor(node)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
+                  fill="var(--color-neutral-soft)" :stroke="getNodeStrokeColor(node)" :stroke-width="(node.type === 'end' || node.isTerminus) ? 4 : 3.5"
                   :class="{ 'terminus-added': (node.type === 'end' || node.isTerminus) }" />
 
           <!-- Control Node Name Label & Travel Time -->
           <text v-if="node.side === 'left'"
                 :x="layout.leftX - 18" y="4"
-                font-size="13" font-weight="700" :fill="isNodeDisabled(node.id) ? '#9ca3af' : '#111827'" text-anchor="end" style="pointer-events:none;">
-            <tspan>{{ (node.type === 'end' || node.isTerminus) && node.terminusStop ? node.terminusStop : node.name }} </tspan><tspan dx="8" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(node.id) ? '#9ca3af' : color">{{ nodeTravelTimes[node.id] || 0 }} хв</tspan>
+                font-size="13" font-weight="700" :fill="isNodeDisabled(node.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'" text-anchor="end" style="pointer-events:none;">
+            <tspan>{{ (node.type === 'end' || node.isTerminus) && node.terminusStop ? node.terminusStop : node.name }} </tspan><tspan dx="8" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(node.id) ? 'var(--color-gray-400)' : color">{{ nodeTravelTimes[node.id] || 0 }} хв</tspan>
           </text>
           <text v-else
                 :x="layout.rightX + 18" y="4"
-                font-size="13" font-weight="700" :fill="isNodeDisabled(node.id) ? '#9ca3af' : '#111827'" style="pointer-events:none;">
-            <tspan>{{ (node.type === 'end' || node.isTerminus) && node.terminusStop ? node.terminusStop : node.name }} </tspan><tspan dx="8" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(node.id) ? '#9ca3af' : color">{{ nodeTravelTimes[node.id] || 0 }} хв</tspan>
+                font-size="13" font-weight="700" :fill="isNodeDisabled(node.id) ? 'var(--color-gray-400)' : 'var(--color-gray-900)'" style="pointer-events:none;">
+            <tspan>{{ (node.type === 'end' || node.isTerminus) && node.terminusStop ? node.terminusStop : node.name }} </tspan><tspan dx="8" font-size="13" font-weight="700" font-style="italic" :fill="isNodeDisabled(node.id) ? 'var(--color-gray-400)' : color">{{ nodeTravelTimes[node.id] || 0 }} хв</tspan>
           </text>
           <line v-if="getNodeIssueColor(node.id) && node.side === 'left'"
                 :x1="layout.leftX - 18 - getLabelUnderlineWidth((node.type === 'end' || node.isTerminus) && node.terminusStop ? node.terminusStop : node.name)"
@@ -1356,14 +1356,14 @@
              :style="{ opacity: (localBranchMode && !nodeHasBranch(node)) ? 1 : 0, transform: 'translate(' + (layout.rightX + 32) + 'px, 32px) scale(' + ((localBranchMode && !nodeHasBranch(node)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !nodeHasBranch(node)) ? 'auto' : 'none' }"
              style="cursor:pointer;"
              @click.stop="$emit('add-branch', getSegIdxForNode(node))">
-            <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+            <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
             <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
           </g>
           <g v-if="node.side === 'left'"
              :style="{ opacity: (localBranchMode && !nodeHasBranch(node)) ? 1 : 0, transform: 'translate(' + (layout.leftX - 32) + 'px, -32px) scale(' + ((localBranchMode && !nodeHasBranch(node)) ? 1 : 0.5) + ')', transition: 'opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1), transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)', pointerEvents: (localBranchMode && !nodeHasBranch(node)) ? 'auto' : 'none' }"
              style="cursor:pointer;"
              @click.stop="$emit('add-branch', getSegIdxForNode(node))">
-            <circle cx="0" cy="0" r="9" fill="#f5f5f5" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
+            <circle cx="0" cy="0" r="9" fill="var(--color-neutral-soft)" :stroke="color" stroke-width="3.5" class="shadow-sm transition"/>
             <SvgIcon name="plus" :x="-5" :y="-5" :width="10" :height="10" class="text-gray-900 pointer-events-none" />
           </g>
         </g>
@@ -1375,12 +1375,12 @@
              :style="{ transform: 'translate(0px, ' + rightAddNodeY + 'px)' }"
              style="cursor:pointer;" @click.stop="$emit('add-node', 'right')">
             <circle :cx="layout.rightX" cy="0" r="14"
-                    fill="#ffffff" stroke="#9ca3af" stroke-width="2.5"/>
-            <g :transform="'translate(' + (layout.rightX - 4.05) + ', -4.05)'" fill="#6b7280" style="pointer-events:none;">
+                    fill="var(--color-white)" stroke="var(--color-gray-400)" stroke-width="2.5"/>
+            <g :transform="'translate(' + (layout.rightX - 4.05) + ', -4.05)'" fill="var(--color-gray-500)" style="pointer-events:none;">
               <path transform="scale(0.55)" d="M1.00195 8.36719H6.36328V13.7285C6.36328 14.2734 6.81152 14.7305 7.36523 14.7305C7.91895 14.7305 8.36719 14.2734 8.36719 13.7285V8.36719H13.7285C14.2734 8.36719 14.7305 7.91895 14.7305 7.36523C14.7305 6.81152 14.2734 6.36328 13.7285 6.36328H8.36719V1.00195C8.36719 0.457031 7.91895 0 7.36523 0C6.81152 0 6.36328 0.457031 6.36328 1.00195V6.36328H1.00195C0.457031 6.36328 0 6.81152 0 7.36523C0 7.91895 0.457031 8.36719 1.00195 8.36719Z" />
             </g>
             <text :x="layout.rightX + 22" y="4"
-                  font-size="12" font-weight="500" fill="#6b7280" style="pointer-events:none;">Додати ділянку</text>
+                  font-size="12" font-weight="500" fill="var(--color-gray-500)" style="pointer-events:none;">Додати ділянку</text>
           </g>
         </g>
 
@@ -1390,12 +1390,12 @@
              :style="{ transform: 'translate(0px, ' + leftAddNodeY + 'px)' }"
              style="cursor:pointer;" @click.stop="$emit('add-node', 'left')">
             <circle :cx="layout.leftX" cy="0" r="14"
-                    fill="#ffffff" stroke="#9ca3af" stroke-width="2.5"/>
-            <g :transform="'translate(' + (layout.leftX - 4.05) + ', -4.05)'" fill="#6b7280" style="pointer-events:none;">
+                    fill="var(--color-white)" stroke="var(--color-gray-400)" stroke-width="2.5"/>
+            <g :transform="'translate(' + (layout.leftX - 4.05) + ', -4.05)'" fill="var(--color-gray-500)" style="pointer-events:none;">
               <path transform="scale(0.55)" d="M1.00195 8.36719H6.36328V13.7285C6.36328 14.2734 6.81152 14.7305 7.36523 14.7305C7.91895 14.7305 8.36719 14.2734 8.36719 13.7285V8.36719H13.7285C14.2734 8.36719 14.7305 7.91895 14.7305 7.36523C14.7305 6.81152 14.2734 6.36328 13.7285 6.36328H8.36719V1.00195C8.36719 0.457031 7.91895 0 7.36523 0C6.81152 0 6.36328 0.457031 6.36328 1.00195V6.36328H1.00195C0.457031 6.36328 0 6.81152 0 7.36523C0 7.91895 0.457031 8.36719 1.00195 8.36719Z" />
             </g>
             <text :x="layout.leftX - 22" y="4"
-                  font-size="12" font-weight="500" fill="#6b7280" text-anchor="end" style="pointer-events:none;">Додати ділянку</text>
+                  font-size="12" font-weight="500" fill="var(--color-gray-500)" text-anchor="end" style="pointer-events:none;">Додати ділянку</text>
           </g>
         </g>
 
@@ -1405,6 +1405,7 @@
 </template>
 
 <script setup>
+import { DEFAULT_ROUTE_COLOR } from '@/theme/routeColors'
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { OvalLayout, OVAL_DEFAULTS, splitStopName, isStopMultiline, getStopHeight } from '../utils/routeGeometry';
@@ -1747,7 +1748,7 @@ function getMainAddPillStyle(side, seg, i) {
   };
 }
 
-const color = computed(() => props.routeData.color || '#1D43EF');
+const color = computed(() => props.routeData.color || DEFAULT_ROUTE_COLOR);
 const isBus = computed(() => (props.routeData?.transportType || 'trolleybus') === 'bus');
 const busStripeWidth = 2.6;
 const nodes = computed(() => props.routeData.nodes || []);
@@ -2135,9 +2136,9 @@ function isBusArrowDisabled(seg, i, isRight) {
   return Boolean(part?.disabled || isMainSegFullyDisabled(seg));
 }
 
-const ISSUE_RED = '#ef4444';
-const ISSUE_YELLOW = '#f59e0b';
-const ISSUE_GREY = '#8b5cf6'; // Vivid violet for non-blocking duplicate/conflict notices
+const ISSUE_RED = 'var(--color-issue-error)';
+const ISSUE_YELLOW = 'var(--color-issue-warning)';
+const ISSUE_GREY = 'var(--color-issue-notice)'; // non-blocking duplicate/conflict notices
 
 function getNodeIssueColor(nodeId) {
   const sev = props.routeData?.validation?.nodeIssues?.[String(nodeId)];
@@ -2188,9 +2189,9 @@ function getNodeStrokeColor(node) {
   if (!node) return color.value;
   const disabled = isNodeDisabled(node.id);
   if (node.type === 'end' || node.isTerminus) {
-    return disabled ? '#9ca3af' : '#111827';
+    return disabled ? 'var(--color-gray-400)' : 'var(--color-gray-900)';
   }
-  return disabled ? '#cbd5e1' : color.value;
+  return disabled ? 'var(--color-slate-300)' : color.value;
 }
 
 function getLabelUnderlineWidth(nameStr) {

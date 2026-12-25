@@ -43,7 +43,7 @@
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.transportType === 'trolleybus'
                    ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-[#f4f4f6] border-transparent hover:bg-gray-200/60'">
+                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
               <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
                 Тролейбусний<br />маршрут
               </div>
@@ -51,9 +51,9 @@
               <!-- Schematic: single solid thick black line + terminal circle (thick bar without vertical stick) -->
               <svg width="138" height="36" viewBox="0 0 138 36" fill="none" class="my-auto overflow-visible">
                 <!-- Main route line (thick solid bar running right into destination circle) -->
-                <line x1="16" y1="18" x2="118" y2="18" stroke="#1c1c1e" stroke-width="9" stroke-linecap="round" class="drive-line" />
+                <line x1="16" y1="18" x2="118" y2="18" stroke="var(--color-ios-label)" stroke-width="9" stroke-linecap="round" class="drive-line" />
                 <!-- End destination circle node -->
-                <circle cx="118" cy="18" r="9" stroke="#1c1c1e" stroke-width="4.5" fill="white" class="drive-circle" />
+                <circle cx="118" cy="18" r="9" stroke="var(--color-ios-label)" stroke-width="4.5" fill="white" class="drive-circle" />
               </svg>
 
               <!-- Bottom Pill Button (Visual selection + blue confirmation when selected) -->
@@ -62,7 +62,7 @@
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.transportType === 'trolleybus'
                         ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-[#d1d1d6] text-gray-600 hover:bg-gray-300'">
+                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
                 <span>{{ form.transportType === 'trolleybus' ? 'Підтвердити' : 'Обрати' }}</span>
                 <span v-if="form.transportType === 'trolleybus'" class="ml-1">→</span>
               </button>
@@ -73,7 +73,7 @@
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.transportType === 'bus'
                    ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-[#f4f4f6] border-transparent hover:bg-gray-200/60'">
+                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
               <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
                 Автобусний<br />маршрут
               </div>
@@ -81,11 +81,11 @@
               <!-- Schematic: thick route line with white center line + terminal circle (bus style) -->
               <svg width="138" height="36" viewBox="0 0 138 36" fill="none" class="my-auto overflow-visible">
                 <!-- Outer thick dark line running right into destination circle -->
-                <line x1="16" y1="18" x2="118" y2="18" stroke="#1c1c1e" stroke-width="9" stroke-linecap="round" class="drive-line" />
+                <line x1="16" y1="18" x2="118" y2="18" stroke="var(--color-ios-label)" stroke-width="9" stroke-linecap="round" class="drive-line" />
                 <!-- White center line running along the bus route -->
-                <line x1="16" y1="18" x2="118" y2="18" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" class="drive-line" />
+                <line x1="16" y1="18" x2="118" y2="18" stroke="var(--color-white)" stroke-width="2.8" stroke-linecap="round" class="drive-line" />
                 <!-- End destination circle node -->
-                <circle cx="118" cy="18" r="9" stroke="#1c1c1e" stroke-width="4.5" fill="white" class="drive-circle" />
+                <circle cx="118" cy="18" r="9" stroke="var(--color-ios-label)" stroke-width="4.5" fill="white" class="drive-circle" />
               </svg>
 
               <!-- Bottom Pill Button (Visual selection + blue confirmation when selected) -->
@@ -94,7 +94,7 @@
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.transportType === 'bus'
                         ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-[#d1d1d6] text-gray-600 hover:bg-gray-300'">
+                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
                 <span>{{ form.transportType === 'bus' ? 'Підтвердити' : 'Обрати' }}</span>
                 <span v-if="form.transportType === 'bus'" class="ml-1">→</span>
               </button>
@@ -121,7 +121,7 @@
                          type="text"
                          maxlength="4"
                          placeholder="1"
-                         class="w-full text-center text-base font-bold bg-[#f4f4f6] border border-gray-200/80 rounded-2xl py-2.5 text-gray-900 focus:outline-none focus:bg-white focus:border-blue-500 transition-all duration-200" />
+                         class="w-full text-center text-base font-bold bg-ios-fill border border-gray-200/80 rounded-2xl py-2.5 text-gray-900 focus:outline-none focus:bg-white focus:border-blue-500 transition-all duration-200" />
                 </div>
                 <div>
                   <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">БУКВА (ОПЦІЯ)</label>
@@ -129,7 +129,7 @@
                          type="text"
                          maxlength="2"
                          placeholder="А"
-                         class="w-full text-center text-base font-bold bg-[#f4f4f6] border border-gray-200/80 rounded-2xl py-2.5 text-gray-900 focus:outline-none focus:bg-white focus:border-blue-500 transition-all duration-200" />
+                         class="w-full text-center text-base font-bold bg-ios-fill border border-gray-200/80 rounded-2xl py-2.5 text-gray-900 focus:outline-none focus:bg-white focus:border-blue-500 transition-all duration-200" />
                 </div>
               </div>
             </div>
@@ -150,10 +150,10 @@
                 <!-- Custom color button with Pipette ("для останнього кольору") -->
                 <label class="w-8 h-8 rounded-full border border-gray-200/90 relative flex items-center justify-center cursor-pointer shadow-xs transition-all duration-250 shrink-0 active:scale-95"
                        :class="isCustomColor ? 'scale-110 ring-2 ring-offset-2 ring-gray-400' : 'hover:scale-105'"
-                       :style="isCustomColor ? { backgroundColor: form.color } : { backgroundColor: '#f4f4f6' }"
+                       :style="isCustomColor ? { backgroundColor: form.color } : { backgroundColor: 'var(--color-ios-fill)' }"
                        title="Обрати власний колір">
                   <SvgIcon name="pipette" width="15" height="17" class="transition-colors duration-200"
-                           :class="isCustomColor && !isSelectedColorLowContrast ? 'text-white' : 'text-[#1C1C1E]'" />
+                           :class="isCustomColor && !isSelectedColorLowContrast ? 'text-white' : 'text-ios-label'" />
                   <input type="color" v-model="form.color" class="opacity-0 absolute inset-0 cursor-pointer w-full h-full" />
                 </label>
               </div>
@@ -175,7 +175,7 @@
               <!-- Start Time -->
               <div class="flex-1">
                 <span class="text-[11px] text-gray-400 block mb-1">Початок</span>
-                <div class="bg-[#f4f4f6] border border-gray-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-white focus-within:border-blue-500 transition-all duration-200">
+                <div class="bg-ios-fill border border-gray-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-white focus-within:border-blue-500 transition-all duration-200">
                   <input v-model="form.timeStart"
                          type="text"
                          maxlength="5"
@@ -190,7 +190,7 @@
               <!-- End Time -->
               <div class="flex-1">
                 <span class="text-[11px] text-gray-400 block mb-1">Кінець</span>
-                <div class="bg-[#f4f4f6] border border-gray-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-white focus-within:border-blue-500 transition-all duration-200">
+                <div class="bg-ios-fill border border-gray-200/80 rounded-2xl px-4 py-2.5 flex items-center justify-between focus-within:bg-white focus-within:border-blue-500 transition-all duration-200">
                   <input v-model="form.timeEnd"
                          type="text"
                          maxlength="5"
@@ -214,7 +214,7 @@
                    class="rounded-2xl p-4 flex items-start gap-3.5 cursor-pointer transition-all duration-250 border-2"
                    :class="form.terminiCount === 2
                      ? 'border-blue-500 bg-white shadow-xs'
-                     : 'border-transparent bg-[#f4f4f6] hover:bg-gray-200/60'">
+                     : 'border-transparent bg-ios-fill hover:bg-gray-200/60'">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-base transition-colors duration-250"
                      :class="form.terminiCount === 2 ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-600'">
                   <SvgIcon name="swap-horizontal" class="w-5 h-5" />
@@ -235,7 +235,7 @@
                    class="rounded-2xl p-4 flex items-start gap-3.5 cursor-pointer transition-all duration-250 border-2"
                    :class="form.terminiCount === 1
                      ? 'border-purple-500 bg-white shadow-xs'
-                     : 'border-transparent bg-[#f4f4f6] hover:bg-gray-200/60'">
+                     : 'border-transparent bg-ios-fill hover:bg-gray-200/60'">
                 <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 font-bold text-base transition-colors duration-250"
                      :class="form.terminiCount === 1 ? 'bg-purple-600 text-white' : 'bg-gray-200 text-gray-600'">
                   <SvgIcon name="refresh" class="w-5 h-5" />
@@ -255,7 +255,7 @@
             <!-- Termini Names -->
             <div>
               <label class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1.5">НАЗВИ КІНЦЕВИХ ТОЧОК</label>
-              <div class="bg-[#f4f4f6] rounded-2xl p-3 flex flex-col gap-2">
+              <div class="bg-ios-fill rounded-2xl p-3 flex flex-col gap-2">
                 <div class="flex items-center gap-2">
                   <span class="text-xs font-bold text-gray-600 w-24 shrink-0">Кінцева 1:</span>
                   <input v-model="form.terminus1Name"
@@ -284,7 +284,7 @@
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.initialView === 'canvas'
                    ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-[#f4f4f6] border-transparent hover:bg-gray-200/60'">
+                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
               <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
                 Почати<br />зі схеми
               </div>
@@ -292,19 +292,19 @@
               <!-- Schematic mini loop icon (elongated vertical route track) -->
               <svg width="112" height="82" viewBox="0 0 112 82" fill="none" class="my-auto overflow-visible">
                 <rect x="36" y="8" width="40" height="66" rx="20"
-                      :stroke="form.initialView === 'canvas' ? form.color : '#1c1c1e'"
+                      :stroke="form.initialView === 'canvas' ? form.color : 'var(--color-ios-label)'"
                       stroke-width="5"
                       class="transition-colors duration-200" />
                 <rect v-if="form.transportType === 'bus'" x="36" y="8" width="40" height="66" rx="20"
-                      stroke="#ffffff" stroke-width="1.8" />
+                      stroke="var(--color-white)" stroke-width="1.8" />
                 <circle cx="56" cy="8" r="5.5" fill="white"
-                        stroke="#111827"
+                        stroke="var(--color-gray-900)"
                         stroke-width="3" />
                 <circle cx="56" cy="74" r="5.5" fill="white"
-                        stroke="#111827"
+                        stroke="var(--color-gray-900)"
                         stroke-width="3" />
                 <circle cx="76" cy="41" r="3.2" fill="white"
-                        :stroke="form.initialView === 'canvas' ? form.color : '#1c1c1e'"
+                        :stroke="form.initialView === 'canvas' ? form.color : 'var(--color-ios-label)'"
                         stroke-width="2.3"
                         class="transition-colors duration-200" />
               </svg>
@@ -314,7 +314,7 @@
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.initialView === 'canvas'
                         ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-[#d1d1d6] text-gray-600 hover:bg-gray-300'">
+                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
                 <span>{{ form.initialView === 'canvas' ? 'Обрано ✓' : 'Обрати' }}</span>
               </button>
             </div>
@@ -325,7 +325,7 @@
                  class="flex-1 flex flex-col items-center justify-between p-6 h-[220px] rounded-[28px] cursor-pointer transition-all duration-200 border-2"
                  :class="form.initialView === 'table'
                    ? 'bg-white shadow-sm border-blue-500'
-                   : 'bg-[#f4f4f6] border-transparent hover:bg-gray-200/60'">
+                   : 'bg-ios-fill border-transparent hover:bg-gray-200/60'">
               <div class="text-base font-bold italic tracking-tight text-gray-900 text-center select-none leading-snug">
                 Почати<br />з таблиці
               </div>
@@ -333,34 +333,34 @@
               <!-- Table view mini schematic -->
               <svg width="124" height="72" viewBox="0 0 124 72" fill="none" class="my-auto overflow-visible">
                 <!-- Left spine deck -->
-                <rect x="10" y="9" width="52" height="54" rx="10" fill="white" stroke="#d1d5db" stroke-width="1.5" />
-                <line x1="10" y1="27" x2="62" y2="27" stroke="#e5e7eb" stroke-width="1.2" />
-                <line x1="10" y1="45" x2="62" y2="45" stroke="#e5e7eb" stroke-width="1.2" />
+                <rect x="10" y="9" width="52" height="54" rx="10" fill="white" stroke="var(--color-gray-300)" stroke-width="1.5" />
+                <line x1="10" y1="27" x2="62" y2="27" stroke="var(--color-gray-200)" stroke-width="1.2" />
+                <line x1="10" y1="45" x2="62" y2="45" stroke="var(--color-gray-200)" stroke-width="1.2" />
                 <!-- Spine rail & dots -->
                 <line x1="21" y1="18" x2="21" y2="54"
-                      :stroke="form.initialView === 'table' ? form.color : '#1c1c1e'"
+                      :stroke="form.initialView === 'table' ? form.color : 'var(--color-ios-label)'"
                       stroke-width="4" stroke-linecap="round"
                       class="transition-colors duration-200" />
-                <circle cx="21" cy="18" r="3" fill="white" stroke="#111827" stroke-width="1.8" />
+                <circle cx="21" cy="18" r="3" fill="white" stroke="var(--color-gray-900)" stroke-width="1.8" />
                 <circle cx="21" cy="36" r="2.2" fill="white"
-                        :stroke="form.initialView === 'table' ? form.color : '#1c1c1e'"
+                        :stroke="form.initialView === 'table' ? form.color : 'var(--color-ios-label)'"
                         stroke-width="1.5" />
-                <circle cx="21" cy="54" r="3" fill="white" stroke="#111827" stroke-width="1.8" />
+                <circle cx="21" cy="54" r="3" fill="white" stroke="var(--color-gray-900)" stroke-width="1.8" />
                 <!-- Mini row labels -->
-                <rect x="29" y="16" width="24" height="4" rx="2" fill="#d1d5db" />
-                <rect x="29" y="34" width="20" height="4" rx="2" fill="#d1d5db" />
-                <rect x="29" y="52" width="25" height="4" rx="2" fill="#d1d5db" />
+                <rect x="29" y="16" width="24" height="4" rx="2" fill="var(--color-gray-300)" />
+                <rect x="29" y="34" width="20" height="4" rx="2" fill="var(--color-gray-300)" />
+                <rect x="29" y="52" width="25" height="4" rx="2" fill="var(--color-gray-300)" />
                 <!-- Right intervals grid -->
-                <rect x="68" y="9" width="46" height="54" rx="10" fill="white" stroke="#d1d5db" stroke-width="1.5" />
-                <line x1="91" y1="9" x2="91" y2="63" stroke="#e5e7eb" stroke-width="1.2" />
-                <line x1="68" y1="27" x2="114" y2="27" stroke="#e5e7eb" stroke-width="1.2" />
-                <line x1="68" y1="45" x2="114" y2="45" stroke="#e5e7eb" stroke-width="1.2" />
-                <rect x="74" y="15.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
-                <rect x="97" y="15.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
-                <rect x="74" y="33.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
-                <rect x="97" y="33.5" width="11" height="5" rx="2.5" fill="#d1d5db" />
-                <rect x="74" y="51.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
-                <rect x="97" y="51.5" width="11" height="5" rx="2.5" fill="#9ca3af" />
+                <rect x="68" y="9" width="46" height="54" rx="10" fill="white" stroke="var(--color-gray-300)" stroke-width="1.5" />
+                <line x1="91" y1="9" x2="91" y2="63" stroke="var(--color-gray-200)" stroke-width="1.2" />
+                <line x1="68" y1="27" x2="114" y2="27" stroke="var(--color-gray-200)" stroke-width="1.2" />
+                <line x1="68" y1="45" x2="114" y2="45" stroke="var(--color-gray-200)" stroke-width="1.2" />
+                <rect x="74" y="15.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
+                <rect x="97" y="15.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
+                <rect x="74" y="33.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
+                <rect x="97" y="33.5" width="11" height="5" rx="2.5" fill="var(--color-gray-300)" />
+                <rect x="74" y="51.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
+                <rect x="97" y="51.5" width="11" height="5" rx="2.5" fill="var(--color-gray-400)" />
               </svg>
 
               <button type="button"
@@ -368,7 +368,7 @@
                       class="w-28 h-7 rounded-full transition-all duration-200 flex items-center justify-center text-xs font-bold cursor-pointer active:scale-95"
                       :class="form.initialView === 'table'
                         ? 'bg-blue-600 hover:bg-blue-700 text-white shadow-md'
-                        : 'bg-[#d1d1d6] text-gray-600 hover:bg-gray-300'">
+                        : 'bg-ios-separator text-gray-600 hover:bg-gray-300'">
                 <span>{{ form.initialView === 'table' ? 'Обрано ✓' : 'Обрати' }}</span>
               </button>
             </div>
@@ -427,6 +427,7 @@
 </template>
 
 <script setup>
+import { DEFAULT_ROUTE_COLOR, ROUTE_PRESET_COLORS } from '@/theme/routeColors'
 import SvgIcon from '@/components/ui/SvgIcon.vue'
 import { ref, reactive, computed } from 'vue';
 import { isColorUnreadableOnWhite } from '../utils/colorContrast.js';
@@ -453,22 +454,13 @@ const stepSubtitles = [
   'Оберіть початковий вигляд для роботи з маршрутом'
 ];
 
-const presetColors = [
-  '#1D43EF', // Royal Blue
-  '#10B981', // Emerald Green
-  '#8B5CF6', // Purple
-  '#EF4444', // Red
-  '#F59E0B', // Orange/Amber
-  '#06B6D4', // Cyan
-  '#EC4899', // Pink
-  '#374151'  // Dark Charcoal
-];
+const presetColors = ROUTE_PRESET_COLORS;
 
 const form = reactive({
   transportType: 'trolleybus',
   number: '1',
   letter: 'А',
-  color: '#1D43EF',
+  color: DEFAULT_ROUTE_COLOR,
   timeStart: '06:00',
   timeEnd: '09:00',
   intervalMin: 15,

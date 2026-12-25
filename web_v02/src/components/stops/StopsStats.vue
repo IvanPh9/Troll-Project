@@ -15,8 +15,8 @@ const pieSlices = computed(() => {
   if (props.displayedStops.length === 0) return []
 
   const types = [
-    { label: 'Звичайні', value: 'normal', color: '#ccfbf1', stops: [] as any[] },
-    { label: 'Депо', value: 'depo', color: '#2dd4bf', stops: [] as any[] }
+    { label: 'Звичайні', value: 'normal', color: 'var(--color-teal-100)', stops: [] as any[] },
+    { label: 'Депо', value: 'depo', color: 'var(--color-teal-400)', stops: [] as any[] }
   ]
 
   props.displayedStops.forEach(stop => {
@@ -115,7 +115,7 @@ const endStops = computed(() => {
             class="absolute z-50 pointer-events-none flex flex-col items-center transform transition-all duration-150 ease-out bottom-full left-1/2 -translate-x-1/2 mb-2"
             :class="hoveredSlice ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'"
         >
-          <div class="relative z-10 w-max max-w-[220px] bg-white/80 backdrop-blur-md border border-white/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+          <div class="relative z-10 w-max max-w-[220px] bg-white/80 backdrop-blur-md border border-white/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_color-mix(in_srgb,var(--color-black)_8%,transparent)]">
             <div class="font-semibold text-teal-700 mb-1">
               {{ hoveredSlice?.type }} <span class="text-gray-500 font-normal">({{ hoveredSlice?.count }} {{ hoveredSlice?.stopWord }})</span>
             </div>
@@ -156,7 +156,7 @@ const endStops = computed(() => {
       <ul class="text-sm text-gray-600 space-y-1.5 overflow-y-auto max-h-20 pr-1">
         <li v-for="stop in endStops" :key="'end-' + stop.stopId" class="flex justify-between items-center">
           <span class="flex items-center gap-1.5 truncate">
-            <div class="w-1.5 h-1.5 bg-teal-500 rounded-full shadow-[0_0_4px_#14b8a6]"></div>
+            <div class="w-1.5 h-1.5 bg-teal-500 rounded-full shadow-[0_0_4px_var(--color-teal-500)]"></div>
             {{ stop.name }}
           </span>
           <span class="text-xs text-gray-400 flex-shrink-0 ml-1">№{{ stop.directionCode }}</span>

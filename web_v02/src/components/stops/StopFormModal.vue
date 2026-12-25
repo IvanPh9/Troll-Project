@@ -326,7 +326,7 @@ async function handleSubmit() {
                   v-model="formName"
                   type="text"
                   placeholder="Наприклад: Друга прохідна Хімпром"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
                   :class="validationErrors.name ? 'border-red-400' : 'border-gray-200'"
                   required
                 />
@@ -339,7 +339,7 @@ async function handleSubmit() {
                   <label class="text-xs font-bold text-gray-700 pl-1">Тип зупинки <span class="text-red-500">*</span></label>
                   <select
                     v-model="formType"
-                    class="w-full bg-[#F8FAFC] border border-gray-200 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all cursor-pointer"
+                    class="w-full bg-slate-50 border border-gray-200 text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all cursor-pointer"
                   >
                     <option value="normal">Звичайна</option>
                     <option value="end">Кінцева</option>
@@ -352,7 +352,7 @@ async function handleSubmit() {
                     v-model.number="formPlatformsCount"
                     type="number"
                     min="1"
-                    class="w-full bg-[#F8FAFC] border text-gray-800 text-sm text-center font-bold rounded-xl px-3 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
+                    class="w-full bg-slate-50 border text-gray-800 text-sm text-center font-bold rounded-xl px-3 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
                     :class="validationErrors.platformsCount ? 'border-red-400' : 'border-gray-200'"
                   />
                 </div>
@@ -368,7 +368,7 @@ async function handleSubmit() {
                     type="number"
                     min="1"
                     @input="directionCodeManuallyEdited = true"
-                    class="w-full bg-[#F8FAFC] border text-gray-800 text-sm text-center font-bold rounded-xl px-2.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
+                    class="w-full bg-slate-50 border text-gray-800 text-sm text-center font-bold rounded-xl px-2.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
                     :class="validationErrors.directionCode ? 'border-red-400' : 'border-gray-200'"
                     required
                   />
@@ -379,7 +379,7 @@ async function handleSubmit() {
                     v-model="formDirectionComment"
                     type="text"
                     placeholder="Наприклад: В бік ТОВ ГТВ / У місто"
-                    class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
+                    class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
                     :class="validationErrors.directionComment ? 'border-red-400' : 'border-gray-200'"
                   />
                 </div>
@@ -405,7 +405,7 @@ async function handleSubmit() {
                   v-model="formCoordinates"
                   type="text"
                   placeholder="50.9077, 34.7981 або посилання Google Maps..."
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm font-mono rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm font-mono rounded-xl px-3.5 py-2.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-3 focus:ring-teal-50 transition-all"
                   :class="validationErrors.coordinates ? 'border-red-400' : 'border-gray-200'"
                 />
                 <p v-if="validationErrors.coordinates" class="text-xs text-red-500 pl-1">{{ validationErrors.coordinates }}</p>
@@ -433,7 +433,7 @@ async function handleSubmit() {
                         type="number"
                         min="0"
                         placeholder="хв"
-                        class="w-16 bg-[#F8FAFC] border border-gray-200 text-gray-800 text-xs text-center font-bold rounded-lg px-2 py-1 outline-none focus:bg-white focus:border-teal-500"
+                        class="w-16 bg-slate-50 border border-gray-200 text-gray-800 text-xs text-center font-bold rounded-lg px-2 py-1 outline-none focus:bg-white focus:border-teal-500"
                       />
                       <span class="text-[11px] text-gray-400 font-medium">хв</span>
                     </div>

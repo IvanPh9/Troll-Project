@@ -27,13 +27,13 @@ const goBack = () => {
 // === ЦВЕТОВА СХЕМА ДЛЯ МАРШРУТІВ ===
 const getFlowColor = (index: number) => {
   const colors = [
-    '#EF4444', // Red
-    '#A855F7', // Purple
-    '#3B82F6', // Light Blue
-    '#F59E0B', // Amber
-    '#0D9488', // Teal
-    '#EC4899', // Pink
-    '#10B981'  // Green
+    'var(--color-red-500)', // Red
+    'var(--color-purple-500)', // Purple
+    'var(--color-blue-500)', // Light Blue
+    'var(--color-amber-500)', // Amber
+    'var(--color-teal-600)', // Teal
+    'var(--color-pink-500)', // Pink
+    'var(--color-emerald-500)'  // Green
   ]
   return colors[index % colors.length]
 }
@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
 })
 
 const createFlowIcon = (directionCode: number, type: string) => {
-  const typeBorderColor = type === 'depo' ? '#64748B' : type === 'end' ? '#EF4444' : '#0D9488'
+  const typeBorderColor = type === 'depo' ? 'var(--color-stop-depot)' : type === 'end' ? 'var(--color-stop-end)' : 'var(--color-stop-normal)'
   return L.divIcon({
     html: `<div class="w-7 h-7 rounded-full bg-white shadow-md flex items-center justify-center hover:scale-110 transition-transform cursor-pointer font-bold text-xs text-gray-800" style="border: 2.5px solid ${typeBorderColor};">${directionCode}</div>`,
     className: 'leaflet-custom-flow-icon',
@@ -349,7 +349,7 @@ watch(stops, () => {
 </script>
 
 <template>
-  <div class="absolute inset-0 w-full h-full bg-[#F4F7F9] flex flex-col md:flex-row gap-5 p-5 pt-[90px] md:pt-[90px] overflow-hidden">
+  <div class="absolute inset-0 w-full h-full bg-map-page-bg flex flex-col md:flex-row gap-5 p-5 pt-[90px] md:pt-[90px] overflow-hidden">
     
     <!-- ЛІВА КОЛОНКА (Два окремих заокруглених блоки з маргінами) -->
     <div class="w-full md:w-1/3 flex flex-col gap-5 h-full flex-shrink-0 overflow-hidden">
@@ -558,7 +558,7 @@ watch(stops, () => {
               <label class="text-sm font-semibold text-gray-700 pl-1">Тип зупинки <span class="text-red-500">*</span></label>
               <select
                 v-model="formType"
-                class="w-full bg-[#F8FAFC] border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all appearance-none cursor-pointer"
+                class="w-full bg-slate-50 border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all appearance-none cursor-pointer"
               >
                 <option value="normal">Звичайна</option>
                 <option value="depo">Депо</option>
@@ -586,7 +586,7 @@ watch(stops, () => {
                       type="number"
                       min="0"
                       placeholder="хв"
-                      class="w-16 bg-[#F8FAFC] border border-gray-200 text-gray-800 text-xs text-center font-bold rounded-lg px-2 py-1.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-50 transition-all"
+                      class="w-16 bg-slate-50 border border-gray-200 text-gray-800 text-xs text-center font-bold rounded-lg px-2 py-1.5 outline-none focus:bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-50 transition-all"
                     />
                     <span class="text-[11px] text-gray-400 font-medium">хв</span>
                   </div>
@@ -601,7 +601,7 @@ watch(stops, () => {
                   v-model="formDirectionCode"
                   type="number"
                   min="1"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-3 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all text-center font-bold"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-3 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all text-center font-bold"
                   :class="validationErrors.directionCode ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                   required
                 >
@@ -612,7 +612,7 @@ watch(stops, () => {
                   v-model="formDirectionComment"
                   type="text"
                   placeholder="Наприклад: В бік Хімпрому"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
                   :class="validationErrors.directionComment ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                 >
               </div>
@@ -626,7 +626,7 @@ watch(stops, () => {
                 v-model="formCoordinates"
                 type="text"
                 placeholder="50.9077, 34.7981 або посилання..."
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
+                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-teal-500 focus:ring-4 focus:ring-teal-50 transition-all"
                 :class="validationErrors.coordinates ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
               />
               <p v-if="validationErrors.coordinates" class="text-xs text-red-500 pl-1 mt-1">{{ validationErrors.coordinates }}</p>
@@ -673,10 +673,10 @@ watch(stops, () => {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #E2E8F0;
+  background: var(--color-slate-200);
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #CBD5E1;
+  background: var(--color-slate-300);
 }
 </style>

@@ -16,11 +16,11 @@ const pieSlices = computed(() => {
 
   // Виділяємо основні бренди ТЗ
   const brands = [
-    { label: 'Bogdan', match: 'bogdan', color: '#e0f2fe', vehicles: [] as any[] },
-    { label: 'Mercedes', match: 'mercedes', color: '#bae6fd', vehicles: [] as any[] },
-    { label: 'Solaris', match: 'solaris', color: '#7dd3fc', vehicles: [] as any[] },
-    { label: 'MAN', match: 'man', color: '#38bdf8', vehicles: [] as any[] },
-    { label: 'Інші', match: 'other', color: '#0284c7', vehicles: [] as any[] }
+    { label: 'Bogdan', match: 'bogdan', color: 'var(--color-sky-100)', vehicles: [] as any[] },
+    { label: 'Mercedes', match: 'mercedes', color: 'var(--color-sky-200)', vehicles: [] as any[] },
+    { label: 'Solaris', match: 'solaris', color: 'var(--color-sky-300)', vehicles: [] as any[] },
+    { label: 'MAN', match: 'man', color: 'var(--color-sky-400)', vehicles: [] as any[] },
+    { label: 'Інші', match: 'other', color: 'var(--color-sky-600)', vehicles: [] as any[] }
   ]
 
   props.displayedVehicles.forEach(vehicle => {
@@ -115,7 +115,7 @@ const pieSlices = computed(() => {
             class="absolute z-50 pointer-events-none flex flex-col items-center transform transition-all duration-150 ease-out bottom-full left-1/2 -translate-x-1/2 mb-2"
             :class="hoveredSlice ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'"
         >
-          <div class="relative z-10 w-max max-w-[220px] bg-white/80 backdrop-blur-md border border-white/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_rgb(0,0,0,0.08)]">
+          <div class="relative z-10 w-max max-w-[220px] bg-white/80 backdrop-blur-md border border-white/60 text-xs rounded-xl px-3 py-2.5 shadow-[0_8px_30px_color-mix(in_srgb,var(--color-black)_8%,transparent)]">
             <div class="font-semibold text-sky-700 mb-1">
               {{ hoveredSlice?.brand }} <span class="text-gray-500 font-normal">({{ hoveredSlice?.count }} {{ hoveredSlice?.vehicleWord }})</span>
             </div>
@@ -156,7 +156,7 @@ const pieSlices = computed(() => {
       <ul class="text-sm text-gray-600 space-y-1.5 overflow-y-auto max-h-20 pr-1">
         <li v-for="active in activeVehicles" :key="'active-' + active.vehicleId" class="flex justify-between items-center">
           <span class="flex items-center gap-1.5 truncate">
-            <div class="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_4px_#22c55e]"></div>
+            <div class="w-1.5 h-1.5 bg-green-500 rounded-full shadow-[0_0_4px_var(--color-green-500)]"></div>
             Board #{{ active.boardNumber }} ({{ active.model.split(' ')[0] }})
           </span>
           <span class="text-xs text-gray-400 flex-shrink-0 ml-1">{{ active.currentRoute }}</span>

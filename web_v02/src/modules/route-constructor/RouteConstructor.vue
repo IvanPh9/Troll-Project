@@ -1,4 +1,5 @@
 <script setup>
+import { DEFAULT_ROUTE_COLOR } from '@/theme/routeColors'
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { useStopsStore } from '@/stores/stops';
@@ -157,7 +158,7 @@ function switchRoute(id) {
 /* ─────────── Route meta ─────────── */
 const routeNumber        = ref('1');
 const routeLetter        = ref('А');
-const routeColor         = ref('#1D43EF');
+const routeColor         = ref(DEFAULT_ROUTE_COLOR);
 const routeTransportType = ref('trolleybus'); // 'trolleybus' | 'bus'
 const showCreateWizard   = ref(isCreatingNew.value);
 const isTableViewOpen    = ref(false);
@@ -750,7 +751,7 @@ function handleWizardCreate(wizardData) {
   routeTransportType.value = wizardData.transportType || 'trolleybus';
   routeNumber.value = wizardData.number || '1';
   routeLetter.value = wizardData.letter || '';
-  routeColor.value = wizardData.color || '#1D43EF';
+  routeColor.value = wizardData.color || DEFAULT_ROUTE_COLOR;
 
   const pStr = `${wizardData.timeStart} - ${wizardData.timeEnd}`;
   timeStart.value = parseTimeStrToMinutes(wizardData.timeStart, 360);
@@ -834,7 +835,7 @@ function initStateForCurrentRoute() {
     routeTransportType.value = 'trolleybus';
     routeNumber.value = '1';
     routeLetter.value = 'А';
-    routeColor.value = '#1D43EF';
+    routeColor.value = DEFAULT_ROUTE_COLOR;
     selectedWorkMode.value = firstWorkModeId();
     workModeCounts.value = defaultWorkModeCounts(workModes.value);
     workModeRawInputs.value = {};
@@ -864,7 +865,7 @@ function initStateForCurrentRoute() {
   const { num, letStr } = parseNumberAndLetter(r.number, r.routeNumberRaw, r.routeLetterRaw);
   routeNumber.value = num;
   routeLetter.value = letStr;
-  routeColor.value = r.color || '#1D43EF';
+  routeColor.value = r.color || DEFAULT_ROUTE_COLOR;
   selectedWorkMode.value = r.selectedWorkMode || firstWorkModeId();
   workModeCounts.value = routeWorkModeCounts(r, workModes.value);
   workModeRawInputs.value = {};
@@ -1346,7 +1347,7 @@ function initMiniMap() {
     if (miniMap && miniMapContainer.value._leaflet_id) {
       if (miniMapPolyline) {
         miniMapPolyline.setLatLngs(coords);
-        miniMapPolyline.setStyle({ color: routeColor.value || '#1D43EF' });
+        miniMapPolyline.setStyle({ color: routeColor.value || DEFAULT_ROUTE_COLOR });
         miniMap.invalidateSize();
         miniMap.fitBounds(miniMapPolyline.getBounds(), { padding: [18, 18], animate: false });
       }
@@ -1372,7 +1373,7 @@ function initMiniMap() {
     }).addTo(miniMap);
 
     miniMapPolyline = L.polyline(coords, {
-      color: routeColor.value || '#1D43EF',
+      color: routeColor.value || DEFAULT_ROUTE_COLOR,
       weight: 4,
       opacity: 0.9
     }).addTo(miniMap);
@@ -3978,7 +3979,7 @@ const hierarchicalBranches = computed(() => {
 
 <template>
   <div class="fixed inset-0 z-50 flex overflow-hidden"
-       :class="isViewMode ? 'bg-white' : 'bg-[#edf0f7]'"
+       :class="isViewMode ? 'bg-white' : 'bg-editor-canvas'"
        style="font-family:'Inter',sans-serif;">
 
     <!-- ════════════════════════════════════════
@@ -3994,11 +3995,11 @@ const hierarchicalBranches = computed(() => {
       />
 
       <!-- Empty canvas backdrop while wizard is open -->
-      <div v-if="showCreateWizard" class="absolute inset-0 z-40 bg-[#f8fafc] flex items-center justify-center pointer-events-none">
+      <div v-if="showCreateWizard" class="absolute inset-0 z-40 bg-slate-50 flex items-center justify-center pointer-events-none">
         <svg class="w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <pattern id="wizard-empty-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(0,0,0,0.12)" stroke-width="1"/>
+              <path d="M 32 0 L 0 0 0 32" fill="none" stroke="color-mix(in srgb, var(--color-black) 12%, transparent)" stroke-width="1"/>
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#wizard-empty-grid)"/>
@@ -4825,7 +4826,7 @@ const hierarchicalBranches = computed(() => {
 
         <button ref="validationTriggerRef"
                 @click="isErrorDetailsOpen = !isErrorDetailsOpen"
-                class="h-[34px] flex items-center gap-3 px-3.5 rounded-full bg-white/75 hover:bg-white/95 backdrop-blur-md border border-gray-300/60 shadow-[0_4px_16px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.75)] transition-all hover:scale-105 active:scale-95 cursor-pointer text-gray-800">
+                class="h-[34px] flex items-center gap-3 px-3.5 rounded-full bg-white/75 hover:bg-white/95 backdrop-blur-md border border-gray-300/60 shadow-[0_4px_16px_color-mix(in_srgb,var(--color-slate-900)_8%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--color-white)_75%,transparent)] transition-all hover:scale-105 active:scale-95 cursor-pointer text-gray-800">
           <div v-if="validationIssues.redErrors.length > 0" class="flex items-center gap-1.5">
             <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse shrink-0"></span>
             <span class="text-xs font-bold text-red-600 font-mono leading-none">{{ validationIssues.redErrors.length }}</span>
@@ -5374,15 +5375,15 @@ const hierarchicalBranches = computed(() => {
         <!-- Bottom 3 Pill Action Buttons (Frame 4 Exact Colors) -->
         <div class="flex items-center gap-3.5 pt-1">
           <button @click="isTableViewOpen = true"
-                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-[#BFCBFF] hover:bg-[#aebdff] shadow-xs transition cursor-pointer border-none">
+                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-action-view hover:bg-action-view-hover shadow-xs transition cursor-pointer border-none">
             Табличний вигляд
           </button>
           <button @click="enterEditMode"
-                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-[#FDE067] hover:bg-[#fcd642] shadow-xs transition cursor-pointer border-none">
+                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-action-edit hover:bg-action-edit-hover shadow-xs transition cursor-pointer border-none">
             Редагувати
           </button>
           <button @click="deleteCurrentRoute"
-                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-[#F46A6A] hover:bg-[#ef5353] shadow-xs transition cursor-pointer border-none">
+                  class="flex-1 py-2.5 px-4 rounded-full font-bold text-xs text-gray-900 bg-action-delete hover:bg-action-delete-hover shadow-xs transition cursor-pointer border-none">
             Видалити
           </button>
         </div>
@@ -6220,7 +6221,7 @@ const hierarchicalBranches = computed(() => {
 <style scoped>
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #e5e7eb; border-radius: 9px; }
+::-webkit-scrollbar-thumb { background: var(--color-gray-200); border-radius: 9px; }
 
 @keyframes diamondRotateOnce180 {
   0%, 38% {

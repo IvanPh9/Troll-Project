@@ -67,7 +67,7 @@
         </div>
         <button type="button"
                 @click="$emit('edit-route')"
-                class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-gray-900 bg-[#FDE067] hover:bg-[#fcd642] transition cursor-pointer">
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold text-gray-900 bg-action-edit hover:bg-action-edit-hover transition cursor-pointer">
           Редагувати
         </button>
         <button type="button"
@@ -97,21 +97,21 @@
                   :title="activeTableTab === 'intervals' ? 'Перемкнути на «Час проходження»' : 'Перемкнути на «Інтервали»'">
             <span class="inline-grid items-start mb-[10px]">
               <span class="col-start-1 row-start-1 justify-self-end relative -left-[3.5px] -top-[3.5px] pointer-events-none z-[1]">
-                <span class="h-[25px] px-2.5 rounded-[11px] border border-[#BDBDBD] bg-[#F1F3F5] text-[12.5px] font-semibold inline-flex items-center whitespace-nowrap transition-colors group-hover:border-gray-500"
+                <span class="h-[25px] px-2.5 rounded-[11px] border border-neutral-rail bg-chip-bg text-[12.5px] font-semibold inline-flex items-center whitespace-nowrap transition-colors group-hover:border-gray-500"
                       :class="{ 'deck-mini-back-settle': isDeckSwitching }">
                   <span class="opacity-0 select-none">{{ activeTableTab === 'intervals' ? 'Інтервали' : 'Час' }}</span>
                 </span>
               </span>
               <span v-if="isDeckSwitching"
-                    class="deck-mini-discard pointer-events-none col-start-1 row-start-1 justify-self-end h-[25px] px-2.5 rounded-[11px] border border-[#BDBDBD] bg-white text-[12.5px] font-semibold inline-flex items-center whitespace-nowrap z-[2]">
+                    class="deck-mini-discard pointer-events-none col-start-1 row-start-1 justify-self-end h-[25px] px-2.5 rounded-[11px] border border-neutral-rail bg-white text-[12.5px] font-semibold inline-flex items-center whitespace-nowrap z-[2]">
                 <span class="opacity-0 select-none">{{ activeTableTab === 'intervals' ? 'Інтервали' : 'Час' }}</span>
               </span>
-              <span class="relative col-start-1 row-start-1 justify-self-end h-[25px] px-2.5 rounded-[11px] border border-[#BDBDBD] bg-white text-[12.5px] font-semibold text-[#111827] inline-flex items-center justify-center group-hover:border-gray-500 transition-colors whitespace-nowrap shadow-2xs"
+              <span class="relative col-start-1 row-start-1 justify-self-end h-[25px] px-2.5 rounded-[11px] border border-neutral-rail bg-white text-[12.5px] font-semibold text-gray-900 inline-flex items-center justify-center group-hover:border-gray-500 transition-colors whitespace-nowrap shadow-2xs"
                     :class="isDeckSwitching ? 'deck-mini-deal z-[3]' : 'z-[2]'">
                 {{ activeTableTab === 'intervals' ? 'Час' : 'Інтервали' }}
               </span>
             </span>
-            <SvgIcon name="u-turn-down" width="17" height="17" class="text-[#9F9F9F] shrink-0 transition-transform duration-200 group-hover:translate-y-[1px]" :class="isDeckSwitching ? 'scale-90 opacity-60' : 'scale-100 opacity-100'" />
+            <SvgIcon name="u-turn-down" width="17" height="17" class="text-neutral-muted shrink-0 transition-transform duration-200 group-hover:translate-y-[1px]" :class="isDeckSwitching ? 'scale-90 opacity-60' : 'scale-100 opacity-100'" />
           </button>
         </div>
       </div>
@@ -122,7 +122,7 @@
              :style="{ paddingLeft: Math.round(8 * effectiveScale) + 'px' }"
              :class="isViewMode ? 'h-[26px]' : 'h-[56px]'">
           <Transition name="deck-chip" mode="out-in">
-            <span :key="activeTableTab" class="text-[15.5px] font-bold text-[#111827] leading-none tracking-tight inline-block">
+            <span :key="activeTableTab" class="text-[15.5px] font-bold text-gray-900 leading-none tracking-tight inline-block">
               {{ activeTableTab === 'intervals' ? 'Інтервали' : 'Час проходження' }}
             </span>
           </Transition>
@@ -138,7 +138,7 @@
             <button type="button"
                     @click="scrollDeckByCols(-1)"
                     :disabled="!canScrollLeft"
-                    class="w-6 h-6 rounded-full border border-[#BDBDBD] bg-white flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-default"
+                    class="w-6 h-6 rounded-full border border-neutral-rail bg-white flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-default"
                     :class="canScrollLeft ? 'text-gray-700 hover:bg-gray-100 hover:border-gray-500' : 'text-gray-300'"
                     title="Прокрутити проміжки ліворуч">
               <SvgIcon name="chevron-left" width="11" height="11" stroke-width="2.5" />
@@ -146,7 +146,7 @@
             <button type="button"
                     @click="scrollDeckByCols(1)"
                     :disabled="!canScrollRight"
-                    class="w-6 h-6 rounded-full border border-[#BDBDBD] bg-white flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-default"
+                    class="w-6 h-6 rounded-full border border-neutral-rail bg-white flex items-center justify-center transition cursor-pointer disabled:opacity-35 disabled:cursor-default"
                     :class="canScrollRight ? 'text-gray-700 hover:bg-gray-100 hover:border-gray-500' : 'text-gray-300'"
                     title="Прокрутити проміжки праворуч">
               <SvgIcon name="chevron-right" width="11" height="11" stroke-width="2.5" />
@@ -181,18 +181,18 @@
                            ? 'border-red-400 bg-red-50/20'
                            : hoveredPeriodCol === colIdx
                              ? 'border-emerald-500 bg-emerald-50/35 shadow-2xs'
-                             : (isColumnActive(colIdx) ? 'border-gray-600' : 'border-[#BDBDBD] hover:border-gray-500')
+                             : (isColumnActive(colIdx) ? 'border-gray-600' : 'border-neutral-rail hover:border-gray-500')
                      ]">
 
                   <button v-if="editable"
                           type="button"
                           @click.stop="e => openPeriodEditor(colIdx, e)"
-                          class="text-[14px] font-bold text-[#111827] hover:text-blue-700 tabular-nums tracking-tight whitespace-nowrap cursor-pointer flex items-center gap-1.5 min-w-0"
+                          class="text-[14px] font-bold text-gray-900 hover:text-blue-700 tabular-nums tracking-tight whitespace-nowrap cursor-pointer flex items-center gap-1.5 min-w-0"
                           title="Змінити час проміжку">
                     <span v-if="columnHasError(colIdx)" class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
                     <span>{{ formatCompactRange(col.period) }}</span>
                   </button>
-                  <span v-else class="text-[14px] font-bold text-[#111827] tabular-nums tracking-tight whitespace-nowrap flex items-center gap-1.5 mx-auto">
+                  <span v-else class="text-[14px] font-bold text-gray-900 tabular-nums tracking-tight whitespace-nowrap flex items-center gap-1.5 mx-auto">
                     <span v-if="columnHasError(colIdx)" class="w-2 h-2 rounded-full bg-red-500 shrink-0"></span>
                     <span>{{ formatCompactRange(col.period) }}</span>
                   </span>
@@ -221,7 +221,7 @@
                         class="absolute right-[-5.5px] top-1/2 -translate-y-1/2 w-[19px] h-[19px] rounded-full border flex items-center justify-center z-20 transition cursor-pointer shadow-2xs"
                         :class="areColsIdentical(colIdx)
                           ? 'bg-blue-50 border-blue-300 text-blue-600 hover:bg-blue-100 opacity-100'
-                          : 'bg-white border-[#BDBDBD] text-gray-500 hover:text-blue-600 hover:border-blue-400 opacity-0 group-hover/colhdr:opacity-100'"
+                          : 'bg-white border-neutral-rail text-gray-500 hover:text-blue-600 hover:border-blue-400 opacity-0 group-hover/colhdr:opacity-100'"
                         :title="areColsIdentical(colIdx) ? 'Склеїти однакові проміжки' : 'Склеїти з наступним проміжком'">
                   <SvgIcon name="link" width="11" height="11" />
                 </button>
@@ -231,7 +231,7 @@
               <div v-if="editable" class="shrink-0 pl-[2.5px]">
                 <button type="button"
                         @click="onAddPeriodClick"
-                        class="w-[38px] h-[38px] rounded-full border border-[#BDBDBD] bg-white text-[#706E6E] hover:text-black hover:border-gray-500 flex items-center justify-center transition cursor-pointer"
+                        class="w-[38px] h-[38px] rounded-full border border-neutral-rail bg-white text-neutral-strong hover:text-black hover:border-gray-500 flex items-center justify-center transition cursor-pointer"
                         title="Додати проміжок часу">
                   <SvgIcon name="plus-bold" width="14" height="14" />
                 </button>
@@ -283,11 +283,11 @@
           <div class="w-[26px] shrink-0 pr-[6px] flex items-stretch justify-end py-[4px]">
             <template v-if="editable && row.kind === 'segment'">
               <div :ref="el => setGutterPillRef(row.rowKey, el)"
-                   class="w-[19px] min-h-[34px] rounded-full border border-[#BDBDBD] bg-white flex flex-col items-center justify-between py-[4px] overflow-hidden"
+                   class="w-[19px] min-h-[34px] rounded-full border border-neutral-rail bg-white flex flex-col items-center justify-between py-[4px] overflow-hidden"
                    :class="expandedStopKeys.has(row.rowKey) ? 'h-full' : 'h-[34px]'">
                 <button type="button"
                         @click="toggleStopsRow(row.rowKey)"
-                        class="w-full h-[9px] flex items-center justify-center text-[#52525B] hover:text-[#111827] transition-colors cursor-pointer shrink-0"
+                        class="w-full h-[9px] flex items-center justify-center text-zinc-600 hover:text-gray-900 transition-colors cursor-pointer shrink-0"
                         :title="expandedStopKeys.has(row.rowKey) ? 'Згорнути зупинки' : `Розгорнути зупинки (${row.stops.length})`">
                   <SvgIcon name="caret-down" width="8.5" height="5" class="transition-transform duration-200 ease-out" :class="expandedStopKeys.has(row.rowKey) ? 'rotate-180' : 'rotate-0'" />
                 </button>
@@ -299,7 +299,7 @@
                             @click="row.isBranch
                               ? $emit('add-branch', null, row.branchId, row.sectionIdx > 0 ? row.sectionStartNodeId : null, null)
                               : $emit('add-branch', row.segIdx, null, null, null)"
-                            class="w-full flex items-center justify-center text-[#526078] hover:text-[#111827] transition-colors cursor-pointer"
+                            class="w-full flex items-center justify-center text-slate-ink hover:text-gray-900 transition-colors cursor-pointer"
                             :title="row.isBranch ? 'Створити субальтернативу' : 'Створити альтернативу'">
                       <SvgIcon name="branch" class="w-[11.5px] h-[11px]" />
                     </button>
@@ -308,14 +308,14 @@
                        :class="expandedStopKeys.has(row.rowKey) ? 'h-[16px] mb-[5px]' : 'h-0 mb-0'">
                     <button type="button"
                             @click="$emit('add-stop', row.segId, row.isBranch, -1, null, row.branchId)"
-                            class="w-full flex items-center justify-center text-[#526078] hover:text-[#111827] transition-colors cursor-pointer"
+                            class="w-full flex items-center justify-center text-slate-ink hover:text-gray-900 transition-colors cursor-pointer"
                             title="Додати зупинку">
                       <SvgIcon name="stops" width="9" height="14.5" />
                     </button>
                   </div>
                   <button type="button"
                           @click="row.isBranch ? $emit('add-branch-node', row.branchId, row.sectionIdx, 'after') : $emit('add-node', row.side, row.segIdx, 'before', -1, null)"
-                          class="w-full h-[11px] flex items-center justify-center text-[#706E6E] hover:text-[#111827] transition-colors cursor-pointer shrink-0"
+                          class="w-full h-[11px] flex items-center justify-center text-neutral-strong hover:text-gray-900 transition-colors cursor-pointer shrink-0"
                           title="Додати контрольну точку">
                     <SvgIcon name="plus-bold" width="9" height="9" />
                   </button>
@@ -325,14 +325,14 @@
           </div>
 
           <!-- Left Spine Card Cell (334px) -->
-          <div class="w-[334px] shrink-0 relative flex flex-col border-l border-r border-[#BDBDBD] bg-white group/row"
+          <div class="w-[334px] shrink-0 relative flex flex-col border-l border-r border-neutral-rail bg-white group/row"
                :class="[
-                 rIdx === 0 ? 'border-t border-t-[#BDBDBD] rounded-t-[16px]' : '',
-                 !hasActiveTail && rIdx === renderedRows.length - 1 ? 'border-b border-b-[#BDBDBD] rounded-b-[16px]' : ''
+                 rIdx === 0 ? 'border-t border-t-neutral-rail rounded-t-[16px]' : '',
+                 !hasActiveTail && rIdx === renderedRows.length - 1 ? 'border-b border-b-neutral-rail rounded-b-[16px]' : ''
                ]">
             <!-- Horizontal Row Separator rendered BEHIND the diagram (`z-[1]`, real CSS border prevents subpixel double-height fill) -->
             <div v-if="!(!hasActiveTail && rIdx === renderedRows.length - 1)"
-                 class="absolute left-0 right-0 bottom-0 h-0 border-b border-b-[#C6C6C6] z-[1] pointer-events-none"></div>
+                 class="absolute left-0 right-0 bottom-0 h-0 border-b border-b-neutral-line z-[1] pointer-events-none"></div>
 
             <!-- SEGMENT ROW -->
             <template v-if="row.kind === 'segment'">
@@ -348,7 +348,7 @@
                     <rect :x="anc.leftPx" y="0" :width="anc.widthPx" height="100%"
                           :fill="anc.color" :fill-opacity="anc.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(anc.leftPx, anc.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(anc.leftPx, anc.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                   </svg>
                 </div>
                 <div v-for="mRail in renderedRowRails[rIdx]?.passThroughMergeCols || []"
@@ -360,7 +360,7 @@
                     <rect :x="mRail.leftPx" y="0" :width="mRail.widthPx" height="100%"
                           :fill="mRail.color" :fill-opacity="mRail.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(mRail.leftPx, mRail.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(mRail.leftPx, mRail.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                   </svg>
                 </div>
 
@@ -373,7 +373,7 @@
                           :fill="renderedRowRails[rIdx].continuesFromAboveVis.color"
                           :fill-opacity="renderedRowRails[rIdx].continuesFromAboveVis.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="21" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="21" fill="var(--color-white)" />
                   </svg>
                 </div>
 
@@ -386,7 +386,7 @@
                           :fill="renderedRowRails[rIdx].continuesBelowVis.color"
                           :fill-opacity="renderedRowRails[rIdx].continuesBelowVis.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                   </svg>
                 </div>
 
@@ -400,7 +400,7 @@
                           :fill="renderedRowRails[rIdx].paleMergeStemVis.color"
                           :fill-opacity="renderedRowRails[rIdx].paleMergeStemVis.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                   </svg>
                 </div>
 
@@ -418,7 +418,7 @@
                   <path v-if="isBusRoute && renderedRowRails[rIdx].forkCurve.corePath"
                         :d="renderedRowRails[rIdx].forkCurve.corePath"
                         fill="none"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         :stroke-width="BUS_CORE_WIDTH"
                         stroke-linecap="butt"
                         stroke-linejoin="round" />
@@ -439,7 +439,7 @@
                   <path v-if="isBusRoute && mCurve.corePath"
                         :d="mCurve.corePath"
                         fill="none"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         :stroke-width="BUS_CORE_WIDTH"
                         stroke-linecap="butt"
                         stroke-linejoin="round" />
@@ -459,7 +459,7 @@
                   <path v-if="isBusRoute && renderedRowRails[rIdx].outgoingMergeCurve.corePath"
                         :d="renderedRowRails[rIdx].outgoingMergeCurve.corePath"
                         fill="none"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         :stroke-width="BUS_CORE_WIDTH"
                         stroke-linecap="butt"
                         stroke-linejoin="round" />
@@ -495,7 +495,7 @@
                             :y="getActiveLeafBodyRectY(renderedRowRails[rIdx])"
                             :width="BUS_CORE_WIDTH"
                             :height="getActiveLeafBusCoreHeight(renderedRowRails[rIdx])"
-                            fill="#ffffff" />
+                            fill="var(--color-white)" />
                     </svg>
                   </div>
                   <template v-else>
@@ -517,7 +517,7 @@
                         <rect v-if="isBusRoute"
                               :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
                               :y="renderedRowRails[rIdx].roundTop ? renderedRowRails[rIdx].barRadius : 0"
-                              :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                              :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                       </svg>
                     </div>
                     <div v-if="renderedRowRails[rIdx].roundBottom"
@@ -531,7 +531,7 @@
                                 style="transition: fill 150ms;" />
                         <rect v-if="isBusRoute && (renderedRowRails[rIdx].hasPaleMergeStem || renderedRowRails[rIdx].continuesBelowRail)"
                               :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
-                              y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                              y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                       </svg>
                     </div>
                   </template>
@@ -568,7 +568,7 @@
                                name="bed"
                                class="w-[17px] h-[14px] text-black shrink-0 mt-[3px]" />
 
-                      <span class="text-[14.5px] font-bold leading-[18px] text-[#111827] whitespace-normal break-words min-w-0"
+                      <span class="text-[14.5px] font-bold leading-[18px] text-gray-900 whitespace-normal break-words min-w-0"
                             :title="row.toLabel ? (row.targetHint ? `${row.fromLabel} → ${row.toLabel} (${row.targetHint})` : `${row.fromLabel} → ${row.toLabel}`) : (row.targetHint ? `${row.fromLabel} (${row.targetHint})` : row.fromLabel)">
                         <template v-if="expandedStopKeys.has(row.rowKey)">
                           {{ row.fromLabel }} <span class="text-gray-400 font-semibold">↓</span>
@@ -671,7 +671,7 @@
                                 @click.stop="editable && toggleStopEditor(row.rowKey + ':' + st.id)"
                                 class="text-left text-[13px] font-medium leading-[16px] whitespace-normal break-words block w-full py-[2px]"
                                 :class="[
-                                  st._isSharedStop ? 'text-gray-500 italic' : 'text-[#111827]',
+                                  st._isSharedStop ? 'text-gray-500 italic' : 'text-gray-900',
                                   validationIssues?.stopIssues?.[st.id] === 'yellow' ? 'underline decoration-amber-400/70 underline-offset-2' : '',
                                   editable ? 'hover:text-blue-700 cursor-pointer' : 'cursor-default'
                                 ]"
@@ -705,7 +705,7 @@
 
                     <!-- Bottom Arrival Node -->
                     <div v-if="row.toId || row.toLabel"
-                         class="pt-1 flex items-start gap-1.5 text-[14px] font-bold leading-[18px] text-[#111827] relative min-h-[22px]">
+                         class="pt-1 flex items-start gap-1.5 text-[14px] font-bold leading-[18px] text-gray-900 relative min-h-[22px]">
                       <template v-if="localShowTree && !renderedRowRails[rIdx]?.hasPaleMergeStem && !renderedRowRails[rIdx]?.dimmedContent">
                       <span v-if="row.toNodeId && nodeById.get(String(row.toNodeId))?.isTerminus"
                             class="absolute w-[12px] h-[12px] rounded-full bg-white border-[2.4px] z-[12] pointer-events-none transition-colors duration-150"
@@ -842,7 +842,7 @@
                     <rect :x="anc.leftPx" y="0" :width="anc.widthPx" height="100%"
                           :fill="anc.color" :fill-opacity="anc.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(anc.leftPx, anc.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(anc.leftPx, anc.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                   </svg>
                 </div>
                 <div v-for="mRail in renderedRowRails[rIdx]?.passThroughMergeCols || []"
@@ -854,7 +854,7 @@
                     <rect :x="mRail.leftPx" y="0" :width="mRail.widthPx" height="100%"
                           :fill="mRail.color" :fill-opacity="mRail.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(mRail.leftPx, mRail.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(mRail.leftPx, mRail.widthPx)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                   </svg>
                 </div>
                 <div v-if="renderedRowRails[rIdx]?.continuesFromAboveRail"
@@ -865,7 +865,7 @@
                           :fill="renderedRowRails[rIdx].continuesFromAboveVis.color"
                           :fill-opacity="renderedRowRails[rIdx].continuesFromAboveVis.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="21" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="21" fill="var(--color-white)" />
                   </svg>
                 </div>
                 <div v-if="renderedRowRails[rIdx]?.continuesBelowRail"
@@ -876,7 +876,7 @@
                           :fill="renderedRowRails[rIdx].continuesBelowVis.color"
                           :fill-opacity="renderedRowRails[rIdx].continuesBelowVis.opacity"
                           style="transition: fill 150ms, fill-opacity 150ms;" />
-                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                    <rect v-if="isBusRoute" :x="getBusCoreX(renderedRowRails[rIdx].guideLeftPx, renderedRowRails[rIdx].barWidth)" y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                   </svg>
                 </div>
                 <svg v-for="(mCurve, mIdx) in renderedRowRails[rIdx]?.incomingMergeCurves || []"
@@ -893,7 +893,7 @@
                   <path v-if="isBusRoute && mCurve.corePath"
                         :d="mCurve.corePath"
                         fill="none"
-                        stroke="#ffffff"
+                        stroke="var(--color-white)"
                         :stroke-width="BUS_CORE_WIDTH"
                         stroke-linecap="butt"
                         stroke-linejoin="round" />
@@ -927,7 +927,7 @@
                             :y="getActiveLeafBodyRectY(renderedRowRails[rIdx])"
                             :width="BUS_CORE_WIDTH"
                             :height="getActiveLeafBusCoreHeight(renderedRowRails[rIdx])"
-                            fill="#ffffff" />
+                            fill="var(--color-white)" />
                     </svg>
                   </div>
                   <template v-else>
@@ -949,7 +949,7 @@
                         <rect v-if="isBusRoute"
                               :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
                               :y="renderedRowRails[rIdx].roundTop ? renderedRowRails[rIdx].barRadius : 0"
-                              :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                              :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                       </svg>
                     </div>
                     <div v-if="renderedRowRails[rIdx].roundBottom"
@@ -963,7 +963,7 @@
                                 style="transition: fill 150ms;" />
                         <rect v-if="isBusRoute && (renderedRowRails[rIdx].hasPaleMergeStem || renderedRowRails[rIdx].continuesBelowRail)"
                               :x="getBusCoreX(renderedRowRails[rIdx].barLeft, renderedRowRails[rIdx].barWidth)"
-                              y="0" :width="BUS_CORE_WIDTH" height="100%" fill="#ffffff" />
+                              y="0" :width="BUS_CORE_WIDTH" height="100%" fill="var(--color-white)" />
                       </svg>
                     </div>
                   </template>
@@ -979,7 +979,7 @@
                      :class="renderedRowRails[rIdx]?.dimmedContent ? 'opacity-40' : ''">
                   <div class="flex items-start gap-1.5 min-w-0 flex-1">
                     <SvgIcon name="bed" class="w-[17px] h-[14px] text-black shrink-0 mt-[2px]" />
-                    <span class="text-[14px] font-bold leading-[18px] text-[#111827] whitespace-normal break-words min-w-0">
+                    <span class="text-[14px] font-bold leading-[18px] text-gray-900 whitespace-normal break-words min-w-0">
                       <span class="font-semibold text-gray-500">Відстій:</span> {{ row.node.terminusStop || row.node.name }}
                     </span>
                   </div>
@@ -988,7 +988,7 @@
                     <div v-if="row.node.canLunch"
                          class="flex items-center gap-2 mt-[1px]"
                          :class="editable && editingRowKey !== row.rowKey ? 'group-hover/row:mr-9 transition-[margin] duration-150' : ''">
-                      <span class="inline-flex items-center justify-center text-[#111827]"
+                      <span class="inline-flex items-center justify-center text-gray-900"
                             title="Обід на кінцевій">
                         <SvgIcon name="lunch" class="w-[10.5px] h-[15px]" />
                       </span>
@@ -1079,9 +1079,9 @@
              class="flex items-stretch box-border">
           <div class="w-[26px] shrink-0"></div>
           <div :style="{ minHeight: tailMinHeight }"
-               class="w-[334px] shrink-0 border-l border-r border-b border-[#BDBDBD] rounded-b-[16px] bg-white flex flex-col"
+               class="w-[334px] shrink-0 border-l border-r border-b border-neutral-rail rounded-b-[16px] bg-white flex flex-col"
                :class="[
-                 renderedRows.length === 0 ? 'border-t border-t-[#BDBDBD] rounded-t-[16px]' : '',
+                 renderedRows.length === 0 ? 'border-t border-t-neutral-rail rounded-t-[16px]' : '',
                  activeTableTab === 'travel' ? 'justify-center' : 'justify-end'
                ]">
             <div v-if="activeTableTab === 'travel'"
@@ -1172,7 +1172,7 @@
                        class="shrink-0 flex flex-col transition-colors box-border pointer-events-none select-none"
                        :class="[
                          getMatrixCellBorderClass(inactiveRows.length, colIdx, true, inactiveRows.length, inactiveColumns.length, true),
-                         isColumnActive(colIdx, inactiveTab) ? 'bg-[#FAFBFD]' : 'bg-white',
+                         isColumnActive(colIdx, inactiveTab) ? 'bg-table-bg' : 'bg-white',
                          inactiveTab === 'travel' ? 'justify-center' : 'justify-end'
                        ]">
                     <div v-if="inactiveTab === 'travel'"
@@ -1186,10 +1186,10 @@
               <!-- Outgoing Card Silhouette (slides smoothly behind incoming card on swap) -->
               <div v-if="inactiveColumns.length > 0 && isDeckSwitching"
                    :style="{ width: inactiveCardWidthPx + 'px', height: inactiveCardHeightPx + 'px' }"
-                   class="deck-card-discard pointer-events-none absolute top-0 left-0 rounded-[16px] border border-[#BDBDBD] bg-white z-[2]">
+                   class="deck-card-discard pointer-events-none absolute top-0 left-0 rounded-[16px] border border-neutral-rail bg-white z-[2]">
               </div>
 
-              <!-- Foreground Matrix Card (`border-[#BDBDBD]`, synced row heights!) -->
+              <!-- Foreground Matrix Card (`border-neutral-rail`, synced row heights!) -->
               <div class="relative w-max flex flex-col rounded-[16px] bg-white"
                    @mouseleave="hoveredPeriodCol = null"
                    :class="isDeckSwitching ? 'deck-card-deal z-[3]' : 'z-[2]'">
@@ -1224,12 +1224,12 @@
                           <input type="text"
                                  :value="getSegIntervalForCol(row.segId, colIdx).interval"
                                  @change="e => $emit('update-segment-interval', currentScheduleKind, colIdx, row.segId, 'interval', e.target.value)"
-                                 class="w-10 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-[#111827] bg-transparent focus:bg-white focus:outline-none tabular-nums" />
+                                 class="w-10 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-gray-900 bg-transparent focus:bg-white focus:outline-none tabular-nums" />
                           <span class="text-gray-400 font-semibold text-[13px]">–</span>
                           <input type="text"
                                  :value="getSegIntervalForCol(row.segId, colIdx).intervalMax"
                                  @change="e => $emit('update-segment-interval', currentScheduleKind, colIdx, row.segId, 'intervalMax', e.target.value)"
-                                 class="w-10 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-[#111827] bg-transparent focus:bg-white focus:outline-none tabular-nums" />
+                                 class="w-10 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-gray-900 bg-transparent focus:bg-white focus:outline-none tabular-nums" />
                           <button v-if="row.hasAlternative"
                                   type="button"
                                   @click="$emit('toggle-chain-in-period', 'interval', colIdx, row.toggleId)"
@@ -1238,7 +1238,7 @@
                             <SvgIcon name="power" class="w-2.5 h-2.5" stroke-width="2.6" />
                           </button>
                         </div>
-                        <span v-else class="text-[14.5px] font-bold text-[#111827] tabular-nums">
+                        <span v-else class="text-[14.5px] font-bold text-gray-900 tabular-nums">
                           {{ formatIntervalDoc(getSegIntervalForCol(row.segId, colIdx)) }}
                         </span>
                       </template>
@@ -1254,10 +1254,10 @@
                                  min="1"
                                  :value="getSegTravelForCol(row.segId, colIdx)"
                                  @change="e => $emit('update-segment-travel', currentScheduleKind, colIdx, row.segId, Math.max(1, Number(e.target.value) || 1))"
-                                 class="w-12 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-[#111827] bg-transparent focus:bg-white focus:outline-none tabular-nums" />
+                                 class="w-12 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-gray-900 bg-transparent focus:bg-white focus:outline-none tabular-nums" />
                           <span class="text-[12px] font-semibold text-gray-400">хв</span>
                         </div>
-                        <span v-else class="text-[14.5px] font-bold text-[#111827] tabular-nums">
+                        <span v-else class="text-[14.5px] font-bold text-gray-900 tabular-nums">
                           {{ getSegTravelForCol(row.segId, colIdx) }}
                         </span>
                       </template>
@@ -1273,7 +1273,7 @@
                                  min="0"
                                  :value="getNodeWaitForTravelCol(row.node, colIdx).waitMin"
                                  @change="e => $emit('update-node-wait', currentScheduleKind, colIdx, row.node.id, Math.max(0, Number(e.target.value) || 0), null)"
-                                 class="w-9 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-[#111827] bg-transparent focus:bg-white focus:outline-none tabular-nums" />
+                                 class="w-9 text-center border border-transparent hover:border-gray-200 focus:border-blue-400 rounded py-0.5 text-[14.5px] font-bold text-gray-900 bg-transparent focus:bg-white focus:outline-none tabular-nums" />
                           <span class="text-gray-400 font-medium text-[12px]">(</span>
                           <input type="number"
                                  min="0"
@@ -1294,7 +1294,7 @@
                           </button>
                         </div>
                         <div v-else class="inline-flex items-center gap-1.5">
-                          <span class="text-[14.5px] font-bold text-[#111827] tabular-nums">
+                          <span class="text-[14.5px] font-bold text-gray-900 tabular-nums">
                             {{ formatRestDoc(getNodeWaitForTravelCol(row.node, colIdx)) }}
                           </span>
                           <span v-if="getDepotStateInTravelCol(row.node.id, colIdx) !== 'off'"
@@ -1319,7 +1319,7 @@
                        class="shrink-0 flex flex-col transition-colors box-border"
                        :class="[
                          getMatrixCellBorderClass(renderedRows.length, colIdx, true),
-                         hoveredPeriodCol === colIdx ? 'bg-emerald-50/40' : (isColumnActive(colIdx) ? 'bg-[#FAFBFD]' : 'bg-white'),
+                         hoveredPeriodCol === colIdx ? 'bg-emerald-50/40' : (isColumnActive(colIdx) ? 'bg-table-bg' : 'bg-white'),
                          activeTableTab === 'travel' ? 'justify-center' : 'justify-end'
                        ]">
                     <div v-if="activeTableTab === 'travel'"
@@ -1361,7 +1361,7 @@
              :style="{ paddingLeft: (8 * effectiveScale) + 'px' }"
              :class="isViewMode ? '' : 'h-[34px]'">
           <div @wheel.prevent="onDeckHeaderWheel"
-               class="pointer-events-auto w-full rounded-full bg-white/75 backdrop-blur-md border border-gray-300/60 shadow-[0_4px_16px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.75)] px-2 py-[5px]">
+               class="pointer-events-auto w-full rounded-full bg-white/75 backdrop-blur-md border border-gray-300/60 shadow-[0_4px_16px_color-mix(in_srgb,var(--color-slate-900)_8%,transparent),inset_0_1px_0_color-mix(in_srgb,var(--color-white)_75%,transparent)] px-2 py-[5px]">
             <div ref="bottomTrackRef"
                  @mousedown="onTrackMouseDown"
                  class="relative w-full h-[8px] rounded-full bg-slate-900/[0.06] cursor-pointer select-none overflow-hidden">
@@ -1383,7 +1383,7 @@
            class="fixed inset-0 z-[240]"
            style="font-family:'Inter',sans-serif;"
            @click="editingPeriodCol = null">
-        <div class="popover-card fixed w-[248px] rounded-xl border border-[#BDBDBD] bg-white shadow-xl p-3 flex flex-col gap-2.5"
+        <div class="popover-card fixed w-[248px] rounded-xl border border-neutral-rail bg-white shadow-xl p-3 flex flex-col gap-2.5"
              :style="{ left: periodEditorAnchor.left + 'px', top: periodEditorAnchor.top + 'px' }"
              @click.stop>
           <div class="flex items-center justify-between">
@@ -1424,6 +1424,7 @@
 </template>
 
 <script setup>
+import { DEFAULT_ROUTE_COLOR } from '@/theme/routeColors'
 import { ref, computed, onMounted, onBeforeUnmount, watch, nextTick } from 'vue';
 import StopSelector from './StopSelector.vue';
 import SvgIcon from '@/components/ui/SvgIcon.vue';
@@ -1446,7 +1447,7 @@ const props = defineProps({
   isSeparateSchedules: { type: Boolean, default: false },
   intervalPeriods: { type: Array, default: () => [] },
   travelPeriods: { type: Array, default: () => [] },
-  routeColor: { type: String, default: '#1D43EF' },
+  routeColor: { type: String, default: DEFAULT_ROUTE_COLOR },
   routeNumber: { type: [String, Number], default: '1' },
   routeLetter: { type: String, default: '' },
   routeTransportType: { type: String, default: 'trolleybus' },
@@ -3800,12 +3801,12 @@ function getMatrixCellBorderClass(
   const lastR = totalRowsCount - 1;
   const classes = [];
   const tlCorner = isBackground ? 'rounded-tl-[22px]' : 'rounded-tl-[16px]';
-  const topOuter = isBackground ? 'border-t border-t-[#BDBDBD] group-hover/backcard:border-t-gray-400' : 'border-t border-t-[#BDBDBD]';
-  const bottomOuter = isBackground ? 'border-b border-b-[#BDBDBD] group-hover/backcard:border-b-gray-400' : 'border-b border-b-[#BDBDBD]';
-  const leftOuter = isBackground ? 'border-l border-l-[#BDBDBD] group-hover/backcard:border-l-gray-400' : 'border-l border-l-[#BDBDBD]';
-  const rightOuter = isBackground ? 'border-r border-r-[#BDBDBD] group-hover/backcard:border-r-gray-400' : 'border-r border-r-[#BDBDBD]';
-  const seamB = isBackground ? 'border-b border-b-[#E5E7EB]' : 'border-b border-b-[#C6C6C6]';
-  const seamL = isBackground ? 'border-l border-l-[#E5E7EB]' : 'border-l border-l-[#C6C6C6]';
+  const topOuter = isBackground ? 'border-t border-t-neutral-rail group-hover/backcard:border-t-gray-400' : 'border-t border-t-neutral-rail';
+  const bottomOuter = isBackground ? 'border-b border-b-neutral-rail group-hover/backcard:border-b-gray-400' : 'border-b border-b-neutral-rail';
+  const leftOuter = isBackground ? 'border-l border-l-neutral-rail group-hover/backcard:border-l-gray-400' : 'border-l border-l-neutral-rail';
+  const rightOuter = isBackground ? 'border-r border-r-neutral-rail group-hover/backcard:border-r-gray-400' : 'border-r border-r-neutral-rail';
+  const seamB = isBackground ? 'border-b border-b-gray-200' : 'border-b border-b-neutral-line';
+  const seamL = isBackground ? 'border-l border-l-gray-200' : 'border-l border-l-neutral-line';
 
   if (isTail) {
     if (totalRowsCount === 0) classes.push(topOuter);
@@ -3834,13 +3835,13 @@ function getMatrixCellBgClass(row, colIdx, tab = activeTableTab.value) {
     const isOff = tab === 'intervals'
       ? isRowDisabledInIntervalCol(row, colIdx)
       : isRowDisabledInTravelCol(row, colIdx);
-    if (isOff) return isForegroundHovered ? 'bg-[#F3F4F6]' : 'bg-[#F9FAFB]';
+    if (isOff) return isForegroundHovered ? 'bg-gray-100' : 'bg-gray-50';
   }
   if (row.kind === 'terminus_rest' && isNodeDisabledInTravelCol(row.node.id, colIdx)) {
-    return isForegroundHovered ? 'bg-[#F3F4F6]' : 'bg-[#F9FAFB]';
+    return isForegroundHovered ? 'bg-gray-100' : 'bg-gray-50';
   }
   if (isForegroundHovered) return 'bg-emerald-50/40';
-  return isColumnActive(colIdx, tab) ? 'bg-[#FAFBFD]' : 'bg-white';
+  return isColumnActive(colIdx, tab) ? 'bg-table-bg' : 'bg-white';
 }
 
 function getRowEndpointNodes(row) {
@@ -3890,9 +3891,9 @@ function isNodeDeletable(n) {
 .deck-edge-fade-left {
   background: linear-gradient(
     to right,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.5) 45%,
-    rgba(255, 255, 255, 0) 100%
+    color-mix(in srgb, var(--color-white) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-white) 50%, transparent) 45%,
+    color-mix(in srgb, var(--color-white) 0%, transparent) 100%
   );
 }
 .deck-edge-blur-left {
@@ -3900,15 +3901,15 @@ function isNodeDeletable(n) {
   -webkit-backdrop-filter: blur(1.5px);
   transform: translateZ(0);
   will-change: transform;
-  mask-image: linear-gradient(to right, #000000 0%, rgba(0, 0, 0, 0.65) 45%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, #000000 0%, rgba(0, 0, 0, 0.65) 45%, transparent 100%);
+  mask-image: linear-gradient(to right, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 65%, transparent) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 65%, transparent) 45%, transparent 100%);
 }
 .deck-edge-fade-right {
   background: linear-gradient(
     to left,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.48) 45%,
-    rgba(255, 255, 255, 0) 100%
+    color-mix(in srgb, var(--color-white) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-white) 48%, transparent) 45%,
+    color-mix(in srgb, var(--color-white) 0%, transparent) 100%
   );
 }
 .deck-edge-blur-right {
@@ -3916,15 +3917,15 @@ function isNodeDeletable(n) {
   -webkit-backdrop-filter: blur(1.5px);
   transform: translateZ(0);
   will-change: transform;
-  mask-image: linear-gradient(to left, #000000 0%, rgba(0, 0, 0, 0.65) 45%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to left, #000000 0%, rgba(0, 0, 0, 0.65) 45%, transparent 100%);
+  mask-image: linear-gradient(to left, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 65%, transparent) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 65%, transparent) 45%, transparent 100%);
 }
 .deck-edge-fade-top {
   background: linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.92) 0%,
-    rgba(255, 255, 255, 0.48) 45%,
-    rgba(255, 255, 255, 0) 100%
+    color-mix(in srgb, var(--color-white) 92%, transparent) 0%,
+    color-mix(in srgb, var(--color-white) 48%, transparent) 45%,
+    color-mix(in srgb, var(--color-white) 0%, transparent) 100%
   );
 }
 .deck-edge-blur-top {
@@ -3932,8 +3933,8 @@ function isNodeDeletable(n) {
   -webkit-backdrop-filter: blur(1.5px);
   transform: translateZ(0);
   will-change: transform;
-  mask-image: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.65) 45%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, #000000 0%, rgba(0, 0, 0, 0.65) 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 65%, transparent) 45%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, var(--color-black) 0%, color-mix(in srgb, var(--color-black) 65%, transparent) 45%, transparent 100%);
 }
 .table-body-y-scroll {
   overscroll-behavior: contain;
@@ -3945,25 +3946,25 @@ function isNodeDeletable(n) {
   background: transparent;
 }
 .table-body-y-scroll::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: var(--color-gray-300);
   border-radius: 9999px;
 }
 .table-body-y-scroll::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: var(--color-gray-400);
 }
 
 @keyframes deckCardDeal {
   0% {
     transform: translate(-6px, -6px) scale(0.99);
-    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.06);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--color-slate-900) 6%, transparent);
   }
   42% {
     transform: translate(6px, 3px) scale(1.005);
-    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--color-slate-900) 12%, transparent);
   }
   100% {
     transform: translate(0, 0) scale(1);
-    box-shadow: 0 0 0 rgba(15, 23, 42, 0);
+    box-shadow: 0 0 0 color-mix(in srgb, var(--color-slate-900) 0%, transparent);
   }
 }
 .deck-card-deal {
@@ -4023,15 +4024,15 @@ function isNodeDeletable(n) {
 @keyframes deckMiniDeal {
   0% {
     transform: translate(-3.5px, -3.5px) scale(0.97);
-    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--color-slate-900) 8%, transparent);
   }
   45% {
     transform: translate(5px, 2px) scale(1.03);
-    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.14);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--color-slate-900) 14%, transparent);
   }
   100% {
     transform: translate(0, 0) scale(1);
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    box-shadow: 0 1px 2px color-mix(in srgb, var(--color-slate-900) 5%, transparent);
   }
 }
 .deck-mini-deal {
@@ -4128,12 +4129,12 @@ function isNodeDeletable(n) {
   transform: translateY(-3px) scale(0.97);
 }
 .backcard-ghost-data {
-  color: rgba(156, 163, 175, 0.45);
+  color: color-mix(in srgb, var(--color-gray-400) 45%, transparent);
   filter: blur(2.2px);
   transition: color 160ms ease, filter 160ms ease;
 }
 .backcard-shell:hover .backcard-ghost-data {
-  color: rgba(156, 163, 175, 0.68);
+  color: color-mix(in srgb, var(--color-gray-400) 68%, transparent);
   filter: blur(1.4px);
 }
 

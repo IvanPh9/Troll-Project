@@ -113,9 +113,9 @@ const statusLabel = computed(() => {
 })
 
 const statusDotClass = computed(() => {
-  if (currentStatus.value === 'active') return 'bg-green-500 shadow-[0_0_4px_#22c55e]'
+  if (currentStatus.value === 'active') return 'bg-green-500 shadow-[0_0_4px_var(--color-green-500)]'
   if (currentStatus.value === 'inactive') return 'bg-gray-400'
-  return 'bg-sky-500 shadow-[0_0_4px_#0ea5e9]'
+  return 'bg-sky-500 shadow-[0_0_4px_var(--color-sky-500)]'
 })
 
 const typeLabel = computed(() => {
@@ -127,11 +127,11 @@ const typeLabel = computed(() => {
 })
 
 const typeDotClass = computed(() => {
-  if (currentType.value === 'bus') return 'bg-blue-500 shadow-[0_0_4px_#3b82f6]'
-  if (currentType.value === 'trolleybus') return 'bg-amber-500 shadow-[0_0_4px_#f59e0b]'
-  if (currentType.value === 'trolleybus_akb') return 'bg-emerald-500 shadow-[0_0_4px_#10b981]'
-  if (currentType.value === 'trolleybus_no_akb') return 'bg-orange-500 shadow-[0_0_4px_#f97316]'
-  return 'bg-sky-500 shadow-[0_0_4px_#0ea5e9]'
+  if (currentType.value === 'bus') return 'bg-blue-500 shadow-[0_0_4px_var(--color-blue-500)]'
+  if (currentType.value === 'trolleybus') return 'bg-amber-500 shadow-[0_0_4px_var(--color-amber-500)]'
+  if (currentType.value === 'trolleybus_akb') return 'bg-emerald-500 shadow-[0_0_4px_var(--color-emerald-500)]'
+  if (currentType.value === 'trolleybus_no_akb') return 'bg-orange-500 shadow-[0_0_4px_var(--color-orange-500)]'
+  return 'bg-sky-500 shadow-[0_0_4px_var(--color-sky-500)]'
 })
 
 const sortLabel = computed(() => {
@@ -430,14 +430,14 @@ const saveEditedVehicle = () => {
               <div v-show="isStatusMenuOpen" class="absolute right-0 mt-2 w-48 bg-white border border-gray-100 rounded-2xl shadow-xl py-1.5 z-50">
                 <button @click="setFilter('all')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-sky-600 bg-sky-50/50': currentStatus === 'all' }">
                   <span class="flex items-center gap-2">
-                    <div class="w-2 h-2 rounded-full bg-sky-500 shadow-[0_0_4px_#0ea5e9]"></div>
+                    <div class="w-2 h-2 rounded-full bg-sky-500 shadow-[0_0_4px_var(--color-sky-500)]"></div>
                     Всі статуси
                   </span>
                   <span v-if="currentStatus === 'all'" class="w-1.5 h-1.5 bg-sky-600 rounded-full"></span>
                 </button>
                 <button @click="setFilter('active')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-green-600 bg-sky-50/50': currentStatus === 'active' }">
                   <span class="flex items-center gap-2">
-                    <div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_4px_#22c55e]"></div>
+                    <div class="w-2 h-2 rounded-full bg-green-500 shadow-[0_0_4px_var(--color-green-500)]"></div>
                     На рейсі
                   </span>
                   <span v-if="currentStatus === 'active'" class="w-1.5 h-1.5 bg-sky-600 rounded-full"></span>
@@ -468,35 +468,35 @@ const saveEditedVehicle = () => {
             <div v-show="isTypeMenuOpen" class="absolute right-0 mt-2 w-56 bg-white border border-gray-100 rounded-2xl shadow-xl py-1.5 z-50">
               <button @click="setTypeFilter('all')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-sky-600 bg-sky-50/50': currentType === 'all' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-2 h-2 rounded-full bg-sky-500 shadow-[0_0_4px_#0ea5e9]"></div>
+                  <div class="w-2 h-2 rounded-full bg-sky-500 shadow-[0_0_4px_var(--color-sky-500)]"></div>
                   Всі типи
                 </span>
                 <span v-if="currentType === 'all'" class="w-1.5 h-1.5 bg-sky-600 rounded-full"></span>
               </button>
               <button @click="setTypeFilter('bus')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-blue-600 bg-sky-50/50': currentType === 'bus' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_4px_#3b82f6]"></div>
+                  <div class="w-2 h-2 rounded-full bg-blue-500 shadow-[0_0_4px_var(--color-blue-500)]"></div>
                   Автобуси
                 </span>
                 <span v-if="currentType === 'bus'" class="w-1.5 h-1.5 bg-sky-600 rounded-full"></span>
               </button>
               <button @click="setTypeFilter('trolleybus')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-amber-600 bg-sky-50/50': currentType === 'trolleybus' }">
                 <span class="flex items-center gap-2">
-                  <div class="w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_4px_#f59e0b]"></div>
+                  <div class="w-2 h-2 rounded-full bg-amber-500 shadow-[0_0_4px_var(--color-amber-500)]"></div>
                   Тролейбуси (Всі)
                 </span>
                 <span v-if="currentType === 'trolleybus'" class="w-1.5 h-1.5 bg-sky-600 rounded-full"></span>
               </button>
               <button @click="setTypeFilter('trolleybus_akb')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-emerald-600 bg-sky-50/50': currentType === 'trolleybus_akb' }">
                 <span class="flex items-center gap-2 pl-4">
-                  <div class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_4px_#10b981]"></div>
+                  <div class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_4px_var(--color-emerald-500)]"></div>
                   з АКБ
                 </span>
                 <span v-if="currentType === 'trolleybus_akb'" class="w-1.5 h-1.5 bg-sky-600 rounded-full"></span>
               </button>
               <button @click="setTypeFilter('trolleybus_no_akb')" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center justify-between" :class="{ 'font-semibold text-orange-600 bg-sky-50/50': currentType === 'trolleybus_no_akb' }">
                 <span class="flex items-center gap-2 pl-4">
-                  <div class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_4px_#f97316]"></div>
+                  <div class="w-2 h-2 rounded-full bg-orange-500 shadow-[0_0_4px_var(--color-orange-500)]"></div>
                   без АКБ
                 </span>
                 <span v-if="currentType === 'trolleybus_no_akb'" class="w-1.5 h-1.5 bg-sky-600 rounded-full"></span>
@@ -529,7 +529,7 @@ const saveEditedVehicle = () => {
           :key="vehicle.vehicleId"
           @click="handleCardClick(vehicle)"
           class="bg-white border border-gray-200 rounded-2xl p-5 transition-all duration-200 ease-in-out flex items-center gap-4 group relative overflow-hidden"
-          :class="isDeleteMode ? 'cursor-pointer hover:border-red-300 shadow-[0_2px_8px_rgba(239,68,68,0.02)]' : (isAssignRouteMode ? 'cursor-pointer hover:border-sky-300 shadow-[0_2px_8px_rgba(14,165,233,0.02)]' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_8px_20px_rgba(31,38,135,0.06)]')"
+          :class="isDeleteMode ? 'cursor-pointer hover:border-red-300 shadow-[0_2px_8px_color-mix(in_srgb,var(--color-red-500)_2%,transparent)]' : (isAssignRouteMode ? 'cursor-pointer hover:border-sky-300 shadow-[0_2px_8px_color-mix(in_srgb,var(--color-sky-500)_2%,transparent)]' : 'cursor-pointer hover:-translate-y-1 hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-glass-ink)_6%,transparent)]')"
       >
         <div class="w-12 h-12 rounded-full bg-slate-50 text-slate-600 flex flex-shrink-0 items-center justify-center font-bold text-sm border border-slate-100 group-hover:bg-sky-50 group-hover:text-sky-600 transition-colors">
           #{{ vehicle.boardNumber }}
@@ -547,7 +547,7 @@ const saveEditedVehicle = () => {
               <SvgIcon name="bolt" class="w-2.5 h-2.5 text-emerald-500" />
               АКБ
             </span>
-            <div v-if="vehicle.isActive" class="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_4px_#22c55e]" :title="'На рейсі: ' + vehicle.currentRoute"></div>
+            <div v-if="vehicle.isActive" class="w-2 h-2 bg-green-500 rounded-full shadow-[0_0_4px_var(--color-green-500)]" :title="'На рейсі: ' + vehicle.currentRoute"></div>
           </h3>
           <div class="flex items-center gap-3 text-sm mt-0.5">
              <span class="text-gray-500 flex items-center gap-1">
@@ -653,7 +653,7 @@ const saveEditedVehicle = () => {
                 v-model="inputRouteName" 
                 type="text" 
                 placeholder="Наприклад: Рейс 14"
-                class="w-full bg-[#F8FAFC] border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
+                class="w-full bg-slate-50 border border-gray-200 text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
                 required
             >
           </div>
@@ -668,7 +668,7 @@ const saveEditedVehicle = () => {
             <button 
                 @click="saveRouteAssignment" 
                 :disabled="!inputRouteName.trim()"
-                class="px-8 py-3 rounded-2xl text-white bg-sky-600 hover:bg-sky-700 font-medium shadow-[0_8px_16px_rgba(14,165,233,0.2)] hover:shadow-[0_8px_20px_rgba(14,165,233,0.3)] hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-[0_8px_16px_rgba(14,165,233,0.2)]"
+                class="px-8 py-3 rounded-2xl text-white bg-sky-600 hover:bg-sky-700 font-medium shadow-[0_8px_16px_color-mix(in_srgb,var(--color-sky-500)_20%,transparent)] hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-sky-500)_30%,transparent)] hover:-translate-y-0.5 transition-all text-sm disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-[0_8px_16px_color-mix(in_srgb,var(--color-sky-500)_20%,transparent)]"
             >
               Призначити
             </button>
@@ -743,7 +743,7 @@ const saveEditedVehicle = () => {
                   v-model="addBoardNumber"
                   type="text"
                   placeholder="Введіть унікальний номер, наприклад: 204"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
                   :class="addValidationErrors.boardNumber ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                   required
               >
@@ -756,7 +756,7 @@ const saveEditedVehicle = () => {
                   v-model="addModel"
                   type="text"
                   placeholder="Наприклад: Bogdan T701"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
                   :class="addValidationErrors.model ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                   required
               >
@@ -872,7 +872,7 @@ const saveEditedVehicle = () => {
               <input
                   v-model="editBoardNumber"
                   type="text"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
                   :class="editValidationErrors.boardNumber ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                   required
               >
@@ -884,7 +884,7 @@ const saveEditedVehicle = () => {
               <input
                   v-model="editModel"
                   type="text"
-                  class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
+                  class="w-full bg-slate-50 border text-gray-800 text-sm rounded-2xl px-4 py-3 outline-none focus:bg-white focus:border-sky-400 focus:ring-4 focus:ring-sky-50 transition-all"
                   :class="editValidationErrors.model ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-200'"
                   required
               >
@@ -956,7 +956,7 @@ const saveEditedVehicle = () => {
               </button>
               <button
                   type="submit"
-                  class="px-8 py-3 rounded-2xl text-white bg-sky-600 hover:bg-sky-700 font-medium shadow-[0_8px_16px_rgba(14,165,233,0.2)] hover:shadow-[0_8px_20px_rgba(14,165,233,0.3)] hover:-translate-y-0.5 transition-all text-sm"
+                  class="px-8 py-3 rounded-2xl text-white bg-sky-600 hover:bg-sky-700 font-medium shadow-[0_8px_16px_color-mix(in_srgb,var(--color-sky-500)_20%,transparent)] hover:shadow-[0_8px_20px_color-mix(in_srgb,var(--color-sky-500)_30%,transparent)] hover:-translate-y-0.5 transition-all text-sm"
               >
                 Зберегти
               </button>

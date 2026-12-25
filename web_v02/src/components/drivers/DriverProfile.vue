@@ -130,17 +130,17 @@ const saveEditing = () => {
       <!-- Ліва колонка (Профіль) -->
       <div class="flex flex-col items-center justify-center w-full md:w-1/3 md:border-r border-gray-50 md:pr-8 py-4">
         <div class="relative mb-4">
-          <div class="w-[120px] h-[120px] rounded-full bg-[#EBF4FF] text-[#2563EB] flex items-center justify-center font-bold text-4xl shadow-inner border-[6px] border-white ring-1 ring-gray-100">
+          <div class="w-[120px] h-[120px] rounded-full bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-4xl shadow-inner border-[6px] border-white ring-1 ring-gray-100">
             {{ driver.name.charAt(0) }}{{ driver.surname.charAt(0) }}
           </div>
-          <div v-if="driver.isActive" class="absolute bottom-2 right-1 w-6 h-6 bg-[#10B981] border-[4px] border-white rounded-full shadow-sm"></div>
+          <div v-if="driver.isActive" class="absolute bottom-2 right-1 w-6 h-6 bg-emerald-500 border-[4px] border-white rounded-full shadow-sm"></div>
         </div>
 
-        <h2 class="text-2xl font-semibold text-[#1F2937] text-center mb-3">{{ driver.name }} {{ driver.surname }}</h2>
+        <h2 class="text-2xl font-semibold text-gray-800 text-center mb-3">{{ driver.name }} {{ driver.surname }}</h2>
 
         <div class="flex flex-col items-center gap-2">
-          <span class="text-[#2563EB] text-sm bg-[#EBF4FF] px-4 py-1.5 rounded-full font-medium">Водій депо</span>
-          <span v-if="driver.isActive" class="text-[#10B981] text-xs bg-[#ECFDF5] px-4 py-1.5 rounded-full font-medium border border-[#D1FAE5] text-center">
+          <span class="text-blue-600 text-sm bg-blue-50 px-4 py-1.5 rounded-full font-medium">Водій депо</span>
+          <span v-if="driver.isActive" class="text-emerald-500 text-xs bg-emerald-50 px-4 py-1.5 rounded-full font-medium border border-emerald-100 text-center">
             На рейсі: {{ driver.currentRoute }}
           </span>
         </div>
@@ -150,45 +150,45 @@ const saveEditing = () => {
       <transition name="fade-slide" mode="out-in">
         <div v-if="!isEditing" key="details" class="flex flex-col justify-center w-full md:w-2/3 space-y-4">
 
-        <div class="flex justify-between items-center p-3.5 bg-[#F8FAFC] rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
           <div class="flex items-center gap-4">
             <div class="w-11 h-11 bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-center text-gray-400">
               <SvgIcon name="driver-id" class="w-5 h-5" />
             </div>
-            <span class="text-[#4B5563] font-medium">ID Водія</span>
+            <span class="text-gray-600 font-medium">ID Водія</span>
           </div>
-          <span class="text-[#111827] font-semibold pr-2">{{ driver.id }}</span>
+          <span class="text-gray-900 font-semibold pr-2">{{ driver.id }}</span>
         </div>
 
-        <div class="flex justify-between items-center p-3.5 bg-[#F8FAFC] rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
           <div class="flex items-center gap-4">
             <div class="w-11 h-11 bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-center text-gray-400">
               <SvgIcon name="phone" class="w-6 h-6 text-gray-400" />
             </div>
-            <span class="text-[#4B5563] font-medium">Телефон</span>
+            <span class="text-gray-600 font-medium">Телефон</span>
           </div>
-          <a :href="'tel:' + driver.phone" class="text-[#2563EB] font-medium pr-2">{{ driver.phone }}</a>
+          <a :href="'tel:' + driver.phone" class="text-blue-600 font-medium pr-2">{{ driver.phone }}</a>
         </div>
 
-        <div class="flex justify-between items-center p-3.5 bg-[#F8FAFC] rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
           <div class="flex items-center gap-4">
             <div class="w-11 h-11 bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-center text-gray-400">
               <SvgIcon name="email" class="w-5 h-5" />
             </div>
-            <span class="text-[#4B5563] font-medium">Email</span>
+            <span class="text-gray-600 font-medium">Email</span>
           </div>
-          <a :href="'mailto:' + driver.email" class="text-[#2563EB] font-medium pr-2">{{ driver.email }}</a>
+          <a :href="'mailto:' + driver.email" class="text-blue-600 font-medium pr-2">{{ driver.email }}</a>
         </div>
 
-        <div class="flex justify-between items-center p-3.5 bg-[#F8FAFC] rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
+        <div class="flex justify-between items-center p-3.5 bg-slate-50 rounded-2xl border border-transparent hover:border-gray-100 transition-colors">
           <div class="flex items-center gap-4">
             <div class="w-11 h-11 bg-white rounded-xl shadow-sm border border-gray-100 flex items-center justify-center text-gray-400">
               <SvgIcon name="clock" class="w-5 h-5" />
             </div>
-            <span class="text-[#4B5563] font-medium">Відпрацьовано годин за місяць</span>
+            <span class="text-gray-600 font-medium">Відпрацьовано годин за місяць</span>
           </div>
-          <span class="text-[#111827] font-semibold flex items-center gap-1 pr-2">
-            {{ driver.working_hours }} <span class="text-xs font-normal text-[#6B7280] mt-0.5">год.</span>
+          <span class="text-gray-900 font-semibold flex items-center gap-1 pr-2">
+            {{ driver.working_hours }} <span class="text-xs font-normal text-gray-500 mt-0.5">год.</span>
           </span>
         </div>
 
@@ -204,7 +204,7 @@ const saveEditing = () => {
             <input
                 v-model="editName"
                 type="text"
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                 :class="validationErrors.name ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-100'"
                 required
             >
@@ -216,7 +216,7 @@ const saveEditing = () => {
             <input
                 v-model="editSurname"
                 type="text"
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                 :class="validationErrors.surname ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-100'"
                 required
             >
@@ -229,7 +229,7 @@ const saveEditing = () => {
           <input
               v-model="editPhone"
               type="tel"
-              class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+              class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
               :class="validationErrors.phone ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-100'"
               required
           >
@@ -241,7 +241,7 @@ const saveEditing = () => {
           <input
               v-model="editEmail"
               type="email"
-              class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+              class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
               :class="validationErrors.email ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-100'"
           >
           <p v-if="validationErrors.email" class="text-[11px] text-red-500 pl-1">{{ validationErrors.email }}</p>
@@ -254,7 +254,7 @@ const saveEditing = () => {
                 v-model="editWorkingHours"
                 type="number"
                 min="0"
-                class="w-full bg-[#F8FAFC] border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
+                class="w-full bg-slate-50 border text-gray-800 text-sm rounded-xl px-4 py-2.5 outline-none focus:bg-white focus:border-blue-400 focus:ring-4 focus:ring-blue-50 transition-all"
                 :class="validationErrors.working_hours ? 'border-red-400 focus:border-red-400 focus:ring-red-50' : 'border-gray-100'"
                 required
             >

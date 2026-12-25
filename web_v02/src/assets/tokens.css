@@ -40,8 +40,20 @@
   --color-slate-ink:        #526078;
   --color-table-bg:         #FAFBFD;
 
+  /* Конструктор маршрутів */
+  --color-editor-canvas:    #EDF0F7;   /* фон полотна в режимі редагування */
+  --color-chip-bg:          #F1F3F5;   /* чип у таблиці маршруту */
+  --color-map-page-bg:      #F4F7F9;   /* підкладка сторінки зупинки з картою */
+  --color-action-view:        #BFCBFF; /* пастельні кнопки картки маршруту */
+  --color-action-view-hover:  #AEBDFF;
+  --color-action-edit:        #FDE067;
+  --color-action-edit-hover:  #FCD642;
+  --color-action-delete:      #F46A6A;
+  --color-action-delete-hover:#EF5353;
+
   /* «Скло» навігації та плаваючих панелей */
   --color-glass-border:     rgb(222 222 227);
+  --color-glass-ink:        rgb(31 38 135);        /* база тіні скла */
   --color-glass-shadow:     rgb(31 38 135 / 0.04);
   --color-glass-highlight:  rgb(255 255 255 / 0.6);
 
@@ -50,8 +62,6 @@
   --shadow-glass:     0 8px 8px var(--color-glass-shadow), inset 0 1px 1px var(--color-glass-highlight);
   --shadow-glass-lg:  0 12px 24px var(--color-glass-shadow), inset 0 1px 1px rgb(255 255 255 / 0.4);
 
-  /* Брендовий синій маршруту за замовчуванням */
-  --color-route-default:    #1D43EF;
 
 
   /* ------------------------------------------------------------------------
@@ -159,17 +169,14 @@
 
 
   /* ------------------------------------------------------------------------
-     4. КОЛЬОРИ МАРШРУТІВ — це ДАНІ, а не тема (обирає користувач у майстрі).
-        У темній темі НЕ змінюються.
+     4. КОЛЬОРИ МАРШРУТІВ — дані (обирає користувач, зберігаються в БД),
+        тому живуть у src/theme/routeColors.js, а не тут.
      ------------------------------------------------------------------------ */
-  --color-route-1: #1D43EF;  /* Royal Blue */
-  --color-route-2: #10B981;  /* Emerald */
-  --color-route-3: #8B5CF6;  /* Purple */
-  --color-route-4: #EF4444;  /* Red */
-  --color-route-5: #F59E0B;  /* Amber */
-  --color-route-6: #06B6D4;  /* Cyan */
-  --color-route-7: #EC4899;  /* Pink */
-  --color-route-8: #374151;  /* Dark Charcoal */
+
+  /* Валідація схеми маршруту (конструктор) */
+  --color-issue-error:      var(--color-red-500);     /* блокуюча помилка */
+  --color-issue-warning:    var(--color-amber-500);   /* попередження */
+  --color-issue-notice:     var(--color-violet-500);  /* дублікат / конфлікт, не блокує */
 }
 
 
@@ -208,4 +215,25 @@
   --color-accent-border: var(--color-amber-300);
   --color-accent-strong: var(--color-amber-400);
   --color-accent-text:   var(--color-amber-700);
+}
+
+
+/* --------------------------------------------------------------------------
+   Друк (PDF через html2canvas у SymbolsView).
+   html2canvas 1.4 не розуміє oklch (палітра Tailwind 4), тому значення тут —
+   звичайний hex, а сам шаблон друку посилається на ці змінні.
+   Поза @theme, щоб змінні були в збірці завжди (класи з них не потрібні).
+   -------------------------------------------------------------------------- */
+:root {
+  --color-print-bg:             #ffffff;
+  --color-print-text:           #0f172a;
+  --color-print-text-strong:    #1e293b;
+  --color-print-text-body:      #334155;
+  --color-print-text-secondary: #475569;
+  --color-print-text-muted:     #64748b;
+  --color-print-text-faint:     #94a3b8;
+  --color-print-border:         #cbd5e1;
+  --color-print-border-subtle:  #e2e8f0;
+  --color-print-header-bg:      #f1f5f9;
+  --color-print-cell-bg:        #f8fafc;
 }

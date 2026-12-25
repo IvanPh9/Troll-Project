@@ -1,3 +1,4 @@
+import { DEFAULT_ROUTE_COLOR } from '@/theme/routeColors'
 import { getNodeBranchEntries, migrateToGraph, traverseGraph } from '../../modules/route-constructor/utils/graphModel.js'
 import { analyzeRouteChains } from '../../modules/route-constructor/utils/routeChains.js'
 
@@ -396,7 +397,7 @@ export function routeToJson(routeItem, stopsCatalog = []) {
     name: routeItem.name || '',
     transportType: routeItem.transportType || 'trolleybus',
     status: routeItem.status || 'Активний',
-    color: routeItem.color || '#1D43EF',
+    color: routeItem.color || DEFAULT_ROUTE_COLOR,
     timeStart: Number(routeItem.timeStart ?? 360),
     timeEnd: Number(routeItem.timeEnd ?? 640),
     controlPoints,
@@ -890,7 +891,7 @@ export function routeFromJson(dto) {
     name: dto.name || `Маршрут ${routeNumber}`,
     status: dto.status || 'Активний',
     pointsCount,
-    color: dto.color || '#1D43EF',
+    color: dto.color || DEFAULT_ROUTE_COLOR,
     length: `${baseLength} хв`,
     timeStart: Number(dto.timeStart ?? 360),
     timeEnd: Number(dto.timeEnd ?? 640),

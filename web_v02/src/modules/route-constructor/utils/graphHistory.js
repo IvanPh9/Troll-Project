@@ -1,5 +1,16 @@
 import { ref, computed } from 'vue';
 
+// Кольори для console.log (%c). DevTools не розуміє CSS-змінні сторінки,
+// тому це єдине місце з hex поза tokens.css — лише для налагодження, не для UI.
+const LOG_COLORS = {
+  BLUE: '#3b82f6',
+  GREEN: '#10b981',
+  GREY: '#9ca3af',
+  AMBER: '#f59e0b',
+  RED: '#ef4444'
+}
+
+
 const MAX_HISTORY = 100;
 const MAX_LOGS = 100;
 
@@ -82,9 +93,9 @@ export function useGraphHistory(routeGraph, options = {}) {
       // Console logging
       console.groupCollapsed(
         `%c[Graph Action] %c${actionName} %c(${logEntry.time})`,
-        'color: #3b82f6; font-weight: bold;',
-        'color: #10b981; font-weight: bold;',
-        'color: #9ca3af; font-weight: normal;'
+        `color: ${LOG_COLORS.BLUE}; font-weight: bold;`,
+        `color: ${LOG_COLORS.GREEN}; font-weight: bold;`,
+        `color: ${LOG_COLORS.GREY}; font-weight: normal;`
       );
       if (details) {
         console.log('Details:', details);
@@ -99,7 +110,7 @@ export function useGraphHistory(routeGraph, options = {}) {
 
   function undo() {
     if (undoStack.value.length === 0) {
-      console.log('%c[Undo] Стек порожній, немає дій для скасування', 'color: #9ca3af; font-style: italic;');
+      console.log('%c[Undo] Стек порожній, немає дій для скасування', `color: ${LOG_COLORS.GREY}; font-style: italic;`);
       return false;
     }
 
@@ -134,9 +145,9 @@ export function useGraphHistory(routeGraph, options = {}) {
 
       console.groupCollapsed(
         `%c[Undo (Ctrl+Z)] %c${entry.action} %c(${logEntry.time})`,
-        'color: #f59e0b; font-weight: bold;',
-        'color: #ef4444; font-weight: bold;',
-        'color: #9ca3af; font-weight: normal;'
+        `color: ${LOG_COLORS.AMBER}; font-weight: bold;`,
+        `color: ${LOG_COLORS.RED}; font-weight: bold;`,
+        `color: ${LOG_COLORS.GREY}; font-weight: normal;`
       );
       console.log('Restored Snapshot:', entry.snapshot);
       console.log('Remaining Undo Stack:', undoStack.value.length);
@@ -152,7 +163,7 @@ export function useGraphHistory(routeGraph, options = {}) {
 
   function redo() {
     if (redoStack.value.length === 0) {
-      console.log('%c[Redo] Стек порожній, немає дій для повторення', 'color: #9ca3af; font-style: italic;');
+      console.log('%c[Redo] Стек порожній, немає дій для повторення', `color: ${LOG_COLORS.GREY}; font-style: italic;`);
       return false;
     }
 
@@ -187,9 +198,9 @@ export function useGraphHistory(routeGraph, options = {}) {
 
       console.groupCollapsed(
         `%c[Redo (Ctrl+Y)] %c${entry.action} %c(${logEntry.time})`,
-        'color: #10b981; font-weight: bold;',
-        'color: #3b82f6; font-weight: bold;',
-        'color: #9ca3af; font-weight: normal;'
+        `color: ${LOG_COLORS.GREEN}; font-weight: bold;`,
+        `color: ${LOG_COLORS.BLUE}; font-weight: bold;`,
+        `color: ${LOG_COLORS.GREY}; font-weight: normal;`
       );
       console.log('Restored Snapshot:', entry.snapshot);
       console.log('Undo Stack Size:', undoStack.value.length);
@@ -207,7 +218,7 @@ export function useGraphHistory(routeGraph, options = {}) {
     undoStack.value = [];
     redoStack.value = [];
     actionLogs.value = [];
-    console.log('%c[GraphHistory] Історію та логи очищено', 'color: #9ca3af;');
+    console.log('%c[GraphHistory] Історію та логи очищено', `color: ${LOG_COLORS.GREY};`);
   }
 
   const canUndo = computed(() => undoStack.value.length > 0);
