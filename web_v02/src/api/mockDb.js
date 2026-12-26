@@ -7,8 +7,7 @@
 /** Сирі демо-паролі — лише для швидкого заповнення форми входу; у «БД» зберігається SHA-256. */
 export const MOCK_DEMO_PASSWORDS = {
   admin: 'admin123',
-  dispatcher: 'disp123',
-  driver: 'driver123'
+  dispatcher: 'disp123'
 }
 
 export const MOCK_USERS = [
@@ -31,16 +30,6 @@ export const MOCK_USERS = [
     name: 'Диспетчер Мартиненко',
     role: 'dispatcher',
     email: 'disp@sumy-eat.gov.ua'
-  },
-  {
-    id: 3,
-    login: 'driver',
-    password: '494d022492052a06f8f81949639a1d148c1051fa3d4e4688fbd96efe649cd382', // driver123
-    firstName: 'Іван',
-    lastName: 'Пищик',
-    name: 'Водій Пищик Іван',
-    role: 'driver',
-    email: 'driver@sumy-eat.gov.ua'
   }
 ]
 

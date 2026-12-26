@@ -37,8 +37,7 @@ onBeforeUnmount(() => {
 
 const roleLabels: Record<string, string> = {
   admin: 'Адміністратор',
-  dispatcher: 'Диспетчер',
-  driver: 'Водій'
+  dispatcher: 'Диспетчер'
 }
 
 const userInitial = computed(() =>

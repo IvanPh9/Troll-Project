@@ -17,20 +17,17 @@ export const PERMISSIONS = Object.freeze({
 
 export const ROLES = Object.freeze({
   ADMIN: 'admin',
-  DISPATCHER: 'dispatcher',
-  DRIVER: 'driver'
+  DISPATCHER: 'dispatcher'
 })
 
 export const ROLE_LABELS = Object.freeze({
   [ROLES.ADMIN]: 'Адміністратор',
-  [ROLES.DISPATCHER]: 'Диспетчер',
-  [ROLES.DRIVER]: 'Водій'
+  [ROLES.DISPATCHER]: 'Диспетчер'
 })
 
 export const ROLE_PERMISSIONS = Object.freeze({
   [ROLES.ADMIN]: [PERMISSIONS.USERS_MANAGE, PERMISSIONS.WORK_MODES_MANAGE],
-  [ROLES.DISPATCHER]: [],
-  [ROLES.DRIVER]: []
+  [ROLES.DISPATCHER]: []
 })
 
 export function hasPermission(role, permission) {
