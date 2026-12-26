@@ -8,9 +8,11 @@ import {
   usersListFromJson
 } from './adapters/userAdapter.js'
 import { PERMISSIONS, ROLES, hasPermission } from '../auth/permissions.js'
-import { isReservedLogin, validateLoginFormat, validatePasswordStrength } from '../models/user.js'
+import { isReservedLogin, validateLoginFormat } from '../models/user.js'
+import { PASSWORD_HASH_PATTERN, hashPasswordIfPresent } from '../auth/passwordHash.js'
 
-const usersMock = createMockCollection('rest_mock_users_v1', MOCK_USERS, 'id')
+// v2: паролі в заглушці зберігаються як SHA-256 (v1 містив сирі паролі)
+const usersMock = createMockCollection('rest_mock_users_v2', MOCK_USERS, 'id')
 
 function httpError(status, message) {
   const err = new Error(message)
@@ -46,20 +48,20 @@ function assertValidCredentials({ login, password }, { originalLogin = null } = 
     const loginError = validateLoginFormat(login)
     if (loginError) throw httpError(400, loginError)
   }
-  if (password !== undefined) {
-    const passwordError = validatePasswordStrength(password, login)
-    if (passwordError) throw httpError(400, passwordError)
+  // Сервер отримує лише SHA-256 пароля: перевірити силу вже неможливо, лише формат хешу
+  if (password !== undefined && !PASSWORD_HASH_PATTERN.test(password)) {
+    throw httpError(400, 'Пароль має надходити як SHA-256 (64 hex-символи)')
   }
 }
 
 /**
  * Пошук облікового запису для входу (використовується заглушкою /auth/login).
- * Повертає публічний запис без пароля або null.
+ * `passwordHash` — SHA-256 пароля, як його надсилає клієнт. Повертає публічний запис без пароля або null.
  */
-export function findMockUserByCredentials(login, password) {
+export function findMockUserByCredentials(login, passwordHash) {
   const cleanLogin = String(login || '').trim().toLowerCase()
   const user = usersMock.list().find(
-    u => String(u.login).toLowerCase() === cleanLogin && u.password === password
+    u => String(u.login).toLowerCase() === cleanLogin && u.password === passwordHash
   )
   return user ? userToPublicJson(user) : null
 }
@@ -85,7 +87,7 @@ export async function fetchUsersApi() {
 
 /** Створює обліковий запис. Роль призначається сервером — поки що завжди «диспетчер». */
 export async function createUserApi(userObj) {
-  const payload = userCreateToJson(userObj)
+  const payload = userCreateToJson({ ...userObj, password: await hashPasswordIfPresent(userObj?.password) })
   const res = await httpClient.post('/users', payload, {
     mockHandler: () => {
       assertMockPermission(PERMISSIONS.USERS_MANAGE)
@@ -102,9 +104,13 @@ export async function createUserApi(userObj) {
  * Оновлює обліковий запис (будь-який, зокрема власний запис адміністратора).
  * Роль не змінюється. Порожній пароль — пароль лишається попереднім.
  * Зміна власного логіна чи пароля вимагає поточний пароль (`currentPassword`).
+ * Обидва паролі відправляються як SHA-256; порожні не хешуються і не потрапляють у запит.
  */
 export async function updateUserApi(userId, userObj, { currentPassword = '' } = {}) {
-  const payload = userUpdateToJson(userObj, { currentPassword })
+  const payload = userUpdateToJson(
+    { ...userObj, password: await hashPasswordIfPresent(userObj?.password) },
+    { currentPassword: await hashPasswordIfPresent(currentPassword) }
+  )
   const res = await httpClient.put(`/users/${userId}`, payload, {
     mockHandler: () => {
       const me = assertMockPermission(PERMISSIONS.USERS_MANAGE)

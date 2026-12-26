@@ -3,7 +3,7 @@ import SvgIcon from '@/components/ui/SvgIcon.vue'
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { MOCK_USERS } from '@/api/mockDb'
+import { MOCK_DEMO_PASSWORDS } from '@/api/mockDb'
 
 const router = useRouter()
 const route = useRoute()
@@ -17,7 +17,7 @@ const localError = ref('')
 // Швидке заповнення тестовими обліковими записами
 const fillCredentials = (mockUser) => {
   loginInput.value = mockUser.login
-  passwordInput.value = mockUser.password
+  passwordInput.value = MOCK_DEMO_PASSWORDS[mockUser.login] ?? ''
   localError.value = ''
 }
 

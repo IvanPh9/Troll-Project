@@ -3,13 +3,14 @@
  * 
  * Згідно з вимогами:
  * - Робимо функції запитів на бекенд (без реального fetch/axios реквесту)
- * - Віддаємо { login, password }
+ * - Віддаємо { login, password }, де password — SHA-256 (64 hex), сирий пароль не відправляється
  * - Приймаємо JWT-токен або викидаємо помилку (наприклад, 401 Unauthorized)
  */
 
 import { generateMockJwt, decodeMockJwt } from './mockDb.js'
 import { httpClient } from './httpClient.js'
 import { findMockUserByCredentials, findMockUserById } from './usersApi.js'
+import { hashPassword } from '../auth/passwordHash.js'
 
 /**
  * Запит на авторизацію (Login)
@@ -19,20 +20,22 @@ import { findMockUserByCredentials, findMockUserById } from './usersApi.js'
  * @returns {Promise<{ success: boolean, token: string, user: Object }>}
  */
 export async function loginApi({ login, password }) {
-  // Логуємо виклик через HTTP-клієнт (пароль маскується в лозі заглушки)
-  await httpClient.post('/auth/login', { login, password })
-
-  // Невелика штучна затримка для реалістичності роботи інтерфейсу (імітація мережі)
-  await new Promise(resolve => setTimeout(resolve, 300))
-
   if (!login || !password) {
     const error = new Error('Будь ласка, введіть логін та пароль')
     error.status = 400
     throw error
   }
 
+  const passwordHash = await hashPassword(password)
+
+  // Логуємо виклик через HTTP-клієнт (хеш пароля маскується в лозі заглушки)
+  await httpClient.post('/auth/login', { login, password: passwordHash })
+
+  // Невелика штучна затримка для реалістичності роботи інтерфейсу (імітація мережі)
+  await new Promise(resolve => setTimeout(resolve, 300))
+
   // Облікові записи беруться з колекції користувачів (включно зі створеними адміністратором)
-  const user = findMockUserByCredentials(login, password)
+  const user = findMockUserByCredentials(login, passwordHash)
 
   if (!user) {
     const error = new Error('Невірний логін або пароль')

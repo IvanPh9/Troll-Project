@@ -24,10 +24,15 @@ function setStorage(key, value) {
   }
 }
 
-// Не виводимо паролі у консоль під час логування запитів заглушки
+// Не виводимо паролі (навіть хешовані) у консоль під час логування запитів заглушки
+const SECRET_FIELDS = ['password', 'currentPassword']
+
 function maskSecrets(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return body
-  return 'password' in body ? { ...body, password: '***' } : body
+  if (!SECRET_FIELDS.some(field => field in body)) return body
+  const masked = { ...body }
+  SECRET_FIELDS.forEach(field => { if (field in masked) masked[field] = '***' })
+  return masked
 }
 
 class RestHttpClient {
