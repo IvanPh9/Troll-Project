@@ -44,9 +44,9 @@ services:
 
   frontend:
     build:
-      context: ${FRONTEND_DIR:-./web_v01}
+      context: ${FRONTEND_DIR:-./web_v02}
       args:
-        VITE_API_URL: ${VITE_API_URL:-}
+        VITE_API_URL: ${VITE_API_URL-/api}
     container_name: troll_frontend
     restart: unless-stopped
     depends_on:
