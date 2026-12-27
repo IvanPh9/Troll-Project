@@ -3978,10 +3978,12 @@ const hierarchicalBranches = computed(() => {
 </script>
 
 <template>
-  <!-- data-section="editor": у конструктора свій синій акцент (tokens.css) -->
   <div data-section="editor" class="fixed inset-0 z-50 flex overflow-hidden"
        :class="isViewMode ? 'bg-surface' : 'bg-editor-canvas'"
        style="font-family:'Inter',sans-serif;">
+    <!-- data-section="editor": у конструктора свій синій акцент (tokens.css).
+         Коментарі — лише всередині кореневого <div>: коментар перед ним у dev-режимі робить
+         корінь фрагментом, і <transition mode="out-in"> в InfoView лишає білий екран. -->
 
     <!-- ════════════════════════════════════════
          CANVAS AREA
