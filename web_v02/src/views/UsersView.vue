@@ -99,6 +99,10 @@ const submitForm = async () => {
   if (!errors.login && usersStore.users.some(u => u.login.toLowerCase() === loginKey && u.id !== target?.id)) {
     errors.login = 'Користувач з таким логіном уже існує'
   }
+  const emailKey = candidate.email.trim().toLowerCase()
+  if (!errors.email && usersStore.users.some(u => (u.email || '').toLowerCase() === emailKey && u.id !== target?.id)) {
+    errors.email = 'Користувач з таким email уже існує'
+  }
   if (needsCurrentPassword.value && !form.value.currentPassword) {
     errors.currentPassword = 'Введіть поточний пароль для підтвердження'
   }
@@ -119,17 +123,7 @@ const submitForm = async () => {
     }
     closeForm()
   } catch (err: any) {
-    const msg = String(err?.message || '')
-    if (err?.status === 409 || (err?.status === 403 && msg.includes('Логін'))) {
-      fieldErrors.value = { ...fieldErrors.value, login: msg }
-    } else if (err?.status === 400) {
-      const field = msg.includes('Пароль') ? 'password' : 'login'
-      fieldErrors.value = { ...fieldErrors.value, [field]: msg }
-    } else if (err?.status === 403 && needsCurrentPassword.value) {
-      fieldErrors.value = { ...fieldErrors.value, currentPassword: err.message }
-    } else {
-      formError.value = err?.message || 'Не вдалося зберегти користувача'
-    }
+    handleSaveError(err)
   } finally {
     isSubmitting.value = false
   }
@@ -160,6 +154,43 @@ const inputClass = (field: string, extra = '') => [
   extra
 ]
 
+/**
+ * Розбір помилки збереження за HTTP-статусом. Бекенд не повертає тексту помилки,
+ * тому поле визначаємо за статусом і контекстом; конкретний текст заглушки — за змістом.
+ */
+const handleSaveError = (err: any) => {
+  const status = err?.status
+  const msg = String(err?.message || 'Не вдалося зберегти користувача')
+  const setField = (field: string, text = msg) => { fieldErrors.value = { ...fieldErrors.value, [field]: text } }
+
+  if (status === 403 && needsCurrentPassword.value && !msg.includes('Логін')) {
+    // Невірний або відсутній поточний пароль — НЕ розлогінюємо
+    setField('currentPassword')
+  } else if (status === 403 && msg.includes('Логін')) {
+    setField('login')
+  } else if (status === 409) {
+    if (/email/i.test(msg) && !/логін/i.test(msg)) setField('email')
+    else if (/логін/i.test(msg) && !/email/i.test(msg)) setField('login')
+    else {
+      // Сервер не уточнює, що саме зайняте — підсвічуємо обидва поля
+      formError.value = msg
+      setField('login', 'Можливо, цей логін уже зайнятий')
+      setField('email', 'Можливо, цей email уже зайнятий')
+    }
+  } else if (status === 400 && !err?.isGeneric) {
+    // Заглушка повідомляє, яке саме поле невалідне
+    setField(msg.includes('Пароль') ? 'password' : /email/i.test(msg) ? 'email' : 'login')
+  } else if (status === 404) {
+    // Запис уже видалено — закриваємо форму й перечитуємо список
+    closeForm()
+    listError.value = msg
+    usersStore.fetchUsers().catch(() => {})
+  } else {
+    // 400 без деталей, 403 «Недостатньо прав», 500 / мережа
+    formError.value = msg
+  }
+}
+
 // Видалення з підтвердженням прямо в рядку
 const pendingDeleteId = ref<number | null>(null)
 const deletingId = ref<number | null>(null)
@@ -174,6 +205,8 @@ const deleteUser = async (u: User) => {
     if (editingUser.value?.id === u.id) closeForm()
   } catch (err: any) {
     listError.value = err?.message || 'Не вдалося видалити користувача'
+    // Запис уже зник на сервері — оновлюємо список
+    if (err?.status === 404) usersStore.fetchUsers().catch(() => {})
   } finally {
     deletingId.value = null
     pendingDeleteId.value = null
@@ -271,8 +304,8 @@ onMounted(() => {
           </label>
 
           <label class="flex flex-col gap-1.5">
-            <span class="text-xs font-semibold text-text-secondary">Email</span>
-            <input v-model="form.email" type="email" autocomplete="off" placeholder="необов'язково" :class="inputClass('email')" />
+            <span class="text-xs font-semibold text-text-secondary">Email *</span>
+            <input v-model="form.email" type="email" autocomplete="off" placeholder="напр. kovalenko@sumy-eat.gov.ua" :class="inputClass('email')" />
             <span v-if="fieldErrors.email" class="text-xs text-danger">{{ fieldErrors.email }}</span>
           </label>
 

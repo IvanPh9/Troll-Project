@@ -1,11 +1,14 @@
 import { defineStore, acceptHMRUpdate } from 'pinia'
 import { ref, computed } from 'vue'
 import { loginApi, logoutApi, verifyTokenApi } from '@/api/authApi'
+import { backendClient, tokenStorage } from '@/api/httpClient'
+import { userToPublicJson } from '@/api/adapters/userAdapter'
 import { hasPermission, ROLE_LABELS } from '@/auth/permissions'
 
 export const useAuthStore = defineStore('auth', () => {
   // 1. Стан (State)
-  const token = ref(typeof localStorage !== 'undefined' ? localStorage.getItem('auth_token') : null)
+  // Пара токенів зберігається в tokenStorage (localStorage); тут — реактивна копія accessToken
+  const token = ref(tokenStorage.getToken())
   
   let initialUser = null
   try {
@@ -44,14 +47,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const response = await loginApi(credentials)
 
-      // Зберігаємо JWT-токен та дані користувача
-      token.value = response.token
-      user.value = response.user
-
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('auth_token', response.token)
-        localStorage.setItem('auth_user', JSON.stringify(response.user))
-      }
+      // Зберігаємо пару токенів (accessToken + одноразовий refreshToken) та дані користувача
+      tokenStorage.save(response)
+      setSession(response.token, response.user)
 
       return response
     } catch (err) {
@@ -73,27 +71,43 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  /**
-   * Вихід з системи (Logout)
-   */
-  async function logout() {
-    try {
-      await logoutApi()
-    } catch (e) {
-      // Ігноруємо помилки мережі при виході
-    } finally {
-      token.value = null
-      user.value = null
-      errorMessage.value = null
-      if (typeof localStorage !== 'undefined') {
-        localStorage.removeItem('auth_token')
-        localStorage.removeItem('auth_user')
-      }
+  function setSession(newToken, newUser) {
+    token.value = newToken
+    user.value = newUser
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('auth_user', JSON.stringify(newUser))
+    }
+  }
+
+  /** Локальне очищення сесії (без запиту на сервер). */
+  function clearSession() {
+    tokenStorage.clear()
+    token.value = null
+    user.value = null
+    errorMessage.value = null
+    if (typeof localStorage !== 'undefined') {
+      localStorage.removeItem('auth_user')
     }
   }
 
   /**
-   * Перевірка валідності збереженого токена
+   * Вихід з системи (Logout): погашаємо refreshToken на сервері й чистимо обидва токени локально,
+   * навіть якщо сервер недоступний.
+   */
+  async function logout() {
+    const refreshToken = tokenStorage.getRefreshToken()
+    try {
+      await logoutApi(refreshToken)
+    } catch (e) {
+      // Ігноруємо помилки мережі при виході
+    } finally {
+      clearSession()
+    }
+  }
+
+  /**
+   * Перевірка збереженої сесії (`/auth/me`). Протухлий accessToken оновлюється автоматично.
+   * Сесію закриваємо лише при 401; недоступний сервер (500 / мережа) — не привід розлогінювати.
    */
   async function checkAuth() {
     if (!token.value) {
@@ -101,17 +115,21 @@ export const useAuthStore = defineStore('auth', () => {
     }
 
     try {
-      const res = await verifyTokenApi(token.value)
-      user.value = res.user
-      if (typeof localStorage !== 'undefined') {
-        localStorage.setItem('auth_user', JSON.stringify(res.user))
-      }
+      const res = await verifyTokenApi()
+      setSession(tokenStorage.getToken(), res.user)
       return true
     } catch (err) {
-      // Якщо токен недійсний чи прострочений - очищуємо сесію
-      await logout()
-      return false
+      if (err?.status === 401) {
+        clearSession()
+        return false
+      }
+      return true
     }
+  }
+
+  // Після автоматичного /auth/refresh у httpClient — оновлюємо реактивний стан
+  backendClient.onTokensRefreshed = (data) => {
+    setSession(data.token, data.user ? userToPublicJson(data.user) : user.value)
   }
 
   return {
@@ -127,6 +145,7 @@ export const useAuthStore = defineStore('auth', () => {
     login,
     logout,
     checkAuth,
+    clearSession,
     updateCurrentUser
   }
 })

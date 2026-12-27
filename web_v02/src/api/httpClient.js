@@ -1,10 +1,13 @@
 /**
  * REST HTTP-клієнт для JSON-комунікації між фронтендом і сервером.
  *
- * Режим роботи:
- * - Якщо задано `VITE_API_URL` — виконує реальні REST-запити через `fetch` з JWT у заголовку `Authorization`.
- * - Якщо бекенду немає (за замовчуванням) — працює в режимі REST-заглушки (`useMock = true`),
- *   логує запити та обмінюється JSON-даними з локальним сховищем заглушок без реальних мережевих викликів.
+ * Два екземпляри:
+ * - `backendClient` — модулі, для яких бекенд уже є (auth, users). Якщо задано `VITE_API_URL`,
+ *   виконує реальні запити через `fetch` з JWT, автоматично оновлює токен через `/auth/refresh`
+ *   і перетворює відповіді з помилкою на `Error` зі статусом і зрозумілим текстом.
+ *   Без `VITE_API_URL` працює як заглушка.
+ * - `httpClient` — модулі, для яких бекенду ще немає: завжди REST-заглушка
+ *   (логує запити й обмінюється JSON з локальним сховищем через `mockHandler`).
  */
 
 const memoryFallback = new Map()
@@ -24,8 +27,38 @@ function setStorage(key, value) {
   }
 }
 
-// Не виводимо паролі (навіть хешовані) у консоль під час логування запитів заглушки
-const SECRET_FIELDS = ['password', 'currentPassword']
+function removeStorage(key) {
+  if (typeof localStorage !== 'undefined') {
+    localStorage.removeItem(key)
+  } else {
+    memoryFallback.delete(key)
+  }
+}
+
+const API_URL = typeof import.meta !== 'undefined' && import.meta.env
+  ? import.meta.env.VITE_API_URL || ''
+  : ''
+
+/** Ключі сесії в localStorage. */
+const TOKEN_KEY = 'auth_token'
+const REFRESH_TOKEN_KEY = 'auth_refresh_token'
+
+/** Сховище пари токенів: accessToken (15 хв) та одноразовий refreshToken (7 днів). */
+export const tokenStorage = {
+  getToken: () => getStorage(TOKEN_KEY),
+  getRefreshToken: () => getStorage(REFRESH_TOKEN_KEY),
+  save({ token, refreshToken }) {
+    if (token) setStorage(TOKEN_KEY, token)
+    if (refreshToken) setStorage(REFRESH_TOKEN_KEY, refreshToken)
+  },
+  clear() {
+    removeStorage(TOKEN_KEY)
+    removeStorage(REFRESH_TOKEN_KEY)
+  }
+}
+
+// Не виводимо паролі (навіть хешовані) і refreshToken у консоль під час логування запитів заглушки
+const SECRET_FIELDS = ['password', 'currentPassword', 'refreshToken']
 
 function maskSecrets(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return body
@@ -35,40 +68,96 @@ function maskSecrets(body) {
   return masked
 }
 
+/**
+ * Типові тексти помилок за HTTP-статусом. Бекенд повертає `{ timestamp, status, error, path }`
+ * без поля `message`, тому текст для користувача визначає фронтенд.
+ */
+export const DEFAULT_ERROR_MESSAGES = Object.freeze({
+  0: 'Сервер тимчасово недоступний, спробуйте пізніше',
+  400: 'Сервер відхилив дані: перевірте правильність заповнення полів',
+  401: 'Сесія закінчилася, увійдіть знову',
+  403: 'Недостатньо прав для виконання дії',
+  404: 'Запис не знайдено',
+  409: 'Конфлікт даних: запис уже існує або дію заборонено',
+  500: 'Сервер тимчасово недоступний, спробуйте пізніше'
+})
+
+/**
+ * Помилка API. `isGeneric` — текст узято з типових (сервер не дав свого),
+ * тож модуль API може замінити його точнішим (див. `withErrorMessages`).
+ */
+export function createApiError(status, message, { isGeneric = false } = {}) {
+  const err = new Error(message || DEFAULT_ERROR_MESSAGES[status] || DEFAULT_ERROR_MESSAGES[500])
+  err.status = status
+  err.isGeneric = isGeneric || !message
+  return err
+}
+
+async function errorFromResponse(res) {
+  let serverMessage = ''
+  try {
+    const data = JSON.parse(await res.text())
+    if (data && typeof data.message === 'string') serverMessage = data.message.trim()
+  } catch {
+    // Тіло порожнє або не JSON — лишаємо типовий текст
+  }
+  const status = res.status >= 500 ? 500 : res.status
+  return createApiError(res.status, serverMessage || DEFAULT_ERROR_MESSAGES[status] || `Помилка запиту (HTTP ${res.status})`, { isGeneric: !serverMessage })
+}
+
+/**
+ * Підміняє типовий текст помилки точнішим для конкретного запиту:
+ * `withErrorMessages(err, { 401: 'Невірний логін або пароль' })`.
+ * Конкретний текст від сервера чи заглушки не перезаписується.
+ */
+export function withErrorMessages(err, messages) {
+  if (err && err.isGeneric && messages[err.status]) {
+    err.message = messages[err.status]
+  }
+  return err
+}
+
+// Запити, на яких 401 означає не «протух токен», а помилку самого запиту — без спроби refresh
+const NO_REFRESH_PATHS = ['/auth/login', '/auth/refresh', '/auth/logout']
+
 class RestHttpClient {
-  constructor() {
-    const envUrl = typeof import.meta !== 'undefined' && import.meta.env
-      ? import.meta.env.VITE_API_URL
-      : ''
-    this.baseURL = envUrl || '/api'
-    this.useMock = !envUrl
+  /** @param {{ backend: boolean }} options — `backend: true`: для модуля вже є реальний бекенд */
+  constructor({ backend }) {
+    this.baseURL = API_URL || '/api'
+    this.useMock = !(backend && API_URL)
+    /** Спільний запит на оновлення токена: одночасні 401 чекають на один `/auth/refresh`. */
+    this.refreshPromise = null
+    /** Викликається, коли сесію відновити неможливо (401 від `/auth/refresh`). */
+    this.onSessionExpired = null
+    /** Викликається після успішного оновлення токенів з даними користувача. */
+    this.onTokensRefreshed = null
   }
 
   /**
    * Отримання збереженого JWT токена
    */
   getAuthToken() {
-    return getStorage('auth_token')
+    return tokenStorage.getToken()
   }
 
   /**
    * Формування стандартних JSON-заголовків із JWT
    */
-  getHeaders(extraHeaders = {}) {
+  getHeaders(extraHeaders = {}, { auth = true } = {}) {
     const headers = {
       'Content-Type': 'application/json',
       'Accept': 'application/json',
       ...extraHeaders
     }
     const token = this.getAuthToken()
-    if (token) {
+    if (auth && token) {
       headers['Authorization'] = `Bearer ${token}`
     }
     return headers
   }
 
-  async request(method, url, { body = undefined, params = undefined, mockHandler = null } = {}) {
-    const headers = this.getHeaders()
+  async request(method, url, { body = undefined, params = undefined, mockHandler = null, auth = true, retryOnUnauthorized = true } = {}) {
+    const headers = this.getHeaders({}, { auth })
     const queryStr = params && Object.keys(params).length > 0
       ? `?${new URLSearchParams(params).toString()}`
       : ''
@@ -82,32 +171,96 @@ class RestHttpClient {
       if (typeof mockHandler === 'function') {
         const result = await mockHandler()
         return {
-          data: result?.data !== undefined ? JSON.parse(JSON.stringify(result.data)) : null,
+          data: result?.data !== undefined && result?.data !== null ? JSON.parse(JSON.stringify(result.data)) : null,
           status: result?.status ?? 200
         }
       }
       return { data: null, status: 200 }
     }
 
-    const res = await fetch(fullPath, {
-      method,
-      headers,
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {})
-    })
+    const sentToken = headers['Authorization'] ? this.getAuthToken() : null
+    let res
+    try {
+      res = await fetch(fullPath, {
+        method,
+        headers,
+        ...(body !== undefined ? { body: JSON.stringify(body) } : {})
+      })
+    } catch {
+      // Бекенд не запущений або мережа недоступна (Failed to fetch)
+      throw createApiError(0, DEFAULT_ERROR_MESSAGES[0], { isGeneric: true })
+    }
+
+    if (res.status === 401 && retryOnUnauthorized && sentToken && !NO_REFRESH_PATHS.includes(url)) {
+      // Поки цей запит летів, токен уже могли оновити інші — тоді просто повторюємо
+      if (this.getAuthToken() === sentToken) {
+        await this.refreshTokens()
+      }
+      return this.request(method, url, { body, params, mockHandler, auth, retryOnUnauthorized: false })
+    }
 
     if (!res.ok) {
-      const errText = await res.text().catch(() => res.statusText)
-      const err = new Error(errText || `HTTP ${res.status}`)
-      err.status = res.status
-      throw err
+      throw await errorFromResponse(res)
     }
 
     if (res.status === 204) {
       return { data: null, status: 204 }
     }
 
+    const text = await res.text()
+    return { data: text ? JSON.parse(text) : null, status: res.status }
+  }
+
+  /**
+   * Оновлює пару токенів через `/auth/refresh`. refreshToken одноразовий, тому паралельні
+   * виклики отримують один і той самий проміс — запит на сервер іде лише один раз.
+   */
+  refreshTokens() {
+    if (!this.refreshPromise) {
+      this.refreshPromise = this.performRefresh().finally(() => {
+        this.refreshPromise = null
+      })
+    }
+    return this.refreshPromise
+  }
+
+  async performRefresh() {
+    const refreshToken = tokenStorage.getRefreshToken()
+    if (!refreshToken) {
+      this.expireSession()
+      throw createApiError(401, DEFAULT_ERROR_MESSAGES[401], { isGeneric: true })
+    }
+
+    let res
+    try {
+      res = await fetch(`${this.baseURL}/auth/refresh`, {
+        method: 'POST',
+        headers: this.getHeaders({}, { auth: false }),
+        body: JSON.stringify({ refreshToken })
+      })
+    } catch {
+      throw createApiError(0, DEFAULT_ERROR_MESSAGES[0], { isGeneric: true })
+    }
+
+    if (!res.ok) {
+      const err = await errorFromResponse(res)
+      // 400/401: refreshToken порожній, прострочений, погашений чи скомпрометований — сесії кінець
+      if (res.status === 400 || res.status === 401) {
+        this.expireSession()
+        throw createApiError(401, DEFAULT_ERROR_MESSAGES[401], { isGeneric: true })
+      }
+      throw err
+    }
+
     const data = await res.json()
-    return { data, status: res.status }
+    tokenStorage.save({ token: data.token, refreshToken: data.refreshToken })
+    if (typeof this.onTokensRefreshed === 'function') this.onTokensRefreshed(data)
+    return data
+  }
+
+  expireSession() {
+    tokenStorage.clear()
+    if (typeof this.onSessionExpired === 'function') this.onSessionExpired()
   }
 
   get(url, options = {}) {
@@ -131,7 +284,11 @@ class RestHttpClient {
   }
 }
 
-export const httpClient = new RestHttpClient()
+/** Модулі без бекенду (зупинки, маршрути, транспорт, водії, режими праці…) — завжди заглушка. */
+export const httpClient = new RestHttpClient({ backend: false })
+
+/** Модулі з реальним бекендом `back_v01` (авторизація, користувачі). */
+export const backendClient = new RestHttpClient({ backend: true })
 
 export function migrateLegacyCollection(storageKey, legacyStorageKey, convert) {
   if (typeof localStorage === 'undefined') return false

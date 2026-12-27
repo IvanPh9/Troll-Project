@@ -1,5 +1,5 @@
 import { MOCK_USERS, decodeMockJwt } from './mockDb.js'
-import { httpClient, createMockCollection } from './httpClient.js'
+import { backendClient, createMockCollection, tokenStorage, withErrorMessages } from './httpClient.js'
 import {
   userFromJson,
   userToPublicJson,
@@ -22,7 +22,7 @@ function httpError(status, message) {
 
 /** Імітація серверної перевірки прав за JWT поточного користувача. */
 function assertMockPermission(permission) {
-  const payload = decodeMockJwt(httpClient.getAuthToken())
+  const payload = decodeMockJwt(tokenStorage.getToken())
   if (!payload) throw httpError(401, 'Сесія закінчилася або токен недійсний')
   if (!hasPermission(payload.role, permission)) {
     throw httpError(403, 'Недостатньо прав для виконання дії')
@@ -38,8 +38,16 @@ function assertLoginIsFree(login, exceptId = null) {
   if (taken) throw httpError(409, 'Користувач з таким логіном уже існує')
 }
 
+function assertEmailIsFree(email, exceptId = null) {
+  const key = String(email).toLowerCase()
+  const taken = usersMock.list().some(
+    u => String(u.email || '').toLowerCase() === key && String(u.id) !== String(exceptId)
+  )
+  if (taken) throw httpError(409, 'Користувач з таким email уже існує')
+}
+
 /** Серверна валідація облікових даних (дублює фронтенд-перевірки, як це робитиме бекенд). */
-function assertValidCredentials({ login, password }, { originalLogin = null } = {}) {
+function assertValidCredentials({ login, email, password }, { originalLogin = null } = {}) {
   if (originalLogin !== null && isReservedLogin(originalLogin)) {
     if (login !== originalLogin) throw httpError(403, `Логін «${originalLogin}» змінювати не можна`)
   } else if (isReservedLogin(login)) {
@@ -49,6 +57,9 @@ function assertValidCredentials({ login, password }, { originalLogin = null } = 
     if (loginError) throw httpError(400, loginError)
   }
   // Сервер отримує лише SHA-256 пароля: перевірити силу вже неможливо, лише формат хешу
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(email || ''))) {
+    throw httpError(400, 'Введіть коректний email')
+  }
   if (password !== undefined && !PASSWORD_HASH_PATTERN.test(password)) {
     throw httpError(400, 'Пароль має надходити як SHA-256 (64 hex-символи)')
   }
@@ -72,11 +83,18 @@ export function findMockUserById(id) {
   return user ? userToPublicJson(user) : null
 }
 
+/** Тексти помилок для статусів, на які бекенд не дає власного повідомлення. */
+const USER_ERRORS = {
+  404: 'Користувача не знайдено — список оновлено',
+  409: 'Користувач з таким логіном або email уже існує'
+}
+
 /**
  * REST API облікових записів користувачів (`/api/users`) — лише для адміністратора.
+ * Бекенд `back_v01` або заглушка (без `VITE_API_URL`).
  */
 export async function fetchUsersApi() {
-  const res = await httpClient.get('/users', {
+  const res = await backendClient.get('/users', {
     mockHandler: () => {
       assertMockPermission(PERMISSIONS.USERS_MANAGE)
       return { data: usersMock.list().map(userToPublicJson), status: 200 }
@@ -88,16 +106,21 @@ export async function fetchUsersApi() {
 /** Створює обліковий запис. Роль призначається сервером — поки що завжди «диспетчер». */
 export async function createUserApi(userObj) {
   const payload = userCreateToJson({ ...userObj, password: await hashPasswordIfPresent(userObj?.password) })
-  const res = await httpClient.post('/users', payload, {
-    mockHandler: () => {
-      assertMockPermission(PERMISSIONS.USERS_MANAGE)
-      assertValidCredentials(payload)
-      assertLoginIsFree(payload.login)
-      const created = usersMock.create({ ...payload, role: ROLES.DISPATCHER })
-      return { data: userToPublicJson(created), status: 201 }
-    }
-  })
-  return userFromJson(res.data)
+  try {
+    const res = await backendClient.post('/users', payload, {
+      mockHandler: () => {
+        assertMockPermission(PERMISSIONS.USERS_MANAGE)
+        assertValidCredentials(payload)
+        assertLoginIsFree(payload.login)
+        assertEmailIsFree(payload.email)
+        const created = usersMock.create({ ...payload, role: ROLES.DISPATCHER })
+        return { data: userToPublicJson(created), status: 201 }
+      }
+    })
+    return userFromJson(res.data)
+  } catch (err) {
+    throw withErrorMessages(err, USER_ERRORS)
+  }
 }
 
 /**
@@ -111,44 +134,62 @@ export async function updateUserApi(userId, userObj, { currentPassword = '' } = 
     { ...userObj, password: await hashPasswordIfPresent(userObj?.password) },
     { currentPassword: await hashPasswordIfPresent(currentPassword) }
   )
-  const res = await httpClient.put(`/users/${userId}`, payload, {
-    mockHandler: () => {
-      const me = assertMockPermission(PERMISSIONS.USERS_MANAGE)
-      const target = usersMock.getById(userId)
-      assertValidCredentials(payload, { originalLogin: target.login })
-      assertLoginIsFree(payload.login, userId)
+  try {
+    const res = await backendClient.put(`/users/${userId}`, payload, {
+      mockHandler: () => {
+        const me = assertMockPermission(PERMISSIONS.USERS_MANAGE)
+        const target = usersMock.getById(userId)
+        assertValidCredentials(payload, { originalLogin: target.login })
+        assertLoginIsFree(payload.login, userId)
+        assertEmailIsFree(payload.email, userId)
 
-      const isSelf = String(me.sub) === String(userId)
-      const changesCredentials = Boolean(payload.password) || payload.login !== target.login
-      if (isSelf && changesCredentials && payload.currentPassword !== target.password) {
-        throw httpError(403, 'Невірний поточний пароль')
+        const isSelf = String(me.sub) === String(userId)
+        const changesCredentials = Boolean(payload.password) || payload.login !== target.login
+        if (isSelf && changesCredentials && payload.currentPassword !== target.password) {
+          throw httpError(403, 'Невірний поточний пароль')
+        }
+
+        const { currentPassword: _omit, password, ...fields } = payload
+        const updated = usersMock.update(userId, {
+          ...fields,
+          name: `${fields.firstName} ${fields.lastName}`.trim(),
+          ...(password ? { password } : {})
+        })
+        return { data: userToPublicJson(updated), status: 200 }
       }
-
-      const { currentPassword: _omit, password, ...fields } = payload
-      const updated = usersMock.update(userId, {
-        ...fields,
-        name: `${fields.firstName} ${fields.lastName}`.trim(),
-        ...(password ? { password } : {})
-      })
-      return { data: userToPublicJson(updated), status: 200 }
-    }
-  })
-  return userFromJson(res.data)
+    })
+    return userFromJson(res.data)
+  } catch (err) {
+    throw withErrorMessages(err, {
+      ...USER_ERRORS,
+      // 403 при зміні власних облікових даних — невірний або відсутній поточний пароль
+      403: payload.currentPassword ? 'Невірний поточний пароль' : 'Недостатньо прав для виконання дії'
+    })
+  }
 }
 
 export async function deleteUserApi(userId) {
-  await httpClient.delete(`/users/${userId}`, {
-    mockHandler: () => {
-      const me = assertMockPermission(PERMISSIONS.USERS_MANAGE)
-      if (String(me.sub) === String(userId)) {
-        throw httpError(409, 'Не можна видалити власний обліковий запис')
+  try {
+    await backendClient.delete(`/users/${userId}`, {
+      mockHandler: () => {
+        const me = assertMockPermission(PERMISSIONS.USERS_MANAGE)
+        if (String(me.sub) === String(userId)) {
+          throw httpError(409, 'Не можна видалити власний обліковий запис')
+        }
+        const target = usersMock.getById(userId)
+        if (target.role === ROLES.ADMIN) {
+          throw httpError(409, 'Обліковий запис адміністратора видалити не можна')
+        }
+        usersMock.remove(userId)
+        // Як і бекенд: 204 No Content без тіла
+        return { data: null, status: 204 }
       }
-      const target = usersMock.getById(userId)
-      if (target.role === ROLES.ADMIN) {
-        throw httpError(409, 'Обліковий запис адміністратора видалити не можна')
-      }
-      return { data: usersMock.remove(userId), status: 200 }
-    }
-  })
+    })
+  } catch (err) {
+    throw withErrorMessages(err, {
+      404: USER_ERRORS[404],
+      409: 'Цього користувача видалити не можна (адміністратор або власний запис)'
+    })
+  }
   return userId
 }

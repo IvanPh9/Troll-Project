@@ -13,6 +13,7 @@ export const MAX_PASSWORD_LENGTH = 15
 export const RESERVED_LOGINS = Object.freeze(['admin'])
 
 export const MAX_NAME_LENGTH = 50
+export const MAX_EMAIL_LENGTH = 255
 // Літери будь-якої абетки, апостроф, дефіс і пробіл між словами
 export const PERSON_NAME_PATTERN = /^\p{L}[\p{L}'’ -]*$/u
 
@@ -100,7 +101,11 @@ export class User {
         }
 
         const email = String(this.email || '').trim();
-        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        if (!email) {
+            errors.email = 'Введіть email';
+        } else if (email.length > MAX_EMAIL_LENGTH) {
+            errors.email = `Email не може перевищувати ${MAX_EMAIL_LENGTH} символів`;
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             errors.email = 'Некоректний формат email';
         }
 
