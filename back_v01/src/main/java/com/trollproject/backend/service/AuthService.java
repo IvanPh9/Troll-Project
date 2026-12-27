@@ -8,6 +8,9 @@ import org.springframework.web.server.ResponseStatusException;
 import com.trollproject.backend.dto.AuthMeResponse;
 import com.trollproject.backend.dto.AuthResponse;
 import com.trollproject.backend.dto.LoginRequest;
+import com.trollproject.backend.dto.LogoutRequest;
+import com.trollproject.backend.dto.RefreshRequest;
+import com.trollproject.backend.dto.RotationResult;
 import com.trollproject.backend.repository.UserRepository;
 
 import com.trollproject.backend.entity.User;
@@ -18,17 +21,20 @@ public class AuthService {
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtService jwtService;
+	private final RefreshTokenService refreshTokenService;
 	
 	public AuthService(
 			
 			UserRepository userRepository, 
 			PasswordEncoder passwordEncoder,
-			JwtService jwtService
+			JwtService jwtService,
+			RefreshTokenService refreshTokenService
 			
 			) {
 		this.userRepository = userRepository;
 		this.passwordEncoder = passwordEncoder;
 		this.jwtService = jwtService;
+		this.refreshTokenService = refreshTokenService;
 	}
 	
 	public AuthResponse login(LoginRequest request) {
@@ -44,8 +50,9 @@ public class AuthService {
 		}
 		
 		String token = jwtService.generateAccessToken(user);
+		String refreshToken = refreshTokenService.issueForUser(user.getId());
 		
-		return AuthResponse.fromEntity(token, user);
+		return AuthResponse.fromEntity(token, refreshToken, user);
 	}
 	
 	public AuthMeResponse me(String authHeader) {
@@ -58,5 +65,17 @@ public class AuthService {
                 HttpStatus.UNAUTHORIZED, "User not found"
         ));
 		return AuthMeResponse.fromEntity(user);
+	}
+	
+	public AuthResponse refresh(RefreshRequest request) {
+		RotationResult rotated = refreshTokenService.rotate(request.refreshToken());
+		String newAccesToken = jwtService.generateAccessToken(rotated.user());
+		return AuthResponse.fromEntity(newAccesToken, rotated.refreshToken(), rotated.user());
+	}
+	
+	public void logout(LogoutRequest request) {
+		if (request != null && request.refreshToken() != null) {
+			refreshTokenService.revoke(request.refreshToken());
+		}
 	}
 }

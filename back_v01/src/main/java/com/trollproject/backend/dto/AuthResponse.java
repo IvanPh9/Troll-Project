@@ -5,12 +5,13 @@ import com.trollproject.backend.entity.User;
 public record AuthResponse(
 		
 		boolean success, 
-		String token, 
+		String token,		
+		String refreshToken, 
 		UserResponse user
-		
+
 		) {
 	
-	public static AuthResponse fromEntity(String token, User user) {
-		return new AuthResponse(true, token, UserResponse.fromEntity(user));
+	public static AuthResponse fromEntity(String token, String refreshToken, User user) {
+		return new AuthResponse(true, token, refreshToken, UserResponse.fromEntity(user));
 	}
 }

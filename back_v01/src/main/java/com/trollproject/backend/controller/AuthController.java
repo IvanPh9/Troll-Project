@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.trollproject.backend.dto.AuthMeResponse;
 import com.trollproject.backend.dto.AuthResponse;
 import com.trollproject.backend.dto.LoginRequest;
+import com.trollproject.backend.dto.LogoutRequest;
+import com.trollproject.backend.dto.RefreshRequest;
 import com.trollproject.backend.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -37,7 +39,15 @@ public class AuthController {
 	} 
 	
 	@PostMapping("/logout")
-	public Map<String, Object> logout(){
+	public Map<String, Object> logout(@RequestBody(required = false) LogoutRequest request){
+		authService.logout(request);
 		return Map.of("success", true, "message", "Logged out successfully");
 	}
+	
+	@PostMapping("/refresh")
+	public AuthResponse refresh(@Valid @RequestBody RefreshRequest request) {
+	    return authService.refresh(request);
+	}
+	
+	
 }

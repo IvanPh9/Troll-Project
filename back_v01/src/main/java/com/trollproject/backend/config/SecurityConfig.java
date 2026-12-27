@@ -32,7 +32,7 @@ public class SecurityConfig {
 		http.sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 		http.authorizeHttpRequests(auth -> {
 			auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
-			auth.requestMatchers("/api/auth/login", "/api/auth/logout", "/api/health", "/health", "/error").permitAll();
+			auth.requestMatchers("/api/auth/login", "/api/auth/logout","/api/auth/refresh", "/api/health", "/health", "/error").permitAll();
 			auth.anyRequest().authenticated();
 		});
 		

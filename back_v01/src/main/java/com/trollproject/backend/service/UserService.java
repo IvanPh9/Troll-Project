@@ -21,10 +21,17 @@ public class UserService {
 	
 	private final UserRepository userRepository;
 	private final PasswordEncoder passwordEncoder;
+	private final RefreshTokenService refreshTokenService;
 	
-	public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+	public UserService(
+			UserRepository userRepository, 
+			PasswordEncoder passwordEncoder,
+			RefreshTokenService refreshTokenService
+			
+			) {
 	    this.userRepository = userRepository;
 	    this.passwordEncoder = passwordEncoder;
+	    this.refreshTokenService = refreshTokenService;
 	}
 	
 	public List<UserResponse> getAllUsers() {
@@ -119,6 +126,7 @@ public class UserService {
 			}
 		}
 		if (changingPassword) {
+			refreshTokenService.revokeAllForUser(id);
 			user.setPassword(passwordEncoder.encode(request.password().trim().toLowerCase()));
 		}
 		    
