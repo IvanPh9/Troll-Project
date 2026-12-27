@@ -1,0 +1,102 @@
+{
+  "routeAssignments": [
+    {
+      "routeAssignmentId": 1,
+      "routeId": 1,
+      "workModeId": 1,
+      "releaseCount": 7
+    },
+    {
+      "routeAssignmentId": 2,
+      "routeId": 2,
+      "workModeId": 1,
+      "releaseCount": 1
+    }
+  ],
+  "recommendedLeaveTimes": [
+    {
+      "leaveTimeId": 1,
+      "routeAssignmentId": 1,
+      "releaseNumber": 1,
+      "departureTime": "05:27"
+    },
+    {
+      "leaveTimeId": 2,
+      "routeAssignmentId": 1,
+      "releaseNumber": 2,
+      "departureTime": "05:42"
+    },
+    {
+      "leaveTimeId": 3,
+      "routeAssignmentId": 2,
+      "releaseNumber": 1,
+      "departureTime": "06:00"
+    }
+  ],
+  "driverSchedules": [
+    {
+      "scheduleId": 1,
+      "routeAssignmentId": 1,
+      "releaseNumber": 1,
+      "driverId": 4,
+      "vehicleId": 4,
+      "shiftNumber": 1,
+      "workStartTime": "05:26",
+      "workEndTime": "14:07"
+    },
+    {
+      "scheduleId": 2,
+      "routeAssignmentId": 1,
+      "releaseNumber": 1,
+      "driverId": 17,
+      "vehicleId": 4,
+      "shiftNumber": 2,
+      "workStartTime": "14:07",
+      "workEndTime": "22:30"
+    }
+  ],
+  "driverLunches": [
+    {
+      "driverLunchId": 1,
+      "scheduleId": 1,
+      "lunchNumber": 1,
+      "lunchStartTime": "09:19",
+      "lunchDuration": 30,
+      "lunchStopId": 9
+    },
+    {
+      "driverLunchId": 2,
+      "scheduleId": 2,
+      "lunchNumber": 1,
+      "lunchStartTime": "17:31",
+      "lunchDuration": 34,
+      "lunchStopId": 9
+    }
+  ],
+  "stopTimetables": [
+    {
+      "stopTimetableId": 1,
+      "scheduleId": 1,
+      "stopId": 9,
+      "departureTime": "05:27"
+    },
+    {
+      "stopTimetableId": 2,
+      "scheduleId": 1,
+      "stopId": 26,
+      "departureTime": "05:45"
+    },
+    {
+      "stopTimetableId": 3,
+      "scheduleId": 1,
+      "stopId": 5,
+      "departureTime": "06:00"
+    },
+    {
+      "stopTimetableId": 4,
+      "scheduleId": 1,
+      "stopId": 24,
+      "departureTime": "06:10"
+    }
+  ]
+}
