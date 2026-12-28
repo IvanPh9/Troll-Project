@@ -170,8 +170,9 @@ const deleteRoute = (id: number) => {
     </PageHeader>
 
     <!-- ПАНЕЛЬ ПОШУКУ, ФІЛЬТРІВ І СОРТУВАННЯ (Capsule Glass HUD) -->
-    <div class="flex justify-center mb-6">
-      <div class="relative z-50 max-w-full flex flex-wrap items-center justify-center gap-2 bg-surface/55 backdrop-blur-xl py-1.5 px-3.5 rounded-3xl sm:rounded-full border border-border/40 shadow-glass-lg">
+    <!-- sticky: при скролі «магнітиться» під фіксовану навігацію InfoView (як fixed top-[90px] на зупинках) -->
+    <div class="sticky top-[90px] z-50 flex justify-center mb-6">
+      <div class="relative max-w-full flex flex-wrap items-center justify-center gap-2 bg-surface/75 backdrop-blur-xl p-1.5 rounded-3xl sm:rounded-full border border-glass-border shadow-glass-lg">
 
         <!-- Пошук за номером або назвою -->
         <div class="relative flex-shrink-0 w-44">
@@ -192,7 +193,7 @@ const deleteRoute = (id: number) => {
 
         <div class="relative flex-shrink-0">
           <button @click="toggleMenu('status')"
-                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
+                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-glass-border text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
                   :class="{ 'border-accent-border/40 text-accent-text bg-accent-soft/40': statusFilter !== 'all' }">
             <div class="w-1.5 h-1.5 rounded-full" :class="statusOption.dot"></div>
             <span>{{ statusOption.label }}</span>
@@ -214,7 +215,7 @@ const deleteRoute = (id: number) => {
         </div>
         <div class="relative flex-shrink-0">
           <button @click="toggleMenu('transport')"
-                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
+                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-glass-border text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all"
                   :class="{ 'border-accent-border/40 text-accent-text bg-accent-soft/40': transportFilter !== 'all' }">
             <div class="w-1.5 h-1.5 rounded-full" :class="transportOption.dot"></div>
             <span>{{ transportOption.label }}</span>
@@ -240,13 +241,13 @@ const deleteRoute = (id: number) => {
         <!-- Сортування + напрямок -->
         <div class="relative flex-shrink-0 flex items-center gap-1">
           <button @click="toggleMenu('sort')"
-                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all">
+                  class="h-8 px-3.5 rounded-full bg-surface/50 hover:bg-surface/80 border border-glass-border text-[11px] font-semibold text-text-secondary flex items-center gap-1.5 shadow-xs cursor-pointer transition-all">
             <SvgIcon name="sort" class="w-3.5 h-3.5 text-text-subtle" />
             <span>{{ sortOption.label }}</span>
             <SvgIcon name="chevron-down" class="w-3 h-3 text-text-subtle transition-transform duration-200" :class="openMenu === 'sort' ? 'rotate-180' : ''" />
           </button>
           <button @click="toggleSortDir"
-                  class="h-8 w-8 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-text-muted hover:text-text-strong flex items-center justify-center shadow-xs cursor-pointer transition-all"
+                  class="h-8 w-8 rounded-full bg-surface/50 hover:bg-surface/80 border border-glass-border text-text-muted hover:text-text-strong flex items-center justify-center shadow-xs cursor-pointer transition-all"
                   :title="sortDir === 'asc' ? 'За зростанням' : 'За спаданням'"
                   :aria-label="sortDir === 'asc' ? 'Сортування за зростанням' : 'Сортування за спаданням'">
             <SvgIcon name="arrow-up" class="w-3.5 h-3.5 transition-transform duration-200" :class="sortDir === 'desc' ? 'rotate-180' : ''" />

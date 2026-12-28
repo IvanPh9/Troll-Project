@@ -510,7 +510,7 @@ watch(isDeleteMode, () => {
 
     <!-- КРУГЛА РІДКА СКЛЯНА ПАНЕЛЬ КЕРУВАННЯ ЗВЕРХУ (Capsule Glass HUD) -->
     <div class="fixed top-[90px] inset-x-0 z-50 pointer-events-none flex justify-center px-4">
-      <div class="w-auto flex items-center gap-2 bg-surface/55 backdrop-blur-xl py-1.5 px-3.5 rounded-full border border-border/40 shadow-glass-lg pointer-events-auto">
+      <div class="w-auto flex items-center gap-2 bg-surface/75 backdrop-blur-xl p-1.5 rounded-full border border-glass-border shadow-glass-lg pointer-events-auto">
         
         <!-- Рядок пошуку (безваговий, прозорий, обмежений 100px) -->
         <div class="relative flex-shrink-0 w-45">
@@ -581,7 +581,7 @@ watch(isDeleteMode, () => {
         <!-- Вибір типу (круглий, скляний) -->
         <div class="relative w-full md:w-auto flex-shrink-0 border-l border-border/20 pl-2">
           <button @click="isTypeMenuOpen = !isTypeMenuOpen; isSortMenuOpen = false; closeSuggestions()"
-                  class="w-full md:w-auto h-8 px-4 rounded-full bg-surface/50 hover:bg-surface/80 border border-surface/40 text-[11px] font-semibold text-text-secondary flex items-center justify-between md:justify-start gap-1.5 shadow-xs cursor-pointer transition-all"
+                  class="w-full md:w-auto h-8 px-4 rounded-full bg-surface/50 hover:bg-surface/80 border border-glass-border text-[11px] font-semibold text-text-secondary flex items-center justify-between md:justify-start gap-1.5 shadow-xs cursor-pointer transition-all"
                   :class="{ 'border-accent-border/40 text-accent-text bg-accent-soft/20': currentType !== 'all' }">
             <div class="w-1.5 h-1.5 rounded-full" :class="typeDotClass"></div>
             <span>{{ typeLabel }}</span>
