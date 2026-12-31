@@ -76,7 +76,7 @@
 ## Запуск через Docker Compose (БД + Backend + Frontend)
 
 У корені репозиторію налаштовано [`docker-compose.yml`](docker-compose.yml), який в один клік піднімає:
-- **`troll_db`** (`postgres:18-alpine`) — на порту **`5433`** із постійним volume `troll_pg_data` (усі дані зберігаються між перезапусками). При першому порожньому старті скрипт [`db_v01/scripts/01_restore.sh`](db_v01/scripts/01_restore.sh) автоматично розгортає структуру з дампа `db_v01/init/22.12.sql`.
+- **`troll_db`** (`postgres:18-alpine`) — на порту **`5433`** із постійним volume `troll_pg_data` (усі дані зберігаються між перезапусками). При першому порожньому старті скрипт [`db_v01/scripts/01_restore.sh`](db_v01/scripts/01_restore.sh) автоматично розгортає структуру з дампа `db_v01/init/30.12.sql`.
 - **`troll_backend`** (`back_v01`) — Spring Boot застосунок на порту **`8080`** (усередині Docker-мережі звертається до `db:5432/troll_db`).
 - **`troll_frontend`** (`web_v01`) — зібраний фронтенд через `nginx:alpine` на **`http://localhost:5175`**.
 
@@ -121,7 +121,7 @@ docker compose down
 docker image prune -f
 ```
 
-> ⚠️ **Важливо:** команда `docker compose down -v` видаляє volume `troll_pg_data` (повне скидання БД до стану початкового дампа `22.12.sql`). Для звичайної зупинки використовуйте `docker compose down` або [`stop.bat`](stop.bat).
+> ⚠️ **Важливо:** команда `docker compose down -v` видаляє volume `troll_pg_data` (повне скидання БД до стану початкового дампа `30.12.sql`). Для звичайної зупинки використовуйте `docker compose down` або [`stop.bat`](stop.bat).
 
 ### Порада для розробки `back_v01` в Eclipse
 

@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-DUMP_FILE="/docker-init-dump/22.12.sql"
+DUMP_FILE="/docker-init-dump/30.12.sql"
 
 if [ -f "$DUMP_FILE" ]; then
   echo "[db-init] Restoring initial schema and seed from $DUMP_FILE into '$POSTGRES_DB'..."
