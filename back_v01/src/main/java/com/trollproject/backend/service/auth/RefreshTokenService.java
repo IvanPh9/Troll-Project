@@ -1,4 +1,4 @@
-package com.trollproject.backend.service;
+package com.trollproject.backend.service.auth;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -13,11 +13,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.trollproject.backend.dto.RotationResult;
-import com.trollproject.backend.entity.RefreshToken;
-import com.trollproject.backend.repository.RefreshTokenRepository;
-import com.trollproject.backend.repository.UserRepository;
-import com.trollproject.backend.entity.User;
+import com.trollproject.backend.dto.auth.RotationResult;
+import com.trollproject.backend.entity.auth.RefreshToken;
+import com.trollproject.backend.entity.user.User;
+import com.trollproject.backend.repository.auth.RefreshTokenRepository;
+import com.trollproject.backend.repository.user.UserRepository;
 
 import org.springframework.transaction.annotation.Transactional;
 

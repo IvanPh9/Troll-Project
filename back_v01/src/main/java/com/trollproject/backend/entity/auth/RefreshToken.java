@@ -1,4 +1,4 @@
-package com.trollproject.backend.entity;
+package com.trollproject.backend.entity.auth;
 
 import java.time.Instant;
 

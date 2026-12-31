@@ -1,6 +1,6 @@
-package com.trollproject.backend.dto;
+package com.trollproject.backend.dto.user;
 
-import com.trollproject.backend.entity.User;
+import com.trollproject.backend.entity.user.User;
 
 public record UserResponse ( 
 		 Integer id

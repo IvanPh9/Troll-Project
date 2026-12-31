@@ -1,4 +1,4 @@
-package com.trollproject.backend.service;
+package com.trollproject.backend.service.user;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,11 +6,12 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.trollproject.backend.dto.CreateUserRequest;
-import com.trollproject.backend.dto.UpdateUserRequest;
-import com.trollproject.backend.dto.UserResponse;
-import com.trollproject.backend.entity.User;
-import com.trollproject.backend.repository.UserRepository;
+import com.trollproject.backend.dto.user.CreateUserRequest;
+import com.trollproject.backend.dto.user.UpdateUserRequest;
+import com.trollproject.backend.dto.user.UserResponse;
+import com.trollproject.backend.entity.user.User;
+import com.trollproject.backend.repository.user.UserRepository;
+import com.trollproject.backend.service.auth.RefreshTokenService;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;

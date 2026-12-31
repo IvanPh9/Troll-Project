@@ -1,4 +1,4 @@
-package com.trollproject.backend.repository;
+package com.trollproject.backend.repository.auth;
 
 import java.time.Instant;
 import java.util.Optional;
@@ -8,7 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import com.trollproject.backend.entity.RefreshToken;
+import com.trollproject.backend.entity.auth.RefreshToken;
 
 public interface RefreshTokenRepository  extends JpaRepository<RefreshToken, Integer> {
 	

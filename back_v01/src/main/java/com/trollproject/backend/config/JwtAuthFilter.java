@@ -9,9 +9,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import com.trollproject.backend.entity.User;
-import com.trollproject.backend.repository.UserRepository;
-import com.trollproject.backend.service.JwtService;
+import com.trollproject.backend.entity.user.User;
+import com.trollproject.backend.repository.user.UserRepository;
+import com.trollproject.backend.service.auth.JwtService;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -1,6 +1,7 @@
-package com.trollproject.backend.dto;
+package com.trollproject.backend.dto.auth;
 
-import com.trollproject.backend.entity.User;
+import com.trollproject.backend.dto.user.UserResponse;
+import com.trollproject.backend.entity.user.User;
 
 public record AuthMeResponse(
 		

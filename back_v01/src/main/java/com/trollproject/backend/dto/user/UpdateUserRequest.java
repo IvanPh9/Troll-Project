@@ -1,4 +1,4 @@
-package com.trollproject.backend.dto;
+package com.trollproject.backend.dto.user;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;

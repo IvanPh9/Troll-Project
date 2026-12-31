@@ -1,4 +1,4 @@
-package com.trollproject.backend.controller;
+package com.trollproject.backend.controller.user;
 
 import java.util.List;
 
@@ -15,13 +15,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.trollproject.backend.service.UserService;
+import com.trollproject.backend.dto.user.CreateUserRequest;
+import com.trollproject.backend.dto.user.UpdateUserRequest;
+import com.trollproject.backend.dto.user.UserResponse;
+import com.trollproject.backend.service.user.UserService;
 
 import jakarta.validation.Valid;
-
-import com.trollproject.backend.dto.CreateUserRequest;
-import com.trollproject.backend.dto.UpdateUserRequest;
-import com.trollproject.backend.dto.UserResponse;
 
 @RestController
 @RequestMapping("/api/users")

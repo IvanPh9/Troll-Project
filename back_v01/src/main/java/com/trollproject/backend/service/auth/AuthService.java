@@ -1,19 +1,18 @@
-package com.trollproject.backend.service;
+package com.trollproject.backend.service.auth;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
-import com.trollproject.backend.dto.AuthMeResponse;
-import com.trollproject.backend.dto.AuthResponse;
-import com.trollproject.backend.dto.LoginRequest;
-import com.trollproject.backend.dto.LogoutRequest;
-import com.trollproject.backend.dto.RefreshRequest;
-import com.trollproject.backend.dto.RotationResult;
-import com.trollproject.backend.repository.UserRepository;
-
-import com.trollproject.backend.entity.User;
+import com.trollproject.backend.dto.auth.AuthMeResponse;
+import com.trollproject.backend.dto.auth.AuthResponse;
+import com.trollproject.backend.dto.auth.LoginRequest;
+import com.trollproject.backend.dto.auth.LogoutRequest;
+import com.trollproject.backend.dto.auth.RefreshRequest;
+import com.trollproject.backend.dto.auth.RotationResult;
+import com.trollproject.backend.entity.user.User;
+import com.trollproject.backend.repository.user.UserRepository;
 
 @Service
 public class AuthService {

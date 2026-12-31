@@ -1,4 +1,4 @@
-package com.trollproject.backend.entity;
+package com.trollproject.backend.entity.user;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

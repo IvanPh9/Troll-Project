@@ -1,4 +1,4 @@
-package com.trollproject.backend.controller;
+package com.trollproject.backend.controller.auth;
 
 import java.util.Map;
 
@@ -9,12 +9,12 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.trollproject.backend.dto.AuthMeResponse;
-import com.trollproject.backend.dto.AuthResponse;
-import com.trollproject.backend.dto.LoginRequest;
-import com.trollproject.backend.dto.LogoutRequest;
-import com.trollproject.backend.dto.RefreshRequest;
-import com.trollproject.backend.service.AuthService;
+import com.trollproject.backend.dto.auth.AuthMeResponse;
+import com.trollproject.backend.dto.auth.AuthResponse;
+import com.trollproject.backend.dto.auth.LoginRequest;
+import com.trollproject.backend.dto.auth.LogoutRequest;
+import com.trollproject.backend.dto.auth.RefreshRequest;
+import com.trollproject.backend.service.auth.AuthService;
 
 import jakarta.validation.Valid;
 
